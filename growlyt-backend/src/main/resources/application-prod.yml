@@ -1,0 +1,50 @@
+# Production environment configuration
+spring:
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+  # Production database pool settings
+  datasource:
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 10
+
+# Production server configuration
+server:
+  error:
+    include-stacktrace: never
+    include-message: always
+    include-binding-errors: never
+  compression:
+    enabled: true
+
+# Production actuator - restricted exposure
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+
+# Production logging - less verbose, JSON format
+logging:
+  level:
+    root: WARN
+    com.growlyt: INFO
+    org.springframework.security: WARN
+    org.springframework.web: WARN
+    org.hibernate.SQL: WARN
+
+# Production-specific Growlyt config
+growlyt:
+  rate-limit:
+    enabled: true
+  audit:
+    enabled: true
+    async: true

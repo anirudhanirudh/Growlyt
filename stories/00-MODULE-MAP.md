@@ -1,0 +1,750 @@
+# Growlyt - Module Map & Build Sequence
+
+## Executive Summary
+
+This document provides the complete module breakdown, dependency graph, and build sequence for Growlyt - an AI-powered digital marketing platform. The system transforms business ideas into lead-generating machines with dual website architecture, autonomous content creation, SEO execution, and comprehensive marketing automation.
+
+---
+
+## Module Map Overview
+
+| Module ID | Module Name | Purpose | Key Deliverables |
+|-----------|-------------|---------|------------------|
+| MOD-01 | Infrastructure & Foundation | Core platform scaffolding | Project setup, Docker, CI/CD, design system |
+| MOD-02 | Authentication & Users | Identity management | Auth flows, sessions, user profiles, billing |
+| MOD-03 | Onboarding & Business Analysis | Business intelligence extraction | AI profiler, marketing audit, ROI calculator |
+| MOD-04 | Website Generation Engine | Dual website architecture | Company site, blog site, customization studio |
+| MOD-05 | Content Intelligence Engine | AI-powered content creation | Keyword research, content studio, calendar, refresh |
+| MOD-06 | Technical SEO Automation | Site health & search optimization | Monitoring, GSC integration, GA integration |
+| MOD-07 | Lead Management & Nurturing | Lead lifecycle management | Capture, scoring, nurturing, CRM sync |
+| MOD-08 | Competitor Intelligence | Market positioning insights | Monitoring, strategy analysis, positioning |
+| MOD-09 | Conversion Rate Optimization | Conversion enhancement | A/B testing, heatmaps, personalization |
+| MOD-10 | Local SEO Mastery | Local search dominance | GBP, reviews, citations, local content |
+| MOD-11 | Content Distribution | Multi-channel publishing | Social, email, syndication |
+| MOD-12 | Reporting & Analytics | Performance visibility | Dashboard, reports, transparency log |
+| MOD-13 | AI Marketing Assistant | Natural language interface | Chat, advisor, learning system |
+| MOD-14 | Integration Hub | Third-party connectivity | CRM, email, payments, APIs |
+| MOD-15 | Agency White-Label | Multi-client management | Client dashboard, branding, reseller |
+| MOD-16 | Enterprise & Compliance | Team & security features | Roles, SSO, compliance, SLA |
+
+---
+
+## Detailed Module Breakdown
+
+### MOD-01: Infrastructure & Foundation
+
+**Purpose**: Establish the foundational architecture, development environment, design system, and core platform shell that all other modules depend upon.
+
+**Screens**:
+- App Shell (navigation, layout)
+- Error pages (404, 500, maintenance)
+- Design system showcase
+
+**APIs**:
+- Health check endpoints
+- System status API
+
+**Entities**:
+- SystemConfig
+- FeatureFlags
+- AuditLog (base)
+
+**Dependencies**: None (foundation module)
+
+**Key Components**:
+- Project scaffolding (Java 21, Spring Boot 3, React)
+- Docker Compose configuration
+- CI/CD pipeline (GitHub Actions)
+- PostgreSQL + Flyway migrations
+- Redis cache setup
+- MinIO object storage setup
+- Prometheus + Grafana monitoring
+- Loki log aggregation
+- Jaeger distributed tracing
+- Design system (Tailwind + shadcn/ui)
+- Framer Motion animation library
+- Error handling framework
+- Logging infrastructure
+
+---
+
+### MOD-02: Authentication & Users
+
+**Purpose**: Secure identity management, user lifecycle, organization management, and billing integration.
+
+**Screens**:
+- Login / Register
+- Password reset
+- Email verification
+- User profile
+- Organization settings
+- Billing & subscription
+- Team management
+
+**APIs**:
+- POST /api/v1/auth/register
+- POST /api/v1/auth/login
+- POST /api/v1/auth/logout
+- POST /api/v1/auth/refresh
+- POST /api/v1/auth/forgot-password
+- POST /api/v1/auth/reset-password
+- GET/PUT /api/v1/users/me
+- GET/POST/PUT/DELETE /api/v1/organizations
+- GET/POST /api/v1/organizations/{id}/members
+- GET/POST/PUT /api/v1/billing/subscription
+- GET /api/v1/billing/invoices
+
+**Entities**:
+- User
+- Organization
+- OrganizationMember
+- Role
+- Permission
+- Subscription
+- Invoice
+- Session
+
+**Dependencies**: MOD-01
+
+---
+
+### MOD-03: Onboarding & Business Analysis
+
+**Purpose**: Extract business intelligence from minimal input to power all downstream marketing automation.
+
+**Screens**:
+- Onboarding wizard
+- Business profiler
+- Marketing audit results
+- ROI calculator
+- Strategy review
+
+**APIs**:
+- POST /api/v1/onboarding/business-profile
+- POST /api/v1/onboarding/analyze-website
+- GET /api/v1/onboarding/audit/{id}
+- POST /api/v1/onboarding/roi-calculator
+- GET/PUT /api/v1/business-profile
+
+**Entities**:
+- BusinessProfile
+- TargetPersona
+- MarketingAudit
+- AuditScore
+- ROIProjection
+- CompetitorSnapshot
+
+**Dependencies**: MOD-01, MOD-02
+
+---
+
+### MOD-04: Website Generation Engine
+
+**Purpose**: Generate and manage dual website architecture - Company site (conversion) and Blog site (traffic).
+
+**Screens**:
+- Website dashboard
+- Company site builder
+- Blog site builder
+- Customization studio
+- Page editor
+- Template gallery
+- Preview mode
+- Publishing controls
+
+**APIs**:
+- GET/POST /api/v1/websites
+- GET/PUT/DELETE /api/v1/websites/{id}
+- GET/POST/PUT/DELETE /api/v1/websites/{id}/pages
+- POST /api/v1/websites/{id}/generate
+- POST /api/v1/websites/{id}/publish
+- GET/PUT /api/v1/websites/{id}/theme
+- GET/PUT /api/v1/websites/{id}/settings
+- GET /api/v1/websites/{id}/preview
+
+**Entities**:
+- Website
+- WebsitePage
+- PageSection
+- Theme
+- ThemeSettings
+- MediaAsset
+- PublishHistory
+- DomainConfig
+
+**Dependencies**: MOD-01, MOD-02, MOD-03
+
+---
+
+### MOD-05: Content Intelligence Engine
+
+**Purpose**: AI-powered content strategy, creation, optimization, and lifecycle management.
+
+**Screens**:
+- Keyword research dashboard
+- Content strategy planner
+- Content creation studio
+- Content calendar
+- Content library
+- Article editor
+- SEO optimization panel
+- Content refresh queue
+
+**APIs**:
+- POST /api/v1/keywords/research
+- GET /api/v1/keywords/suggestions
+- GET /api/v1/keywords/tracked
+- POST /api/v1/content/generate
+- GET/POST/PUT/DELETE /api/v1/content/articles
+- GET/PUT /api/v1/content/calendar
+- POST /api/v1/content/{id}/optimize
+- POST /api/v1/content/{id}/publish
+- GET /api/v1/content/refresh-queue
+- POST /api/v1/content/{id}/refresh
+
+**Entities**:
+- Keyword
+- KeywordCluster
+- ContentBrief
+- Article
+- ArticleVersion
+- ContentCalendar
+- PublishSchedule
+- RefreshTask
+
+**Dependencies**: MOD-01, MOD-02, MOD-03, MOD-04
+
+---
+
+### MOD-06: Technical SEO Automation
+
+**Purpose**: Automated site health monitoring, technical SEO fixes, and search console integration.
+
+**Screens**:
+- SEO health dashboard
+- Site audit results
+- Issue tracker
+- GSC integration panel
+- GA integration panel
+- Core Web Vitals monitor
+- Index status tracker
+
+**APIs**:
+- POST /api/v1/seo/audit
+- GET /api/v1/seo/health-score
+- GET /api/v1/seo/issues
+- POST /api/v1/seo/issues/{id}/fix
+- GET/POST /api/v1/integrations/gsc
+- GET /api/v1/integrations/gsc/performance
+- GET/POST /api/v1/integrations/ga4
+- GET /api/v1/seo/core-web-vitals
+- GET /api/v1/seo/index-status
+
+**Entities**:
+- SEOAudit
+- SEOIssue
+- CoreWebVitals
+- IndexStatus
+- GSCConnection
+- GA4Connection
+- CrawlResult
+
+**Dependencies**: MOD-01, MOD-02, MOD-04
+
+---
+
+### MOD-07: Lead Management & Nurturing
+
+**Purpose**: Unified lead capture, intelligent scoring, automated nurturing, and CRM synchronization.
+
+**Screens**:
+- Lead dashboard
+- Lead detail view
+- Lead scoring settings
+- Form builder
+- Nurture sequence builder
+- Email template editor
+- CRM sync settings
+
+**APIs**:
+- GET/POST /api/v1/leads
+- GET/PUT/DELETE /api/v1/leads/{id}
+- GET/PUT /api/v1/leads/{id}/score
+- GET /api/v1/leads/sources
+- GET/POST/PUT/DELETE /api/v1/forms
+- GET/POST/PUT/DELETE /api/v1/nurture-sequences
+- GET/POST/PUT /api/v1/email-templates
+- POST /api/v1/leads/capture (public)
+
+**Entities**:
+- Lead
+- LeadScore
+- LeadActivity
+- LeadSource
+- CaptureForm
+- FormSubmission
+- NurtureSequence
+- NurtureStep
+- EmailTemplate
+
+**Dependencies**: MOD-01, MOD-02, MOD-04
+
+---
+
+### MOD-08: Competitor Intelligence
+
+**Purpose**: Monitor competitors, analyze strategies, and provide actionable positioning insights.
+
+**Screens**:
+- Competitor dashboard
+- Competitor detail view
+- Content gap analysis
+- Backlink opportunities
+- Market positioning map
+- Alert settings
+
+**APIs**:
+- GET/POST/DELETE /api/v1/competitors
+- GET /api/v1/competitors/{id}/analysis
+- GET /api/v1/competitors/{id}/keywords
+- GET /api/v1/competitors/{id}/content
+- GET /api/v1/competitors/{id}/backlinks
+- GET /api/v1/competitors/content-gaps
+- GET /api/v1/competitors/share-of-voice
+- GET/PUT /api/v1/competitors/alerts
+
+**Entities**:
+- Competitor
+- CompetitorAnalysis
+- CompetitorKeyword
+- CompetitorContent
+- BacklinkOpportunity
+- ContentGap
+- CompetitorAlert
+
+**Dependencies**: MOD-01, MOD-02, MOD-05
+
+---
+
+### MOD-09: Conversion Rate Optimization
+
+**Purpose**: A/B testing, behavior analytics, and personalization to maximize conversions.
+
+**Screens**:
+- CRO dashboard
+- A/B test manager
+- Test results
+- Heatmap viewer
+- Session recordings
+- Personalization rules
+- Smart CTA builder
+
+**APIs**:
+- GET/POST/PUT/DELETE /api/v1/experiments
+- GET /api/v1/experiments/{id}/results
+- POST /api/v1/experiments/{id}/conclude
+- GET /api/v1/heatmaps
+- GET /api/v1/sessions
+- GET/POST/PUT/DELETE /api/v1/personalization-rules
+- GET/POST/PUT /api/v1/smart-ctas
+
+**Entities**:
+- Experiment
+- ExperimentVariant
+- ExperimentResult
+- HeatmapData
+- SessionRecording
+- PersonalizationRule
+- SmartCTA
+
+**Dependencies**: MOD-01, MOD-02, MOD-04
+
+---
+
+### MOD-10: Local SEO Mastery
+
+**Purpose**: Dominate local search with GBP management, review automation, and citation building.
+
+**Screens**:
+- Local SEO dashboard
+- GBP management
+- Review management
+- Review response composer
+- Citation builder
+- Local content planner
+- Location pages manager
+
+**APIs**:
+- GET/PUT /api/v1/local/gbp
+- POST /api/v1/local/gbp/posts
+- GET /api/v1/local/reviews
+- POST /api/v1/local/reviews/{id}/respond
+- POST /api/v1/local/review-requests
+- GET/POST /api/v1/local/citations
+- GET /api/v1/local/nap-audit
+- GET/POST/PUT /api/v1/local/location-pages
+
+**Entities**:
+- GBPProfile
+- GBPPost
+- Review
+- ReviewResponse
+- ReviewRequest
+- Citation
+- LocationPage
+
+**Dependencies**: MOD-01, MOD-02, MOD-04, MOD-05
+
+---
+
+### MOD-11: Content Distribution
+
+**Purpose**: Multi-channel content distribution across social, email, and syndication networks.
+
+**Screens**:
+- Distribution dashboard
+- Social accounts manager
+- Social post composer
+- Email campaign builder
+- Newsletter editor
+- Syndication settings
+- Distribution calendar
+
+**APIs**:
+- GET/POST/DELETE /api/v1/social/accounts
+- GET/POST/PUT/DELETE /api/v1/social/posts
+- POST /api/v1/social/posts/{id}/publish
+- GET/POST/PUT /api/v1/email-campaigns
+- POST /api/v1/email-campaigns/{id}/send
+- GET/PUT /api/v1/syndication/settings
+- POST /api/v1/content/{id}/distribute
+
+**Entities**:
+- SocialAccount
+- SocialPost
+- EmailCampaign
+- Newsletter
+- SyndicationChannel
+- DistributionHistory
+
+**Dependencies**: MOD-01, MOD-02, MOD-05, MOD-14
+
+---
+
+### MOD-12: Reporting & Analytics
+
+**Purpose**: Unified performance visibility, AI-generated reports, and full transparency logging.
+
+**Screens**:
+- Analytics dashboard
+- Traffic analytics
+- Keyword rankings
+- Lead analytics
+- Content performance
+- Report builder
+- Scheduled reports
+- Transparency log
+
+**APIs**:
+- GET /api/v1/analytics/overview
+- GET /api/v1/analytics/traffic
+- GET /api/v1/analytics/keywords
+- GET /api/v1/analytics/leads
+- GET /api/v1/analytics/content
+- GET/POST /api/v1/reports
+- GET /api/v1/reports/{id}/download
+- GET /api/v1/transparency-log
+
+**Entities**:
+- AnalyticsSnapshot
+- TrafficMetric
+- KeywordRanking
+- ContentMetric
+- Report
+- ReportSchedule
+- TransparencyLogEntry
+
+**Dependencies**: MOD-01, MOD-02, MOD-04, MOD-05, MOD-06, MOD-07
+
+---
+
+### MOD-13: AI Marketing Assistant
+
+**Purpose**: Natural language interface for platform control, strategic advice, and contextual learning.
+
+**Screens**:
+- Chat interface
+- Command palette
+- Strategy session view
+- Recommendation feed
+- Learning preferences
+
+**APIs**:
+- POST /api/v1/assistant/message
+- GET /api/v1/assistant/conversations
+- GET /api/v1/assistant/recommendations
+- POST /api/v1/assistant/execute-action
+- GET/PUT /api/v1/assistant/preferences
+
+**Entities**:
+- Conversation
+- Message
+- Recommendation
+- ActionExecution
+- AssistantContext
+
+**Dependencies**: MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-06, MOD-07
+
+---
+
+### MOD-14: Integration Hub
+
+**Purpose**: Third-party connectivity for CRM, email marketing, payments, and external APIs.
+
+**Screens**:
+- Integration marketplace
+- Connected apps
+- Integration settings
+- Webhook manager
+- API key management
+- Zapier/Make configuration
+
+**APIs**:
+- GET /api/v1/integrations/available
+- GET/POST/DELETE /api/v1/integrations/connected
+- GET/PUT /api/v1/integrations/{id}/settings
+- GET/POST/PUT/DELETE /api/v1/webhooks
+- GET/POST/DELETE /api/v1/api-keys
+- POST /api/v1/integrations/{id}/sync
+
+**Entities**:
+- Integration
+- IntegrationConnection
+- IntegrationCredential
+- Webhook
+- WebhookDelivery
+- APIKey
+
+**Dependencies**: MOD-01, MOD-02
+
+---
+
+### MOD-15: Agency White-Label
+
+**Purpose**: Multi-client management with white-label branding for agencies.
+
+**Screens**:
+- Agency dashboard
+- Client list
+- Client onboarding
+- Client performance
+- White-label settings
+- Billing management
+- Template library
+
+**APIs**:
+- GET/POST/PUT/DELETE /api/v1/agency/clients
+- GET /api/v1/agency/clients/{id}/performance
+- GET/PUT /api/v1/agency/branding
+- GET/PUT /api/v1/agency/billing
+- GET/POST /api/v1/agency/templates
+- POST /api/v1/agency/clients/{id}/impersonate
+
+**Entities**:
+- AgencyClient
+- AgencyBranding
+- ClientAccess
+- AgencyTemplate
+- AgencyBilling
+
+**Dependencies**: MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-12
+
+---
+
+### MOD-16: Enterprise & Compliance
+
+**Purpose**: Enterprise-grade team collaboration, security, and compliance features.
+
+**Screens**:
+- Team management
+- Role & permission editor
+- SSO configuration
+- 2FA settings
+- Audit log viewer
+- Compliance dashboard
+- Data export/delete
+
+**APIs**:
+- GET/POST/PUT/DELETE /api/v1/teams
+- GET/POST/PUT/DELETE /api/v1/roles
+- GET/PUT /api/v1/security/sso
+- GET/PUT /api/v1/security/2fa
+- GET /api/v1/audit-logs
+- GET /api/v1/compliance/status
+- POST /api/v1/compliance/data-export
+- POST /api/v1/compliance/data-delete
+
+**Entities**:
+- Team
+- TeamMember
+- Role
+- Permission
+- SSOConfig
+- TwoFactorConfig
+- AuditLog
+- DataRequest
+
+**Dependencies**: MOD-01, MOD-02
+
+---
+
+## Build Sequence Table
+
+| Order | Module ID | Module Name | Why Now | Depends On | User Value Delivered |
+|-------|-----------|-------------|---------|------------|---------------------|
+| 1 | MOD-01 | Infrastructure & Foundation | Foundation for all modules | None | Development environment ready, app shell visible |
+| 2 | MOD-02 | Authentication & Users | All features require identity | MOD-01 | Users can register, login, manage profile, subscribe |
+| 3 | MOD-03 | Onboarding & Business Analysis | Defines business context for all AI features | MOD-01, MOD-02 | Business profile created, marketing audit complete |
+| 4 | MOD-04 | Website Generation Engine | Core product value - dual websites | MOD-01, MOD-02, MOD-03 | Company and blog websites generated and live |
+| 5 | MOD-05 | Content Intelligence Engine | Powers content creation and SEO | MOD-01, MOD-02, MOD-03, MOD-04 | AI-generated content published to websites |
+| 6 | MOD-06 | Technical SEO Automation | Ensures websites are search-optimized | MOD-01, MOD-02, MOD-04 | Sites indexed, technical issues auto-fixed |
+| 7 | MOD-07 | Lead Management & Nurturing | Captures value from traffic | MOD-01, MOD-02, MOD-04 | Leads captured, scored, and nurtured |
+| 8 | MOD-08 | Competitor Intelligence | Strategic positioning insights | MOD-01, MOD-02, MOD-05 | Competitor analysis and content gaps identified |
+| 9 | MOD-09 | Conversion Rate Optimization | Maximizes lead conversion | MOD-01, MOD-02, MOD-04 | A/B tests running, conversions improving |
+| 10 | MOD-10 | Local SEO Mastery | Local business dominance | MOD-01, MOD-02, MOD-04, MOD-05 | GBP optimized, reviews managed |
+| 11 | MOD-11 | Content Distribution | Multi-channel reach | MOD-01, MOD-02, MOD-05, MOD-14 | Content distributed across channels |
+| 12 | MOD-12 | Reporting & Analytics | Performance visibility | MOD-01, MOD-02, MOD-04, MOD-05, MOD-06, MOD-07 | Dashboards and reports available |
+| 13 | MOD-13 | AI Marketing Assistant | Intelligent control interface | MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-06, MOD-07 | Natural language platform control |
+| 14 | MOD-14 | Integration Hub | Third-party connectivity | MOD-01, MOD-02 | CRM, email, payment integrations active |
+| 15 | MOD-15 | Agency White-Label | Agency scaling solution | MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-12 | Agencies can manage multiple clients |
+| 16 | MOD-16 | Enterprise & Compliance | Enterprise readiness | MOD-01, MOD-02 | Teams, SSO, compliance features enabled |
+
+---
+
+## Story ID Registry
+
+### ID Prefix Allocation
+
+| Module | FE Range | BE Range | INT Range | QA Range |
+|--------|----------|----------|-----------|----------|
+| MOD-01 | FE-001 to FE-019 | BE-001 to BE-019 | INT-001 to INT-009 | QA-001 to QA-009 |
+| MOD-02 | FE-020 to FE-039 | BE-020 to BE-039 | INT-010 to INT-019 | QA-010 to QA-019 |
+| MOD-03 | FE-040 to FE-059 | BE-040 to BE-059 | INT-020 to INT-029 | QA-020 to QA-029 |
+| MOD-04 | FE-060 to FE-089 | BE-060 to BE-089 | INT-030 to INT-039 | QA-030 to QA-039 |
+| MOD-05 | FE-090 to FE-119 | BE-090 to BE-119 | INT-040 to INT-049 | QA-040 to QA-049 |
+| MOD-06 | FE-120 to FE-139 | BE-120 to BE-139 | INT-050 to INT-059 | QA-050 to QA-059 |
+| MOD-07 | FE-140 to FE-159 | BE-140 to BE-159 | INT-060 to INT-069 | QA-060 to QA-069 |
+| MOD-08 | FE-160 to FE-179 | BE-160 to BE-179 | INT-070 to INT-079 | QA-070 to QA-079 |
+| MOD-09 | FE-180 to FE-199 | BE-180 to BE-199 | INT-080 to INT-089 | QA-080 to QA-089 |
+| MOD-10 | FE-200 to FE-219 | BE-200 to BE-219 | INT-090 to INT-099 | QA-090 to QA-099 |
+| MOD-11 | FE-220 to FE-239 | BE-220 to BE-239 | INT-100 to INT-109 | QA-100 to QA-109 |
+| MOD-12 | FE-240 to FE-259 | BE-240 to BE-259 | INT-110 to INT-119 | QA-110 to QA-119 |
+| MOD-13 | FE-260 to FE-279 | BE-260 to BE-279 | INT-120 to INT-129 | QA-120 to QA-129 |
+| MOD-14 | FE-280 to FE-299 | BE-280 to BE-299 | INT-130 to INT-139 | QA-130 to QA-139 |
+| MOD-15 | FE-300 to FE-319 | BE-300 to BE-319 | INT-140 to INT-149 | QA-140 to QA-149 |
+| MOD-16 | FE-320 to FE-339 | BE-320 to BE-339 | INT-150 to INT-159 | QA-150 to QA-159 |
+
+---
+
+## Technology Stack Reference
+
+### Backend (Java 21 + Spring Boot 3)
+- **Framework**: Spring Boot 3.2+
+- **Security**: Spring Security 6 + JWT
+- **Database**: PostgreSQL 16 + Flyway migrations
+- **Cache**: Redis 7+
+- **Search**: Elasticsearch 8+
+- **Queue**: RabbitMQ / Spring AMQP
+- **Testing**: JUnit 5, MockMvc, Testcontainers
+- **API Docs**: OpenAPI 3.0 / Swagger
+
+### Frontend (React + Next.js)
+- **Framework**: Next.js 14+
+- **Styling**: Tailwind CSS 3.4+
+- **Components**: shadcn/ui
+- **Animation**: Framer Motion
+- **Forms**: React Hook Form + Zod
+- **Data Fetching**: TanStack Query
+- **State**: Zustand
+- **Testing**: Vitest, React Testing Library, Playwright
+
+### DevOps
+- **Containerization**: Docker + Docker Compose
+- **CI/CD**: GitHub Actions
+- **Infrastructure**: Self-hosted (Docker Compose dev, Docker Swarm prod)
+- **Object Storage**: MinIO (S3-compatible)
+- **Monitoring**: Prometheus + Grafana
+- **Logging**: Loki + Grafana
+- **Tracing**: Jaeger (OpenTelemetry)
+- **Reverse Proxy**: Caddy (auto-SSL, caching)
+
+---
+
+## Cross-Cutting Concerns Checklist
+
+The following must be addressed across all modules:
+
+- [ ] **Authentication**: All protected endpoints require valid JWT
+- [ ] **Authorization**: Role-based access control (RBAC) enforced
+- [ ] **Audit Logging**: All mutations logged with actor, action, timestamp
+- [ ] **Rate Limiting**: API rate limits per tier (100/1000/10000 req/min)
+- [ ] **Input Validation**: All inputs validated with Zod (FE) and Bean Validation (BE)
+- [ ] **Error Handling**: Consistent error response format across all APIs
+- [ ] **Pagination**: Standard cursor/offset pagination for list endpoints
+- [ ] **Filtering/Sorting**: Consistent query parameter patterns
+- [ ] **Caching**: Redis caching for expensive operations
+- [ ] **Analytics Events**: Event tracking for key user actions
+- [ ] **Accessibility**: WCAG 2.1 AA compliance
+- [ ] **Internationalization**: i18n support structure in place
+- [ ] **Performance**: < 200ms API response time, 95+ Lighthouse score
+- [ ] **Security**: OWASP Top 10 mitigations, input sanitization
+
+---
+
+## Release Criteria
+
+### MVP Release (Modules 01-07)
+A release is considered MVP-ready when:
+
+1. **MOD-01 Complete**: All infrastructure operational
+2. **MOD-02 Complete**: Users can register, login, subscribe
+3. **MOD-03 Complete**: Business profiles and audits functional
+4. **MOD-04 Complete**: Websites generated and deployed
+5. **MOD-05 Complete**: Content created and published
+6. **MOD-06 Complete**: SEO monitoring active
+7. **MOD-07 Complete**: Leads captured and scored
+8. **Test Coverage**: > 80% unit, > 60% integration
+9. **Performance**: All APIs < 200ms p95
+10. **Security Audit**: No critical/high vulnerabilities
+
+### Full Platform Release (All Modules)
+A release is considered production-ready when:
+
+1. All 16 modules complete and integrated
+2. Agency white-label tested with 3+ pilot agencies
+3. Enterprise features validated with 2+ enterprise clients
+4. Load testing: 10,000 concurrent users supported
+5. 99.9% uptime over 30-day test period
+6. SOC 2 Type I audit complete
+
+---
+
+## Next Steps
+
+Proceed to individual module story files in build sequence order:
+
+1. `01-FOUNDATION.md` - Infrastructure, Auth, Users, Billing
+2. `02-ONBOARDING.md` - Business Profiler, Audit, ROI Calculator
+3. `03-WEBSITE-ENGINE.md` - Company Site, Blog Site, Customization
+4. `04-CONTENT-ENGINE.md` - Keyword Research, Content Creation, Calendar
+5. `05-SEO-ENGINE.md` - Technical SEO, GSC Integration, Monitoring
+6. `06-LEAD-MANAGEMENT.md` - Capture, Scoring, Nurturing, CRM
+7. `07-COMPETITOR-INTEL.md` - Monitoring, Analysis, Strategy
+8. `08-CRO-ENGINE.md` - A/B Testing, Heatmaps, Personalization
+9. `09-LOCAL-SEO.md` - GBP, Reviews, Citations
+10. `10-DISTRIBUTION.md` - Social, Email, Syndication
+11. `11-REPORTING.md` - Dashboard, Reports, Transparency Log
+12. `12-AI-ASSISTANT.md` - Chat Interface, Advisor, Learning
+13. `13-INTEGRATIONS.md` - CRM, Email, Payments, APIs
+14. `14-AGENCY.md` - White-Label, Multi-Client, Reseller
+15. `15-ENTERPRISE.md` - Teams, Security, Compliance

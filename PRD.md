@@ -1229,23 +1229,18 @@ Status: Published 12/20/2024 - Tracking initiated
 │         └────────────────┴────────────────┘                     │
 │                          │                                      │
 │  ┌───────────────────────┴───────────────────────┐             │
-│  │              API Gateway (Kong/AWS)            │             │
+│  │              Reverse Proxy (Caddy)             │             │
+│  │           (Auto-SSL, Caching, Load Balancing) │             │
 │  └───────────────────────┬───────────────────────┘             │
 │                          │                                      │
 │  ┌───────────────────────┴───────────────────────┐             │
-│  │              Microservices Layer               │             │
-│  │  ┌─────────┐ ┌─────────┐ ┌─────────┐         │             │
-│  │  │ Auth    │ │ Content │ │ SEO     │         │             │
-│  │  │ Service │ │ Engine  │ │ Engine  │         │             │
-│  │  └─────────┘ └─────────┘ └─────────┘         │             │
-│  │  ┌─────────┐ ┌─────────┐ ┌─────────┐         │             │
-│  │  │ Website │ │ Lead    │ │ Report  │         │             │
-│  │  │ Builder │ │ Mgmt    │ │ Engine  │         │             │
-│  │  └─────────┘ └─────────┘ └─────────┘         │             │
-│  │  ┌─────────┐ ┌─────────┐ ┌─────────┐         │             │
-│  │  │ Integr. │ │ Notif.  │ │ Billing │         │             │
-│  │  │ Hub     │ │ Service │ │ Service │         │             │
-│  │  └─────────┘ └─────────┘ └─────────┘         │             │
+│  │           Growlyt Monolith                     │             │
+│  │         (Spring Boot 3 + Java 21)              │             │
+│  │  ┌─────────────────────────────────────────┐  │             │
+│  │  │ Modules: Auth, Content Engine, SEO,     │  │             │
+│  │  │ Website Builder, Lead Management,       │  │             │
+│  │  │ Reporting, Integrations, Billing        │  │             │
+│  │  └─────────────────────────────────────────┘  │             │
 │  └───────────────────────────────────────────────┘             │
 │                          │                                      │
 │  ┌───────────────────────┴───────────────────────┐             │
@@ -1267,10 +1262,18 @@ Status: Published 12/20/2024 - Tracking initiated
 │  │  │PostgreSQL│ │ Redis   │ │ Elastic │         │             │
 │  │  │(Primary) │ │(Cache)  │ │(Search) │         │             │
 │  │  └─────────┘ └─────────┘ └─────────┘         │             │
-│  │  ┌─────────┐ ┌─────────┐                     │             │
-│  │  │ S3      │ │ClickHse │                     │             │
-│  │  │(Assets) │ │(Analytcs)│                     │             │
-│  │  └─────────┘ └─────────┘                     │             │
+│  │  ┌─────────┐ ┌─────────┐ ┌─────────┐         │             │
+│  │  │ MinIO   │ │RabbitMQ │ │ Loki    │         │             │
+│  │  │(Storage)│ │(Queue)  │ │(Logs)   │         │             │
+│  │  └─────────┘ └─────────┘ └─────────┘         │             │
+│  └───────────────────────────────────────────────┘             │
+│                          │                                      │
+│  ┌───────────────────────┴───────────────────────┐             │
+│  │              Observability Layer               │             │
+│  │  ┌─────────┐ ┌─────────┐ ┌─────────┐         │             │
+│  │  │Prometheus│ │ Grafana │ │ Jaeger  │         │             │
+│  │  │(Metrics)│ │(Dashbds)│ │(Tracing)│         │             │
+│  │  └─────────┘ └─────────┘ └─────────┘         │             │
 │  └───────────────────────────────────────────────┘             │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
@@ -1280,14 +1283,17 @@ Status: Published 12/20/2024 - Tracking initiated
 
 | Component | Technology | Rationale |
 |-----------|------------|-----------|
-| Frontend | React + Next.js | SEO capabilities, performance, ecosystem |
-| Backend | Node.js + Python | Node for APIs, Python for ML |
-| Database | PostgreSQL | Reliability, JSONB flexibility |
-| Search | Elasticsearch | Full-text search, analytics |
-| Cache | Redis | Session, real-time features |
-| Queue | RabbitMQ | Content generation jobs |
-| CDN | Cloudflare | Global performance, security |
-| Hosting | AWS/GCP | Scalability, managed services |
+| Frontend | React + Next.js 14 | SEO capabilities, performance, ecosystem |
+| Backend | Java 21 + Spring Boot 3 | Type safety, mature ecosystem, monolithic |
+| Database | PostgreSQL 16 | Reliability, JSONB flexibility |
+| Search | Elasticsearch 8 | Full-text search, analytics |
+| Cache | Redis 7 | Session, real-time features |
+| Queue | RabbitMQ 3 | Async task processing |
+| Object Storage | MinIO | S3-compatible, self-hosted |
+| Monitoring | Prometheus + Grafana | Metrics, dashboards, alerting |
+| Logging | Loki | Log aggregation, Grafana integration |
+| Tracing | Jaeger | Distributed tracing, OpenTelemetry |
+| Reverse Proxy | Caddy | Auto-SSL, caching, load balancing |
 | AI | Anthropic Claude + OpenAI | Best-in-class content quality |
 
 ## Website Hosting Architecture
@@ -1565,18 +1571,16 @@ Everything in Scale, plus:
 - Zustand (state management)
 
 **Backend**:
-- Node.js 20+
-- Express/Fastify
-- Python 3.11+ (ML services)
-- GraphQL (Apollo)
-- REST (OpenAPI)
+- Java 21+ (Spring Boot 3.2)
+- Spring Data JPA
+- Spring Security
+- REST (OpenAPI/Swagger)
 
 **Database & Storage**:
-- PostgreSQL 15+
+- PostgreSQL 16+
 - Redis 7+
 - Elasticsearch 8+
-- ClickHouse (analytics)
-- AWS S3 (assets)
+- MinIO (assets, S3-compatible)
 
 **AI/ML**:
 - Anthropic Claude 3.5 (content)
@@ -1585,11 +1589,12 @@ Everything in Scale, plus:
 - LangChain (orchestration)
 
 **Infrastructure**:
-- AWS (primary)
-- Kubernetes (EKS)
-- Terraform (IaC)
+- Self-hosted (Docker Compose dev, Docker Swarm prod)
+- Caddy (reverse proxy, auto-SSL)
 - GitHub Actions (CI/CD)
-- Datadog (observability)
+- Prometheus + Grafana (metrics, dashboards)
+- Loki (log aggregation)
+- Jaeger (distributed tracing)
 
 ## Appendix C: Integration Specifications
 

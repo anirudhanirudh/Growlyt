@@ -1,0 +1,41 @@
+# Development environment configuration
+spring:
+  devtools:
+    restart:
+      enabled: true
+    livereload:
+      enabled: true
+
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+# Development server configuration
+server:
+  error:
+    include-stacktrace: always
+
+# Development logging - more verbose
+logging:
+  level:
+    root: INFO
+    com.growlyt: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+# Development-specific Growlyt config
+growlyt:
+  jwt:
+    # Longer token expiration for development convenience
+    access-token-expiration: 3600000    # 1 hour
+    refresh-token-expiration: 2592000000 # 30 days
+  rate-limit:
+    # Disable rate limiting in development
+    enabled: false
+  audit:
+    # Synchronous audit logging for easier debugging
+    async: false

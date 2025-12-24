@@ -1,0 +1,160 @@
+#!/bin/sh
+# Maven Wrapper script for Unix-based systems
+# ----------------------------------------------------------------------------
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+# ----------------------------------------------------------------------------
+
+set -euf
+[ "${MVNW_VERBOSE-}" != true ] || set -x
+
+# OS specific support.
+native_path() { printf %s\\n "$1"; }
+case "$(uname)" in
+CYGWIN* | MINGW*)
+  [ -z "${JAVA_HOME-}" ] || JAVA_HOME="$(cygpath --unix "$JAVA_HOME")"
+  native_path() { cygpath --path --windows "$1"; }
+  ;;
+esac
+
+# set JAVACMD and JAVACCMD
+set_java_home() {
+  if [ -z "${JAVA_HOME-}" ]; then
+    JAVACMD="$(command -v java)" || :
+    [ -n "${JAVACMD-}" ] || { echo "Unable to find java in PATH or JAVA_HOME is not set" >&2 && exit 1; }
+    JAVACCMD="$(command -v javac)" || :
+  else
+    JAVACMD="${JAVA_HOME}/bin/java"
+    JAVACCMD="${JAVA_HOME}/bin/javac"
+    [ -x "$JAVACMD" ] || { echo "JAVA_HOME is set but '$JAVACMD' doesn't exist or not executable" >&2 && exit 1; }
+  fi
+}
+
+# hash string like Java String::hashCode
+hash_string() {
+  str="${1:-}" h=0 i=1
+  while [ "$i" -le "${#str}" ]; do
+    c=$(printf %s "$str" | cut -c"$i")
+    h=$(((h * 31 + $(printf %d "'$c")) % 4294967296)) || :
+    i=$((i + 1))
+  done
+  printf %x\\n "$h"
+}
+
+verbose() { :; }
+[ "${MVNW_VERBOSE-}" != true ] || verbose() { printf %s\\n "$*" >&2; }
+
+die() {
+  printf %s\\n "$*" >&2
+  exit 1
+}
+
+# parse options
+for arg in "$@"; do
+  case "$arg" in
+  -D*) case ${arg#-D} in maven.repo.local=*) MAVEN_REPO_LOCAL="${arg#*=}" ;; esac ;;
+  esac
+done
+
+# find project basedir
+basedir="${MAVEN_BASEDIR:-$(dirname "$0")}"
+cd "$basedir" || die "Unable to change to $basedir"
+basedir=$(pwd)
+verbose "basedir=$basedir"
+
+# find .mvn/wrapper/maven-wrapper.properties
+wrapperPropFile="$basedir/.mvn/wrapper/maven-wrapper.properties"
+if [ -f "$wrapperPropFile" ]; then
+  verbose "wrapperPropFile=$wrapperPropFile"
+else
+  die "No $wrapperPropFile found"
+fi
+
+# download, detect, or use Maven
+set_java_home
+if [ -z "${MVNW_REPOURL-}" ]; then
+  set -- $(sed -n 's/^distributionUrl=\(.*\)$/\1/p' "$wrapperPropFile")
+  distributionUrl=$1
+else
+  distributionUrl="${MVNW_REPOURL}/org/apache/maven/apache-maven/${MVNW_VERSION:-3.9.6}/apache-maven-${MVNW_VERSION:-3.9.6}-bin.zip"
+fi
+
+case "${distributionUrl-}" in
+*?-bin.zip | *?-bin.tar.gz) ;;
+*) die "Cannot find Maven distribution url in $wrapperPropFile" ;;
+esac
+
+# calculate installation directory
+mavenDistName=${distributionUrl##*/}
+mavenDistName=${mavenDistName%-bin.*}
+MAVEN_HOME="${MAVEN_USER_HOME:-${HOME}/.m2}/wrapper/dists/$mavenDistName/$(hash_string "$distributionUrl")"
+MAVEN_CMD="${MAVEN_HOME}/bin/mvn"
+
+if [ ! -x "$MAVEN_CMD" ]; then
+  verbose "Maven not found, downloading..."
+  mkdir -p "${MAVEN_HOME%/*}"
+
+  # download
+  wrapperJar="$basedir/.mvn/wrapper/maven-wrapper.jar"
+  if [ -f "$wrapperJar" ]; then
+    verbose "Using existing wrapper jar"
+  else
+    wrapperUrl=$(sed -n 's/^wrapperUrl=\(.*\)$/\1/p' "$wrapperPropFile")
+    verbose "Downloading $wrapperUrl"
+    if command -v curl > /dev/null 2>&1; then
+      curl -fsSL -o "$wrapperJar" "$wrapperUrl" || :
+    elif command -v wget > /dev/null 2>&1; then
+      wget -q -O "$wrapperJar" "$wrapperUrl" || :
+    fi
+  fi
+
+  if [ -f "$wrapperJar" ]; then
+    verbose "Using wrapper jar"
+    "$JAVACMD" -jar "$wrapperJar" "$distributionUrl" "$MAVEN_HOME"
+  else
+    verbose "Downloading Maven directly"
+    tmpZip="${TMPDIR:-/tmp}/maven-$$.zip"
+    if command -v curl > /dev/null 2>&1; then
+      curl -fsSL -o "$tmpZip" "$distributionUrl"
+    elif command -v wget > /dev/null 2>&1; then
+      wget -q -O "$tmpZip" "$distributionUrl"
+    else
+      die "Cannot download Maven: neither curl nor wget found"
+    fi
+    unzip -q -d "${MAVEN_HOME%/*}" "$tmpZip"
+    rm -f "$tmpZip"
+    # rename extracted directory
+    for d in "${MAVEN_HOME%/*}"/apache-maven-*; do
+      [ -d "$d" ] || continue
+      mv "$d" "$MAVEN_HOME"
+      break
+    done
+  fi
+
+  [ -x "$MAVEN_CMD" ] || die "Maven installation failed"
+fi
+
+verbose "MAVEN_HOME=$MAVEN_HOME"
+
+# build command line
+m2repo="${MAVEN_REPO_LOCAL:-${MAVEN_USER_HOME:-${HOME}/.m2}/repository}"
+MAVEN_OPTS="${MAVEN_OPTS:-}"
+
+exec "$MAVEN_CMD" \
+  ${MAVEN_OPTS:+"$MAVEN_OPTS"} \
+  -Dmaven.repo.local="$(native_path "$m2repo")" \
+  "$@"
