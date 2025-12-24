@@ -50,7 +50,7 @@ public interface TargetPersonaRepository extends JpaRepository<TargetPersona, UU
     /**
      * Count all personas for a profile.
      */
-    long countByBusinessProfileId(UUID profileId);
+    long countByBusinessProfile_Id(UUID profileId);
 
     /**
      * Find AI-generated personas for a profile.

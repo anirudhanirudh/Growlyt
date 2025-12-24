@@ -31,8 +31,9 @@ public class EmailService {
     /**
      * Send verification email asynchronously.
      */
-    @Async
+    // @Async - temporarily disabled for debugging
     public void sendVerificationEmail(String to, String firstName, String token) {
+        log.info("Sending verification email to: {}", to);
         String subject = "Verify your email address - Growlyt";
         String verificationLink = frontendUrl + "/verify-email?token=" + token;
 
@@ -235,19 +236,24 @@ public class EmailService {
      * Send HTML email.
      */
     private void sendHtmlEmail(String to, String subject, String htmlContent) {
+        log.info("sendHtmlEmail called - to: {}, subject: {}, fromEmail: {}", to, subject, fromEmail);
         try {
             MimeMessage message = mailSender.createMimeMessage();
+            log.info("MimeMessage created");
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setFrom(fromEmail);
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(htmlContent, true);
+            log.info("About to send email...");
             mailSender.send(message);
             log.info("Email sent successfully to: {}", to);
         } catch (MessagingException e) {
             log.error("Failed to send email to: {}", to, e);
             // For development, fall back to simple text email
             sendSimpleEmail(to, subject, "Please enable HTML to view this email.");
+        } catch (Exception e) {
+            log.error("Unexpected error sending email to: {}", to, e);
         }
     }
 

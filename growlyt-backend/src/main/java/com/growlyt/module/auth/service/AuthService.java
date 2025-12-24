@@ -265,8 +265,8 @@ public class AuthService {
 
         // Get primary organization membership
         OrganizationMember membership = organizationMemberRepository
-                .findByUserIdAndIsPrimaryTrue(user.getId())
-                .orElseGet(() -> organizationMemberRepository.findByUserId(user.getId()).stream()
+                .findByUser_IdAndIsPrimaryTrue(user.getId())
+                .orElseGet(() -> organizationMemberRepository.findByUser_Id(user.getId()).stream()
                         .findFirst()
                         .orElseThrow(() -> new BusinessException("NO_ORGANIZATION", "User has no organization membership")));
 
@@ -365,8 +365,8 @@ public class AuthService {
 
             // Get organization membership
             OrganizationMember membership = organizationMemberRepository
-                    .findByUserIdAndIsPrimaryTrue(user.getId())
-                    .orElseGet(() -> organizationMemberRepository.findByUserId(user.getId()).stream()
+                    .findByUser_IdAndIsPrimaryTrue(user.getId())
+                    .orElseGet(() -> organizationMemberRepository.findByUser_Id(user.getId()).stream()
                             .findFirst()
                             .orElseThrow(() -> new BusinessException("NO_ORGANIZATION", "User has no organization")));
 

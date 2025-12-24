@@ -19,7 +19,7 @@ public interface IndustryBenchmarkRepository extends JpaRepository<IndustryBench
     /**
      * Find benchmark for an industry.
      */
-    Optional<IndustryBenchmark> findByIndustryId(UUID industryId);
+    Optional<IndustryBenchmark> findByIndustry_Id(UUID industryId);
 
     /**
      * Find benchmark by industry slug.
@@ -36,5 +36,5 @@ public interface IndustryBenchmarkRepository extends JpaRepository<IndustryBench
     /**
      * Check if benchmark exists for an industry.
      */
-    boolean existsByIndustryId(UUID industryId);
+    boolean existsByIndustry_Id(UUID industryId);
 }

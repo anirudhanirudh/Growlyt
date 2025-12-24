@@ -22,47 +22,47 @@ public interface OrganizationMemberRepository extends JpaRepository<Organization
     /**
      * Find member by organization and user.
      */
-    Optional<OrganizationMember> findByOrganizationIdAndUserId(UUID organizationId, UUID userId);
+    Optional<OrganizationMember> findByOrganization_IdAndUser_Id(UUID organizationId, UUID userId);
 
     /**
      * Check if a user is a member of an organization.
      */
-    boolean existsByOrganizationIdAndUserId(UUID organizationId, UUID userId);
+    boolean existsByOrganization_IdAndUser_Id(UUID organizationId, UUID userId);
 
     /**
      * Find all members of an organization.
      */
-    List<OrganizationMember> findByOrganizationId(UUID organizationId);
+    List<OrganizationMember> findByOrganization_Id(UUID organizationId);
 
     /**
      * Find all members of an organization with pagination.
      */
-    Page<OrganizationMember> findByOrganizationId(UUID organizationId, Pageable pageable);
+    Page<OrganizationMember> findByOrganization_Id(UUID organizationId, Pageable pageable);
 
     /**
      * Find all memberships for a user.
      */
-    List<OrganizationMember> findByUserId(UUID userId);
+    List<OrganizationMember> findByUser_Id(UUID userId);
 
     /**
      * Find all memberships for a user with pagination.
      */
-    Page<OrganizationMember> findByUserId(UUID userId, Pageable pageable);
+    Page<OrganizationMember> findByUser_Id(UUID userId, Pageable pageable);
 
     /**
      * Find user's primary organization membership.
      */
-    Optional<OrganizationMember> findByUserIdAndIsPrimaryTrue(UUID userId);
+    Optional<OrganizationMember> findByUser_IdAndIsPrimaryTrue(UUID userId);
 
     /**
      * Count members in an organization.
      */
-    long countByOrganizationId(UUID organizationId);
+    long countByOrganization_Id(UUID organizationId);
 
     /**
      * Count members with a specific role in an organization.
      */
-    long countByOrganizationIdAndRoleId(UUID organizationId, UUID roleId);
+    long countByOrganization_IdAndRole_Id(UUID organizationId, UUID roleId);
 
     /**
      * Find all organization owners.
@@ -80,13 +80,13 @@ public interface OrganizationMemberRepository extends JpaRepository<Organization
      * Delete all memberships for a user.
      */
     @Modifying
-    void deleteByUserId(UUID userId);
+    void deleteByUser_Id(UUID userId);
 
     /**
      * Delete all memberships for an organization.
      */
     @Modifying
-    void deleteByOrganizationId(UUID organizationId);
+    void deleteByOrganization_Id(UUID organizationId);
 
     /**
      * Find accepted members of an organization.

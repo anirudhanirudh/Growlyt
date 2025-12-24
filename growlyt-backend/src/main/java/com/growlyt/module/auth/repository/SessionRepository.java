@@ -32,7 +32,7 @@ public interface SessionRepository extends JpaRepository<Session, UUID> {
     /**
      * Find all sessions for a user.
      */
-    List<Session> findByUserId(UUID userId);
+    List<Session> findByUser_Id(UUID userId);
 
     /**
      * Find all active sessions for a user.

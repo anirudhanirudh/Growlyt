@@ -62,9 +62,9 @@ public class RoiCalculatorService {
         // Get industry benchmarks
         IndustryBenchmark benchmark = null;
         if (request.getIndustryId() != null) {
-            benchmark = benchmarkRepository.findByIndustryId(request.getIndustryId()).orElse(null);
+            benchmark = benchmarkRepository.findByIndustry_Id(request.getIndustryId()).orElse(null);
         } else if (profile != null && profile.getIndustry() != null) {
-            benchmark = benchmarkRepository.findByIndustryId(profile.getIndustry().getId()).orElse(null);
+            benchmark = benchmarkRepository.findByIndustry_Id(profile.getIndustry().getId()).orElse(null);
         }
 
         // Use defaults if no benchmarks found
@@ -206,7 +206,7 @@ public class RoiCalculatorService {
      */
     @Transactional(readOnly = true)
     public RoiProjectionResponse.BenchmarkDto getBenchmarks(UUID industryId) {
-        IndustryBenchmark benchmark = benchmarkRepository.findByIndustryId(industryId)
+        IndustryBenchmark benchmark = benchmarkRepository.findByIndustry_Id(industryId)
                 .orElse(getDefaultBenchmark());
 
         return RoiProjectionResponse.BenchmarkDto.builder()

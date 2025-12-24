@@ -47,7 +47,7 @@ public class OnboardingProgressService {
      */
     @Transactional
     public OnboardingProgressResponse getProgress(UUID organizationId) {
-        OnboardingProgress progress = progressRepository.findByOrganizationId(organizationId)
+        OnboardingProgress progress = progressRepository.findByOrganization_Id(organizationId)
                 .orElseGet(() -> createProgress(organizationId));
 
         return toResponse(progress);
@@ -58,7 +58,7 @@ public class OnboardingProgressService {
      */
     @Transactional
     public OnboardingProgressResponse updateProgress(UpdateProgressRequest request, UUID organizationId) {
-        OnboardingProgress progress = progressRepository.findByOrganizationId(organizationId)
+        OnboardingProgress progress = progressRepository.findByOrganization_Id(organizationId)
                 .orElseGet(() -> createProgress(organizationId));
 
         switch (request.getAction()) {
@@ -79,7 +79,7 @@ public class OnboardingProgressService {
      */
     @Transactional
     public OnboardingProgressResponse completeStep(OnboardingStepType step, UUID organizationId, Map<String, Object> stepData) {
-        OnboardingProgress progress = progressRepository.findByOrganizationId(organizationId)
+        OnboardingProgress progress = progressRepository.findByOrganization_Id(organizationId)
                 .orElseGet(() -> createProgress(organizationId));
 
         completeStep(progress, step, stepData);
@@ -93,7 +93,7 @@ public class OnboardingProgressService {
      */
     @Transactional
     public OnboardingProgressResponse skipStep(OnboardingStepType step, UUID organizationId) {
-        OnboardingProgress progress = progressRepository.findByOrganizationId(organizationId)
+        OnboardingProgress progress = progressRepository.findByOrganization_Id(organizationId)
                 .orElseGet(() -> createProgress(organizationId));
 
         skipStep(progress, step);
@@ -107,7 +107,7 @@ public class OnboardingProgressService {
      */
     @Transactional
     public OnboardingProgressResponse goToStep(OnboardingStepType step, UUID organizationId) {
-        OnboardingProgress progress = progressRepository.findByOrganizationId(organizationId)
+        OnboardingProgress progress = progressRepository.findByOrganization_Id(organizationId)
                 .orElseGet(() -> createProgress(organizationId));
 
         goToStep(progress, step);
@@ -121,7 +121,7 @@ public class OnboardingProgressService {
      */
     @Transactional
     public OnboardingProgressResponse completeOnboarding(UUID organizationId) {
-        OnboardingProgress progress = progressRepository.findByOrganizationId(organizationId)
+        OnboardingProgress progress = progressRepository.findByOrganization_Id(organizationId)
                 .orElseGet(() -> createProgress(organizationId));
 
         progress.completeOnboarding();
@@ -144,7 +144,7 @@ public class OnboardingProgressService {
      */
     @Transactional
     public void resetProgress(UUID organizationId) {
-        progressRepository.deleteByOrganizationId(organizationId);
+        progressRepository.deleteByOrganization_Id(organizationId);
         log.info("Reset onboarding progress for organization {}", organizationId);
     }
 
