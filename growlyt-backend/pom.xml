@@ -25,7 +25,7 @@
         <minio.version>8.5.7</minio.version>
         <testcontainers.version>1.19.3</testcontainers.version>
         <logstash-logback.version>7.4</logstash-logback.version>
-        <hypersistence-utils.version>3.7.0</hypersistence-utils.version>
+        <hypersistence-utils.version>3.7.3</hypersistence-utils.version>
     </properties>
 
     <dependencies>

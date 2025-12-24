@@ -70,7 +70,7 @@ public interface MarketingAuditRepository extends JpaRepository<MarketingAudit, 
     /**
      * Count audits by organization.
      */
-    long countByOrganizationId(UUID organizationId);
+    long countByOrganization_Id(UUID organizationId);
 
     /**
      * Count completed audits by organization.

@@ -29,20 +29,20 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
     /**
      * Find all invoices for an organization.
      */
-    List<Invoice> findByOrganizationIdOrderByCreatedAtDesc(UUID organizationId);
+    List<Invoice> findByOrganization_IdOrderByCreatedAtDesc(UUID organizationId);
 
     /**
      * Find all invoices for an organization with pagination.
      */
-    Page<Invoice> findByOrganizationId(UUID organizationId, Pageable pageable);
+    Page<Invoice> findByOrganization_Id(UUID organizationId, Pageable pageable);
 
     /**
      * Find all invoices for an organization with pagination, ordered by created date desc.
      */
-    Page<Invoice> findByOrganizationIdOrderByCreatedAtDesc(UUID organizationId, Pageable pageable);
+    Page<Invoice> findByOrganization_IdOrderByCreatedAtDesc(UUID organizationId, Pageable pageable);
 
     /**
      * Find invoices by status.
      */
-    List<Invoice> findByOrganizationIdAndStatus(UUID organizationId, String status);
+    List<Invoice> findByOrganization_IdAndStatus(UUID organizationId, String status);
 }

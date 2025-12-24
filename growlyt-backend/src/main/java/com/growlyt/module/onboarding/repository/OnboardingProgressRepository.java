@@ -21,7 +21,7 @@ public interface OnboardingProgressRepository extends JpaRepository<OnboardingPr
     /**
      * Find progress for an organization.
      */
-    Optional<OnboardingProgress> findByOrganizationId(UUID organizationId);
+    Optional<OnboardingProgress> findByOrganization_Id(UUID organizationId);
 
     /**
      * Check if onboarding is complete for an organization.
@@ -62,5 +62,5 @@ public interface OnboardingProgressRepository extends JpaRepository<OnboardingPr
     /**
      * Delete progress for an organization.
      */
-    void deleteByOrganizationId(UUID organizationId);
+    void deleteByOrganization_Id(UUID organizationId);
 }

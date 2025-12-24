@@ -325,7 +325,7 @@ public class BillingService {
     public Page<InvoiceResponse> getInvoices(UUID organizationId, UUID userId, Pageable pageable) {
         getOrganizationWithAccess(organizationId, userId, "billing:view");
 
-        return invoiceRepository.findByOrganizationIdOrderByCreatedAtDesc(organizationId, pageable)
+        return invoiceRepository.findByOrganization_IdOrderByCreatedAtDesc(organizationId, pageable)
                 .map(this::mapInvoiceToResponse);
     }
 
@@ -517,7 +517,7 @@ public class BillingService {
         Organization org = organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Organization", "id", organizationId));
 
-        OrganizationMember member = organizationMemberRepository.findByOrganizationIdAndUserId(organizationId, userId)
+        OrganizationMember member = organizationMemberRepository.findByOrganization_IdAndUser_Id(organizationId, userId)
                 .orElseThrow(() -> new ForbiddenException("Not a member of this organization"));
 
         // Check permission (simplified - would use proper RBAC)

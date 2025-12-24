@@ -171,6 +171,7 @@ export default function RegisterPage() {
         organizationName: data.organizationName,
         industry: data.industry,
         companySize: data.companySize,
+        agreedToTerms: data.acceptTerms,
       });
 
       toast.success('Account created successfully!', {

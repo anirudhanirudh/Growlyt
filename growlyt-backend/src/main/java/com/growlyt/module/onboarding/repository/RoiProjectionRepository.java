@@ -43,7 +43,7 @@ public interface RoiProjectionRepository extends JpaRepository<RoiProjection, UU
     /**
      * Count projections for an organization.
      */
-    long countByOrganizationId(UUID organizationId);
+    long countByOrganization_Id(UUID organizationId);
 
     /**
      * Find projections with positive ROI.

@@ -27,6 +27,7 @@ export interface RegisterRequest {
   organizationName?: string;
   industry?: string;
   companySize?: string;
+  agreedToTerms: boolean;
 }
 
 export interface RegisterResponse {
