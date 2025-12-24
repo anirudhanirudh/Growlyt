@@ -170,6 +170,80 @@ export const ENDPOINTS = {
     BASE: '/industries',
     BY_ID: (id: string) => `/industries/${id}`,
   },
+
+  // Websites
+  WEBSITES: {
+    BASE: '/websites',
+    BY_ID: (id: string) => `/websites/${id}`,
+    ALL: '/websites/all',
+    CHECK_SUBDOMAIN: '/websites/check-subdomain',
+    COUNT: '/websites/count',
+    // Pages
+    PAGES: (websiteId: string) => `/websites/${websiteId}/pages`,
+    PAGE: (websiteId: string, pageId: string) => `/websites/${websiteId}/pages/${pageId}`,
+    PAGES_REORDER: (websiteId: string) => `/websites/${websiteId}/pages/reorder`,
+    PAGE_DUPLICATE: (websiteId: string, pageId: string) => `/websites/${websiteId}/pages/${pageId}/duplicate`,
+    PAGE_PUBLISH: (websiteId: string, pageId: string) => `/websites/${websiteId}/pages/${pageId}/publish`,
+    PAGE_UNPUBLISH: (websiteId: string, pageId: string) => `/websites/${websiteId}/pages/${pageId}/unpublish`,
+    PAGES_NAVIGATION: (websiteId: string) => `/websites/${websiteId}/pages/navigation`,
+    PAGES_UNPUBLISHED: (websiteId: string) => `/websites/${websiteId}/pages/unpublished`,
+    // Sections
+    SECTIONS: (websiteId: string, pageId: string) => `/websites/${websiteId}/pages/${pageId}/sections`,
+    SECTION: (websiteId: string, pageId: string, sectionId: string) => `/websites/${websiteId}/pages/${pageId}/sections/${sectionId}`,
+    SECTIONS_REORDER: (websiteId: string, pageId: string) => `/websites/${websiteId}/pages/${pageId}/sections/reorder`,
+    // Publishing
+    PUBLISH: (websiteId: string) => `/websites/${websiteId}/publish`,
+    PUBLISH_STATUS: (websiteId: string, publishId: string) => `/websites/${websiteId}/publish/${publishId}`,
+    UNPUBLISH: (websiteId: string) => `/websites/${websiteId}/unpublish`,
+    PREVIEW: (websiteId: string) => `/websites/${websiteId}/preview`,
+    PUBLISH_HISTORY: (websiteId: string) => `/websites/${websiteId}/publish-history`,
+    PUBLISH_HISTORY_RECENT: (websiteId: string) => `/websites/${websiteId}/publish-history/recent`,
+    ROLLBACK: (websiteId: string, version: number) => `/websites/${websiteId}/rollback/${version}`,
+    // Domains
+    DOMAINS: (websiteId: string) => `/websites/${websiteId}/domains`,
+    DOMAIN: (websiteId: string, domainId: string) => `/websites/${websiteId}/domains/${domainId}`,
+    DOMAIN_VERIFY_DNS: (websiteId: string, domainId: string) => `/websites/${websiteId}/domains/${domainId}/verify-dns`,
+    DOMAIN_SET_PRIMARY: (websiteId: string, domainId: string) => `/websites/${websiteId}/domains/${domainId}/set-primary`,
+    DOMAINS_CHECK_AVAILABILITY: (websiteId: string) => `/websites/${websiteId}/domains/check-availability`,
+    // Theme
+    THEME: (websiteId: string) => `/websites/${websiteId}/theme`,
+    THEME_SETTINGS: (websiteId: string) => `/websites/${websiteId}/theme/settings`,
+    THEME_RESET: (websiteId: string) => `/websites/${websiteId}/theme/reset`,
+  },
+
+  // Website Generation
+  GENERATION: {
+    START: '/websites/generate',
+    STATUS: (taskId: string) => `/websites/generate/${taskId}`,
+    CANCEL: (taskId: string) => `/websites/generate/${taskId}/cancel`,
+  },
+
+  // Themes
+  THEMES: {
+    BASE: '/themes',
+    BY_ID: (id: string) => `/themes/${id}`,
+    BY_SLUG: (slug: string) => `/themes/slug/${slug}`,
+  },
+
+  // Section Types
+  SECTION_TYPES: {
+    BASE: '/section-types',
+    BY_KEY: (typeKey: string) => `/section-types/${typeKey}`,
+    GROUPED: '/section-types/grouped',
+    BY_CATEGORY: (category: string) => `/section-types/category/${category}`,
+    BY_PAGE_TYPE: (pageType: string) => `/section-types/page-type/${pageType}`,
+    CATEGORIES: '/section-types/categories',
+  },
+
+  // Media Assets
+  MEDIA: {
+    BASE: '/media',
+    BY_ID: (id: string) => `/media/${id}`,
+    BY_WEBSITE: (websiteId: string) => `/media/website/${websiteId}`,
+    STATS: '/media/stats',
+    FOLDERS: '/media/folders',
+    TAGS: '/media/tags',
+  },
 } as const;
 
 export default ENDPOINTS;
