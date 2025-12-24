@@ -49,7 +49,7 @@ const navigation: NavGroup[] = [
   {
     items: [
       { title: 'Dashboard', href: '/dashboard', icon: Home },
-      { title: 'Sites', href: '/sites', icon: Globe },
+      { title: 'Websites', href: '/websites', icon: Globe },
       { title: 'Content', href: '/content', icon: FileText },
       { title: 'SEO', href: '/seo', icon: Search },
       { title: 'Leads', href: '/leads', icon: Users, badge: 5 },

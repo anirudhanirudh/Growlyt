@@ -83,4 +83,10 @@ public interface BusinessProfileRepository extends JpaRepository<BusinessProfile
      */
     @Query("SELECT COUNT(bp) FROM BusinessProfile bp WHERE bp.industry.id = :industryId AND bp.status = 'ACTIVE'")
     long countByIndustryId(@Param("industryId") UUID industryId);
+
+    /**
+     * Find profile by ID and organization ID (for authorization).
+     */
+    @Query("SELECT bp FROM BusinessProfile bp WHERE bp.id = :id AND bp.organization.id = :organizationId")
+    Optional<BusinessProfile> findByIdAndOrganizationId(@Param("id") UUID id, @Param("organizationId") UUID organizationId);
 }

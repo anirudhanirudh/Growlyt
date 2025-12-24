@@ -1,0 +1,100 @@
+package com.growlyt.module.website.repository;
+
+import com.growlyt.module.website.entity.DomainConfig;
+import com.growlyt.module.website.entity.DomainType;
+import com.growlyt.module.website.entity.SslStatus;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Repository for DomainConfig entity operations.
+ */
+@Repository
+public interface DomainConfigRepository extends JpaRepository<DomainConfig, UUID> {
+
+    /**
+     * Find domains for a website.
+     */
+    List<DomainConfig> findByWebsiteIdOrderByIsPrimaryDescCreatedAtAsc(UUID websiteId);
+
+    /**
+     * Find domain by ID and website ID.
+     */
+    Optional<DomainConfig> findByIdAndWebsiteId(UUID id, UUID websiteId);
+
+    /**
+     * Find domain by domain name.
+     */
+    Optional<DomainConfig> findByDomain(String domain);
+
+    /**
+     * Check if domain exists.
+     */
+    boolean existsByDomain(String domain);
+
+    /**
+     * Check if domain exists (excluding a specific record).
+     */
+    @Query("SELECT COUNT(d) > 0 FROM DomainConfig d WHERE d.domain = :domain AND d.id != :excludeId")
+    boolean existsByDomainExcluding(@Param("domain") String domain, @Param("excludeId") UUID excludeId);
+
+    /**
+     * Find primary domain for a website.
+     */
+    Optional<DomainConfig> findByWebsiteIdAndIsPrimaryTrue(UUID websiteId);
+
+    /**
+     * Find active domains for a website.
+     */
+    List<DomainConfig> findByWebsiteIdAndIsActiveTrue(UUID websiteId);
+
+    /**
+     * Find domains by type.
+     */
+    List<DomainConfig> findByWebsiteIdAndDomainType(UUID websiteId, DomainType domainType);
+
+    /**
+     * Find domains needing DNS verification.
+     */
+    @Query("SELECT d FROM DomainConfig d WHERE d.dnsConfigured = false " +
+           "AND d.domainType = 'CUSTOM' AND d.isActive = true")
+    List<DomainConfig> findDomainsNeedingDnsVerification();
+
+    /**
+     * Find domains needing SSL provisioning.
+     */
+    @Query("SELECT d FROM DomainConfig d WHERE d.dnsConfigured = true " +
+           "AND d.sslStatus = 'PENDING' AND d.isActive = true")
+    List<DomainConfig> findDomainsNeedingSsl();
+
+    /**
+     * Find domains with expiring SSL.
+     */
+    @Query("SELECT d FROM DomainConfig d WHERE d.sslStatus = 'ACTIVE' " +
+           "AND d.sslExpiresAt < :expiryThreshold AND d.sslAutoRenew = true")
+    List<DomainConfig> findDomainsWithExpiringSsl(@Param("expiryThreshold") Instant expiryThreshold);
+
+    /**
+     * Find domains with expired SSL.
+     */
+    @Query("SELECT d FROM DomainConfig d WHERE d.sslStatus = 'ACTIVE' " +
+           "AND d.sslExpiresAt < :now")
+    List<DomainConfig> findDomainsWithExpiredSsl(@Param("now") Instant now);
+
+    /**
+     * Count domains for a website.
+     */
+    long countByWebsiteId(UUID websiteId);
+
+    /**
+     * Count custom domains for a website.
+     */
+    long countByWebsiteIdAndDomainType(UUID websiteId, DomainType domainType);
+}
