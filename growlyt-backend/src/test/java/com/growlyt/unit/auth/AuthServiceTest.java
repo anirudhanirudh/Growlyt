@@ -215,7 +215,7 @@ class AuthServiceTest {
 
             when(userRepository.findByEmailIgnoreCase("test@example.com")).thenReturn(Optional.of(testUser));
             when(passwordEncoder.matches("correctpassword", testUser.getPasswordHash())).thenReturn(true);
-            when(organizationMemberRepository.findByUserIdAndIsPrimaryTrue(testUser.getId()))
+            when(organizationMemberRepository.findByUser_IdAndIsPrimaryTrue(testUser.getId()))
                     .thenReturn(Optional.of(testMembership));
             when(jwtService.generateAccessToken(any(), any(), any(), any(), any())).thenReturn("access-token");
             when(jwtService.generateRefreshToken(any(), any(), anyBoolean())).thenReturn("refresh-token");

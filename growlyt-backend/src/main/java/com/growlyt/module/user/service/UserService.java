@@ -51,7 +51,7 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
-        List<OrganizationMember> memberships = organizationMemberRepository.findByUserId(userId);
+        List<OrganizationMember> memberships = organizationMemberRepository.findByUser_Id(userId);
 
         return buildProfileResponse(user, memberships);
     }
@@ -87,7 +87,7 @@ public class UserService {
         auditService.logAsync("User", userId, "UPDATE", null,
                 Map.of("fields", "profile"));
 
-        List<OrganizationMember> memberships = organizationMemberRepository.findByUserId(userId);
+        List<OrganizationMember> memberships = organizationMemberRepository.findByUser_Id(userId);
         return buildProfileResponse(user, memberships);
     }
 
@@ -186,7 +186,7 @@ public class UserService {
             auditService.logAsync("User", userId, "UPDATE", null,
                     Map.of("fields", "avatar"));
 
-            List<OrganizationMember> memberships = organizationMemberRepository.findByUserId(userId);
+            List<OrganizationMember> memberships = organizationMemberRepository.findByUser_Id(userId);
             return buildProfileResponse(user, memberships);
 
         } catch (Exception e) {
@@ -224,7 +224,7 @@ public class UserService {
         auditService.logAsync("User", userId, "UPDATE", null,
                 Map.of("fields", "avatar_deleted"));
 
-        List<OrganizationMember> memberships = organizationMemberRepository.findByUserId(userId);
+        List<OrganizationMember> memberships = organizationMemberRepository.findByUser_Id(userId);
         return buildProfileResponse(user, memberships);
     }
 

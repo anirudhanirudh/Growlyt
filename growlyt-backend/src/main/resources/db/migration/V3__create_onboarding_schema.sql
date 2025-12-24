@@ -310,8 +310,7 @@ CREATE INDEX idx_marketing_audits_org ON marketing_audits(organization_id);
 CREATE INDEX idx_marketing_audits_profile ON marketing_audits(business_profile_id);
 CREATE INDEX idx_marketing_audits_status ON marketing_audits(status);
 CREATE INDEX idx_marketing_audits_url ON marketing_audits(audit_url);
-CREATE INDEX idx_marketing_audits_cached ON marketing_audits(audit_url, cached_until)
-    WHERE cached_until > NOW();
+CREATE INDEX idx_marketing_audits_cached ON marketing_audits(audit_url, cached_until);
 
 COMMENT ON TABLE marketing_audits IS 'Website marketing audit results and recommendations';
 COMMENT ON COLUMN marketing_audits.recommendations IS 'JSON array of {priority, category, issue, recommendation, impact, effort}';

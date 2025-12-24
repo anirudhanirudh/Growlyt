@@ -3,7 +3,9 @@ package com.growlyt.module.organization.entity;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.Type;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.util.HashMap;
@@ -54,11 +56,13 @@ public class Organization {
     private Map<String, Object> settings = new HashMap<>();
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "subscription_tier", columnDefinition = "subscription_tier")
     @Builder.Default
     private SubscriptionTier subscriptionTier = SubscriptionTier.STARTER;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "subscription_status", columnDefinition = "subscription_status")
     @Builder.Default
     private SubscriptionStatus subscriptionStatus = SubscriptionStatus.TRIALING;

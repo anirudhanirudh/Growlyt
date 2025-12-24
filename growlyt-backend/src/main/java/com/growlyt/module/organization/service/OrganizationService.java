@@ -154,7 +154,7 @@ public class OrganizationService {
         Organization organization = getOrganizationWithPermission(organizationId, userId, "*");
 
         // Only OWNER can delete
-        OrganizationMember member = organizationMemberRepository.findByOrganizationIdAndUserId(organizationId, userId)
+        OrganizationMember member = organizationMemberRepository.findByOrganization_IdAndUser_Id(organizationId, userId)
                 .orElseThrow(() -> new ForbiddenException("You are not a member of this organization"));
 
         if (!member.isOwner()) {
@@ -162,7 +162,7 @@ public class OrganizationService {
         }
 
         // Check if this is the user's last organization
-        List<OrganizationMember> userMemberships = organizationMemberRepository.findByUserId(userId);
+        List<OrganizationMember> userMemberships = organizationMemberRepository.findByUser_Id(userId);
         if (userMemberships.size() <= 1) {
             throw new BusinessException("CANNOT_DELETE", "Cannot delete your only organization");
         }
@@ -184,7 +184,7 @@ public class OrganizationService {
     public Map<String, Object> switchOrganization(UUID organizationId, UUID userId) {
         // Verify user is member of target organization
         OrganizationMember targetMembership = organizationMemberRepository
-                .findByOrganizationIdAndUserId(organizationId, userId)
+                .findByOrganization_IdAndUser_Id(organizationId, userId)
                 .orElseThrow(() -> new ForbiddenException("You are not a member of this organization"));
 
         // Clear primary flag from all user's memberships
@@ -216,7 +216,7 @@ public class OrganizationService {
     public Page<OrganizationMemberResponse> getMembers(UUID organizationId, UUID userId, Pageable pageable) {
         getOrganizationWithPermission(organizationId, userId, "users:read");
 
-        Page<OrganizationMember> members = organizationMemberRepository.findByOrganizationId(organizationId, pageable);
+        Page<OrganizationMember> members = organizationMemberRepository.findByOrganization_Id(organizationId, pageable);
         return members.map(this::mapToMemberResponse);
     }
 
@@ -231,7 +231,7 @@ public class OrganizationService {
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", inviterId));
 
         // Check member limit
-        long currentMembers = organizationMemberRepository.countByOrganizationId(organizationId);
+        long currentMembers = organizationMemberRepository.countByOrganization_Id(organizationId);
         if (currentMembers >= organization.getMemberLimit()) {
             throw new BusinessException("MEMBER_LIMIT_REACHED",
                     "Organization has reached its member limit. Please upgrade your plan.");
@@ -239,7 +239,7 @@ public class OrganizationService {
 
         // Check if user already exists in organization
         String email = request.getEmail().toLowerCase().trim();
-        if (organizationMemberRepository.existsByOrganizationIdAndUserId(organizationId,
+        if (organizationMemberRepository.existsByOrganization_IdAndUser_Id(organizationId,
                 userRepository.findByEmailIgnoreCase(email).map(User::getId).orElse(null))) {
             throw new ConflictException("User is already a member of this organization");
         }
@@ -357,7 +357,7 @@ public class OrganizationService {
         getOrganizationWithPermission(organizationId, actorId, "users:update");
 
         OrganizationMember member = organizationMemberRepository
-                .findByOrganizationIdAndUserId(organizationId, memberId)
+                .findByOrganization_IdAndUser_Id(organizationId, memberId)
                 .orElseThrow(() -> new ResourceNotFoundException("Member", "userId", memberId));
 
         // Cannot change owner's role
@@ -391,7 +391,7 @@ public class OrganizationService {
         getOrganizationWithPermission(organizationId, actorId, "users:delete");
 
         OrganizationMember member = organizationMemberRepository
-                .findByOrganizationIdAndUserId(organizationId, memberId)
+                .findByOrganization_IdAndUser_Id(organizationId, memberId)
                 .orElseThrow(() -> new ResourceNotFoundException("Member", "userId", memberId));
 
         // Cannot remove owner
@@ -479,7 +479,7 @@ public class OrganizationService {
         Organization organization = organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Organization", "id", organizationId));
 
-        OrganizationMember member = organizationMemberRepository.findByOrganizationIdAndUserId(organizationId, userId)
+        OrganizationMember member = organizationMemberRepository.findByOrganization_IdAndUser_Id(organizationId, userId)
                 .orElseThrow(() -> new ForbiddenException("You are not a member of this organization"));
 
         if (!member.hasPermission(permission) && !member.hasPermission("*")) {
@@ -502,7 +502,7 @@ public class OrganizationService {
     }
 
     private OrganizationResponse mapToResponse(Organization organization) {
-        long memberCount = organizationMemberRepository.countByOrganizationId(organization.getId());
+        long memberCount = organizationMemberRepository.countByOrganization_Id(organization.getId());
 
         return OrganizationResponse.builder()
                 .id(organization.getId())
