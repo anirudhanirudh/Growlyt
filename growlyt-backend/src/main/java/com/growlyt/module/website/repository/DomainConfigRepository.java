@@ -22,12 +22,12 @@ public interface DomainConfigRepository extends JpaRepository<DomainConfig, UUID
     /**
      * Find domains for a website.
      */
-    List<DomainConfig> findByWebsiteIdOrderByIsPrimaryDescCreatedAtAsc(UUID websiteId);
+    List<DomainConfig> findByWebsite_IdOrderByIsPrimaryDescCreatedAtAsc(UUID websiteId);
 
     /**
      * Find domain by ID and website ID.
      */
-    Optional<DomainConfig> findByIdAndWebsiteId(UUID id, UUID websiteId);
+    Optional<DomainConfig> findByIdAndWebsite_Id(UUID id, UUID websiteId);
 
     /**
      * Find domain by domain name.
@@ -48,17 +48,17 @@ public interface DomainConfigRepository extends JpaRepository<DomainConfig, UUID
     /**
      * Find primary domain for a website.
      */
-    Optional<DomainConfig> findByWebsiteIdAndIsPrimaryTrue(UUID websiteId);
+    Optional<DomainConfig> findByWebsite_IdAndIsPrimaryTrue(UUID websiteId);
 
     /**
      * Find active domains for a website.
      */
-    List<DomainConfig> findByWebsiteIdAndIsActiveTrue(UUID websiteId);
+    List<DomainConfig> findByWebsite_IdAndIsActiveTrue(UUID websiteId);
 
     /**
      * Find domains by type.
      */
-    List<DomainConfig> findByWebsiteIdAndDomainType(UUID websiteId, DomainType domainType);
+    List<DomainConfig> findByWebsite_IdAndDomainType(UUID websiteId, DomainType domainType);
 
     /**
      * Find domains needing DNS verification.
@@ -91,10 +91,10 @@ public interface DomainConfigRepository extends JpaRepository<DomainConfig, UUID
     /**
      * Count domains for a website.
      */
-    long countByWebsiteId(UUID websiteId);
+    long countByWebsite_Id(UUID websiteId);
 
     /**
      * Count custom domains for a website.
      */
-    long countByWebsiteIdAndDomainType(UUID websiteId, DomainType domainType);
+    long countByWebsite_IdAndDomainType(UUID websiteId, DomainType domainType);
 }

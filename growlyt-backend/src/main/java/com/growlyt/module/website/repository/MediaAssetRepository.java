@@ -21,35 +21,37 @@ public interface MediaAssetRepository extends JpaRepository<MediaAsset, UUID> {
     /**
      * Find assets for an organization.
      */
-    Page<MediaAsset> findByOrganizationIdOrderByCreatedAtDesc(UUID organizationId, Pageable pageable);
+    Page<MediaAsset> findByOrganization_IdOrderByCreatedAtDesc(UUID organizationId, Pageable pageable);
 
     /**
      * Find assets for an organization and website.
      */
-    Page<MediaAsset> findByOrganizationIdAndWebsiteIdOrderByCreatedAtDesc(
+    Page<MediaAsset> findByOrganization_IdAndWebsite_IdOrderByCreatedAtDesc(
             UUID organizationId, UUID websiteId, Pageable pageable);
 
     /**
      * Find asset by ID and organization.
      */
-    Optional<MediaAsset> findByIdAndOrganizationId(UUID id, UUID organizationId);
+    Optional<MediaAsset> findByIdAndOrganization_Id(UUID id, UUID organizationId);
 
     /**
      * Find assets by file type.
      */
-    Page<MediaAsset> findByOrganizationIdAndFileTypeOrderByCreatedAtDesc(
+    Page<MediaAsset> findByOrganization_IdAndFileTypeOrderByCreatedAtDesc(
             UUID organizationId, String fileType, Pageable pageable);
 
     /**
      * Find assets by folder.
      */
-    Page<MediaAsset> findByOrganizationIdAndFolderOrderByCreatedAtDesc(
+    Page<MediaAsset> findByOrganization_IdAndFolderOrderByCreatedAtDesc(
             UUID organizationId, String folder, Pageable pageable);
 
     /**
      * Find assets by tag.
      */
-    @Query("SELECT a FROM MediaAsset a WHERE a.organization.id = :orgId AND :tag MEMBER OF a.tags ORDER BY a.createdAt DESC")
+    @Query(value = "SELECT * FROM media_assets WHERE organization_id = :orgId AND :tag = ANY(tags) ORDER BY created_at DESC",
+           countQuery = "SELECT COUNT(*) FROM media_assets WHERE organization_id = :orgId AND :tag = ANY(tags)",
+           nativeQuery = true)
     Page<MediaAsset> findByOrganizationIdAndTag(
             @Param("orgId") UUID organizationId, @Param("tag") String tag, Pageable pageable);
 
@@ -79,12 +81,12 @@ public interface MediaAssetRepository extends JpaRepository<MediaAsset, UUID> {
     /**
      * Count assets by organization.
      */
-    long countByOrganizationId(UUID organizationId);
+    long countByOrganization_Id(UUID organizationId);
 
     /**
      * Count assets by organization and file type.
      */
-    long countByOrganizationIdAndFileType(UUID organizationId, String fileType);
+    long countByOrganization_IdAndFileType(UUID organizationId, String fileType);
 
     /**
      * Get total storage used by organization.
@@ -100,5 +102,5 @@ public interface MediaAssetRepository extends JpaRepository<MediaAsset, UUID> {
     /**
      * Check if file name exists for organization.
      */
-    boolean existsByOrganizationIdAndFileName(UUID organizationId, String fileName);
+    boolean existsByOrganization_IdAndFileName(UUID organizationId, String fileName);
 }

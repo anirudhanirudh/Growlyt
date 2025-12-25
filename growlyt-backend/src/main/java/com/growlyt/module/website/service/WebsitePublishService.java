@@ -96,10 +96,10 @@ public class WebsitePublishService {
             // Determine pages to publish based on type
             switch (request.getPublishType()) {
                 case "FULL":
-                    pagesToPublish = pageRepository.findByWebsiteIdOrderBySortOrderAsc(website.getId());
+                    pagesToPublish = pageRepository.findByWebsite_IdOrderBySortOrderAsc(website.getId());
                     break;
                 case "INCREMENTAL":
-                    pagesToPublish = pageRepository.findByWebsiteIdAndHasUnpublishedChangesTrue(website.getId());
+                    pagesToPublish = pageRepository.findByWebsite_IdAndHasUnpublishedChangesTrue(website.getId());
                     break;
                 case "PAGE_ONLY":
                     if (request.getPageIds() == null || request.getPageIds().isEmpty()) {
@@ -107,12 +107,12 @@ public class WebsitePublishService {
                     }
                     pagesToPublish = new ArrayList<>();
                     for (UUID pageId : request.getPageIds()) {
-                        pageRepository.findByIdAndWebsiteId(pageId, website.getId())
+                        pageRepository.findByIdAndWebsite_Id(pageId, website.getId())
                                 .ifPresent(pagesToPublish::add);
                     }
                     break;
                 default:
-                    pagesToPublish = pageRepository.findByWebsiteIdOrderBySortOrderAsc(website.getId());
+                    pagesToPublish = pageRepository.findByWebsite_IdOrderBySortOrderAsc(website.getId());
             }
 
             // Filter out drafts unless requested
@@ -217,7 +217,7 @@ public class WebsitePublishService {
     public PublishResponse getPublishStatus(UUID websiteId, UUID publishId, UUID organizationId) {
         verifyWebsiteOwnership(websiteId, organizationId);
 
-        PublishHistory publish = publishHistoryRepository.findByIdAndWebsiteId(publishId, websiteId)
+        PublishHistory publish = publishHistoryRepository.findByIdAndWebsite_Id(publishId, websiteId)
                 .orElseThrow(() -> new ResourceNotFoundException("Publish", publishId));
 
         return publishMapper.toPublishResponse(publish);
@@ -276,7 +276,7 @@ public class WebsitePublishService {
         verifyWebsiteOwnership(websiteId, organizationId);
 
         Page<PublishHistory> history = publishHistoryRepository
-                .findByWebsiteIdOrderByCreatedAtDesc(websiteId, pageable);
+                .findByWebsite_IdOrderByCreatedAtDesc(websiteId, pageable);
 
         return history.map(publishMapper::toHistoryResponse);
     }
@@ -289,7 +289,7 @@ public class WebsitePublishService {
         verifyWebsiteOwnership(websiteId, organizationId);
 
         List<PublishHistory> history = publishHistoryRepository
-                .findTop10ByWebsiteIdOrderByCreatedAtDesc(websiteId);
+                .findTop10ByWebsite_IdOrderByCreatedAtDesc(websiteId);
 
         return publishMapper.toHistoryResponses(history);
     }
@@ -304,7 +304,7 @@ public class WebsitePublishService {
         Website website = findWebsiteByIdAndOrg(websiteId, organizationId);
 
         PublishHistory targetPublish = publishHistoryRepository
-                .findByWebsiteIdAndVersion(websiteId, version)
+                .findByWebsite_IdAndVersion(websiteId, version)
                 .orElseThrow(() -> new ResourceNotFoundException("Publish version", "version", version));
 
         if (targetPublish.getStatus() != PublishStatus.COMPLETED) {
@@ -328,18 +328,18 @@ public class WebsitePublishService {
      */
     @Transactional(readOnly = true)
     public boolean hasUnpublishedChanges(UUID websiteId) {
-        return pageRepository.findByWebsiteIdAndHasUnpublishedChangesTrue(websiteId).size() > 0;
+        return pageRepository.findByWebsite_IdAndHasUnpublishedChangesTrue(websiteId).size() > 0;
     }
 
     // ========== Private Helper Methods ==========
 
     private Website findWebsiteByIdAndOrg(UUID websiteId, UUID organizationId) {
-        return websiteRepository.findByIdAndOrganizationId(websiteId, organizationId)
+        return websiteRepository.findByIdAndOrganization_Id(websiteId, organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Website", websiteId));
     }
 
     private void verifyWebsiteOwnership(UUID websiteId, UUID organizationId) {
-        if (!websiteRepository.existsByIdAndOrganizationId(websiteId, organizationId)) {
+        if (!websiteRepository.existsByIdAndOrganization_Id(websiteId, organizationId)) {
             throw new ResourceNotFoundException("Website", websiteId);
         }
     }

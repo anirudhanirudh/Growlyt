@@ -23,32 +23,32 @@ public interface WebsiteRepository extends JpaRepository<Website, UUID> {
     /**
      * Find all websites for an organization.
      */
-    Page<Website> findByOrganizationId(UUID organizationId, Pageable pageable);
+    Page<Website> findByOrganization_Id(UUID organizationId, Pageable pageable);
 
     /**
      * Find all websites for an organization (no pagination).
      */
-    List<Website> findByOrganizationIdOrderByCreatedAtDesc(UUID organizationId);
+    List<Website> findByOrganization_IdOrderByCreatedAtDesc(UUID organizationId);
 
     /**
      * Find websites by organization and status.
      */
-    List<Website> findByOrganizationIdAndStatus(UUID organizationId, WebsiteStatus status);
+    List<Website> findByOrganization_IdAndStatus(UUID organizationId, WebsiteStatus status);
 
     /**
      * Find websites by organization and type.
      */
-    List<Website> findByOrganizationIdAndType(UUID organizationId, WebsiteType type);
+    List<Website> findByOrganization_IdAndType(UUID organizationId, WebsiteType type);
 
     /**
      * Find a website by ID and organization (for authorization).
      */
-    Optional<Website> findByIdAndOrganizationId(UUID id, UUID organizationId);
+    Optional<Website> findByIdAndOrganization_Id(UUID id, UUID organizationId);
 
     /**
      * Check if website exists by ID and organization.
      */
-    boolean existsByIdAndOrganizationId(UUID id, UUID organizationId);
+    boolean existsByIdAndOrganization_Id(UUID id, UUID organizationId);
 
     /**
      * Find a website by subdomain.
@@ -68,22 +68,22 @@ public interface WebsiteRepository extends JpaRepository<Website, UUID> {
     /**
      * Count websites by organization.
      */
-    long countByOrganizationId(UUID organizationId);
+    long countByOrganization_Id(UUID organizationId);
 
     /**
      * Count websites by organization and type.
      */
-    long countByOrganizationIdAndType(UUID organizationId, WebsiteType type);
+    long countByOrganization_IdAndType(UUID organizationId, WebsiteType type);
 
     /**
      * Count published websites by organization.
      */
-    long countByOrganizationIdAndStatus(UUID organizationId, WebsiteStatus status);
+    long countByOrganization_IdAndStatus(UUID organizationId, WebsiteStatus status);
 
     /**
      * Check if organization has a website of a specific type.
      */
-    boolean existsByOrganizationIdAndType(UUID organizationId, WebsiteType type);
+    boolean existsByOrganization_IdAndType(UUID organizationId, WebsiteType type);
 
     /**
      * Find website by custom domain.
@@ -117,7 +117,7 @@ public interface WebsiteRepository extends JpaRepository<Website, UUID> {
     /**
      * Get website count by type for organization (for limit enforcement).
      */
-    @Query("SELECT w.type, COUNT(w) FROM Website w WHERE w.organizationId = :orgId " +
+    @Query("SELECT w.type, COUNT(w) FROM Website w WHERE w.organization.id = :orgId " +
            "AND w.status != 'ARCHIVED' GROUP BY w.type")
     List<Object[]> countByTypeForOrganization(@Param("orgId") UUID organizationId);
 }

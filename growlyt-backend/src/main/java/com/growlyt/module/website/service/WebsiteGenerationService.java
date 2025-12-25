@@ -87,7 +87,7 @@ public class WebsiteGenerationService {
         // Get or create website
         Website website;
         if (request.getWebsiteId() != null) {
-            website = websiteRepository.findByIdAndOrganizationId(request.getWebsiteId(), organizationId)
+            website = websiteRepository.findByIdAndOrganization_Id(request.getWebsiteId(), organizationId)
                     .orElseThrow(() -> new ResourceNotFoundException("Website", request.getWebsiteId()));
 
             // Cancel any pending tasks
@@ -180,7 +180,7 @@ public class WebsiteGenerationService {
      */
     @Transactional(readOnly = true)
     public GenerationTaskResponse getGenerationStatus(UUID taskId, UUID organizationId) {
-        WebsiteGenerationTask task = taskRepository.findByIdAndOrganizationId(taskId, organizationId)
+        WebsiteGenerationTask task = taskRepository.findByIdAndOrganization_Id(taskId, organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException("GenerationTask", taskId));
 
         return mapToResponse(task);
@@ -191,7 +191,7 @@ public class WebsiteGenerationService {
      */
     @Transactional
     public void cancelGeneration(UUID taskId, UUID organizationId) {
-        WebsiteGenerationTask task = taskRepository.findByIdAndOrganizationId(taskId, organizationId)
+        WebsiteGenerationTask task = taskRepository.findByIdAndOrganization_Id(taskId, organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException("GenerationTask", taskId));
 
         if (task.isDone()) {
@@ -278,7 +278,7 @@ public class WebsiteGenerationService {
 
             // Complete the task
             Map<String, Object> result = new HashMap<>();
-            result.put("pagesGenerated", website != null ? pageRepository.countByWebsiteId(website.getId()) : 0);
+            result.put("pagesGenerated", website != null ? pageRepository.countByWebsite_Id(website.getId()) : 0);
             result.put("previewUrl", website != null ? website.getPreviewUrl() : null);
 
             task.complete(result);
@@ -328,7 +328,7 @@ public class WebsiteGenerationService {
 
         // Check if page already exists
         String slug = pageType.equals("HOME") ? "/" : "/" + pageType.toLowerCase().replace("_", "-");
-        if (pageRepository.existsByWebsiteIdAndSlug(website.getId(), slug)) {
+        if (pageRepository.existsByWebsite_IdAndSlug(website.getId(), slug)) {
             return;
         }
 

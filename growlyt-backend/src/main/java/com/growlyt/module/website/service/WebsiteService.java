@@ -52,7 +52,7 @@ public class WebsiteService {
      */
     @Transactional(readOnly = true)
     public Page<WebsiteListResponse> listWebsites(UUID organizationId, Pageable pageable) {
-        Page<Website> websites = websiteRepository.findByOrganizationId(organizationId, pageable);
+        Page<Website> websites = websiteRepository.findByOrganization_Id(organizationId, pageable);
         return websites.map(websiteMapper::toListResponse);
     }
 
@@ -61,7 +61,7 @@ public class WebsiteService {
      */
     @Transactional(readOnly = true)
     public List<WebsiteListResponse> getAllWebsites(UUID organizationId) {
-        List<Website> websites = websiteRepository.findByOrganizationIdOrderByCreatedAtDesc(organizationId);
+        List<Website> websites = websiteRepository.findByOrganization_IdOrderByCreatedAtDesc(organizationId);
         return websiteMapper.toListResponses(websites);
     }
 
@@ -297,7 +297,23 @@ public class WebsiteService {
      */
     @Transactional(readOnly = true)
     public long getWebsiteCount(UUID organizationId) {
-        return websiteRepository.countByOrganizationId(organizationId);
+        return websiteRepository.countByOrganization_Id(organizationId);
+    }
+
+    /**
+     * Get website count by type for organization.
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Long> getWebsiteCountByType(UUID organizationId) {
+        long total = websiteRepository.countByOrganization_Id(organizationId);
+        long company = websiteRepository.countByOrganization_IdAndType(organizationId, WebsiteType.COMPANY);
+        long blog = websiteRepository.countByOrganization_IdAndType(organizationId, WebsiteType.BLOG);
+
+        return Map.of(
+            "total", total,
+            "company", company,
+            "blog", blog
+        );
     }
 
     /**
@@ -312,7 +328,7 @@ public class WebsiteService {
     // ========== Private Helper Methods ==========
 
     private Website findWebsiteByIdAndOrg(UUID websiteId, UUID organizationId) {
-        return websiteRepository.findByIdAndOrganizationId(websiteId, organizationId)
+        return websiteRepository.findByIdAndOrganization_Id(websiteId, organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Website", websiteId));
     }
 
@@ -325,7 +341,7 @@ public class WebsiteService {
             return;
         }
 
-        long currentCount = websiteRepository.countByOrganizationId(organization.getId());
+        long currentCount = websiteRepository.countByOrganization_Id(organization.getId());
         if (currentCount >= limit) {
             throw new BusinessException("WEBSITE_LIMIT_REACHED",
                     "Your " + tier.name() + " plan allows a maximum of " + limit + " websites. " +
@@ -334,7 +350,7 @@ public class WebsiteService {
 
         // For Starter/Growth, only 1 of each type allowed
         if (tier == SubscriptionTier.STARTER || tier == SubscriptionTier.GROWTH) {
-            boolean typeExists = websiteRepository.existsByOrganizationIdAndType(organization.getId(), type);
+            boolean typeExists = websiteRepository.existsByOrganization_IdAndType(organization.getId(), type);
             if (typeExists) {
                 throw new BusinessException("WEBSITE_TYPE_EXISTS",
                         "Your " + tier.name() + " plan allows only one " + type.name() + " website. " +

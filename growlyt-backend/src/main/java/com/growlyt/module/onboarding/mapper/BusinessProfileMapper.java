@@ -10,10 +10,7 @@ import com.growlyt.module.onboarding.entity.Industry;
 import com.growlyt.module.onboarding.entity.TargetPersona;
 import org.mapstruct.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Mapper for BusinessProfile entity to DTO conversion.
@@ -186,7 +183,7 @@ public interface BusinessProfileMapper {
         return result;
     }
 
-    default List<BusinessProfileResponse.PersonaSummaryDto> mapPersonasSummary(List<TargetPersona> personas) {
+    default List<BusinessProfileResponse.PersonaSummaryDto> mapPersonasSummary(Set<TargetPersona> personas) {
         if (personas == null) return new ArrayList<>();
 
         return personas.stream()
@@ -201,7 +198,7 @@ public interface BusinessProfileMapper {
                 .toList();
     }
 
-    default List<BusinessProfileResponse.CompetitorSummaryDto> mapCompetitorsSummary(List<CompetitorSnapshot> competitors) {
+    default List<BusinessProfileResponse.CompetitorSummaryDto> mapCompetitorsSummary(Set<CompetitorSnapshot> competitors) {
         if (competitors == null) return new ArrayList<>();
 
         return competitors.stream()

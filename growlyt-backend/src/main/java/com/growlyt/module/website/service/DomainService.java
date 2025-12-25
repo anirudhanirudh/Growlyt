@@ -49,7 +49,7 @@ public class DomainService {
         verifyWebsiteOwnership(websiteId, organizationId);
 
         List<DomainConfig> domains = domainConfigRepository
-                .findByWebsiteIdOrderByIsPrimaryDescCreatedAtAsc(websiteId);
+                .findByWebsite_IdOrderByIsPrimaryDescCreatedAtAsc(websiteId);
 
         return domainMapper.toResponses(domains);
     }
@@ -61,7 +61,7 @@ public class DomainService {
     public DomainConfigResponse getDomain(UUID websiteId, UUID domainId, UUID organizationId) {
         verifyWebsiteOwnership(websiteId, organizationId);
 
-        DomainConfig domain = domainConfigRepository.findByIdAndWebsiteId(domainId, websiteId)
+        DomainConfig domain = domainConfigRepository.findByIdAndWebsite_Id(domainId, websiteId)
                 .orElseThrow(() -> new ResourceNotFoundException("Domain", domainId));
 
         return domainMapper.toResponse(domain);
@@ -104,7 +104,7 @@ public class DomainService {
 
         // If setting as primary, remove primary from others
         if (Boolean.TRUE.equals(request.getSetPrimary())) {
-            domainConfigRepository.findByWebsiteIdAndIsPrimaryTrue(websiteId)
+            domainConfigRepository.findByWebsite_IdAndIsPrimaryTrue(websiteId)
                     .ifPresent(existing -> {
                         existing.removePrimary();
                         domainConfigRepository.save(existing);
@@ -130,7 +130,7 @@ public class DomainService {
 
         verifyWebsiteOwnership(websiteId, organizationId);
 
-        DomainConfig domain = domainConfigRepository.findByIdAndWebsiteId(domainId, websiteId)
+        DomainConfig domain = domainConfigRepository.findByIdAndWebsite_Id(domainId, websiteId)
                 .orElseThrow(() -> new ResourceNotFoundException("Domain", domainId));
 
         // Can't remove subdomain
@@ -162,7 +162,7 @@ public class DomainService {
 
         verifyWebsiteOwnership(websiteId, organizationId);
 
-        DomainConfig domain = domainConfigRepository.findByIdAndWebsiteId(domainId, websiteId)
+        DomainConfig domain = domainConfigRepository.findByIdAndWebsite_Id(domainId, websiteId)
                 .orElseThrow(() -> new ResourceNotFoundException("Domain", domainId));
 
         // Skip if already verified (unless forced)
@@ -202,7 +202,7 @@ public class DomainService {
 
         Website website = findWebsiteByIdAndOrg(websiteId, organizationId);
 
-        DomainConfig domain = domainConfigRepository.findByIdAndWebsiteId(domainId, websiteId)
+        DomainConfig domain = domainConfigRepository.findByIdAndWebsite_Id(domainId, websiteId)
                 .orElseThrow(() -> new ResourceNotFoundException("Domain", domainId));
 
         // Domain must be verified and have active SSL
@@ -211,7 +211,7 @@ public class DomainService {
         }
 
         // Remove primary from other domains
-        domainConfigRepository.findByWebsiteIdAndIsPrimaryTrue(websiteId)
+        domainConfigRepository.findByWebsite_IdAndIsPrimaryTrue(websiteId)
                 .ifPresent(existing -> {
                     existing.removePrimary();
                     domainConfigRepository.save(existing);
@@ -308,12 +308,12 @@ public class DomainService {
     // ========== Private Helper Methods ==========
 
     private Website findWebsiteByIdAndOrg(UUID websiteId, UUID organizationId) {
-        return websiteRepository.findByIdAndOrganizationId(websiteId, organizationId)
+        return websiteRepository.findByIdAndOrganization_Id(websiteId, organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Website", websiteId));
     }
 
     private void verifyWebsiteOwnership(UUID websiteId, UUID organizationId) {
-        if (!websiteRepository.existsByIdAndOrganizationId(websiteId, organizationId)) {
+        if (!websiteRepository.existsByIdAndOrganization_Id(websiteId, organizationId)) {
             throw new ResourceNotFoundException("Website", websiteId);
         }
     }
@@ -335,7 +335,7 @@ public class DomainService {
 
         // Check current count
         long currentCount = domainConfigRepository
-                .countByWebsiteIdAndDomainType(website.getId(), DomainType.CUSTOM);
+                .countByWebsite_IdAndDomainType(website.getId(), DomainType.CUSTOM);
 
         if (currentCount >= limit) {
             throw new BusinessException("DOMAIN_LIMIT_REACHED",

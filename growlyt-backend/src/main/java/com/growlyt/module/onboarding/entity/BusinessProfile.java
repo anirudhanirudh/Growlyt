@@ -5,7 +5,9 @@ import io.hypersistence.utils.hibernate.type.array.ListArrayType;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.Type;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -55,10 +57,12 @@ public class BusinessProfile {
     private String niche;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "business_model", columnDefinition = "business_model")
     private BusinessModel businessModel;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "company_stage", columnDefinition = "company_stage")
     @Builder.Default
     private CompanyStage companyStage = CompanyStage.STARTUP;
@@ -179,6 +183,7 @@ public class BusinessProfile {
     // ========== Source ==========
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(name = "source_type", columnDefinition = "profile_source_type")
     @Builder.Default
     private ProfileSourceType sourceType = ProfileSourceType.MANUAL;
@@ -194,6 +199,7 @@ public class BusinessProfile {
     // ========== Status ==========
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(columnDefinition = "profile_status")
     @Builder.Default
     private ProfileStatus status = ProfileStatus.DRAFT;
@@ -210,11 +216,11 @@ public class BusinessProfile {
 
     @OneToMany(mappedBy = "businessProfile", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
-    private List<TargetPersona> personas = new ArrayList<>();
+    private Set<TargetPersona> personas = new HashSet<>();
 
     @OneToMany(mappedBy = "businessProfile", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
-    private List<CompetitorSnapshot> competitors = new ArrayList<>();
+    private Set<CompetitorSnapshot> competitors = new HashSet<>();
 
     // ========== Timestamps ==========
 
