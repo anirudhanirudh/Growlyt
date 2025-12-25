@@ -36,14 +36,36 @@ public class BusinessProfileService {
 
     /**
      * Get the active business profile for an organization.
+     * Auto-creates a basic profile if none exists.
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public BusinessProfileResponse getProfile(UUID organizationId) {
         BusinessProfile profile = profileRepository.findActiveByOrganizationIdWithRelationships(organizationId)
                 .or(() -> profileRepository.findLatestByOrganizationId(organizationId))
-                .orElseThrow(() -> new ResourceNotFoundException("Business profile not found for organization"));
+                .orElseGet(() -> createDefaultProfile(organizationId));
 
         return profileMapper.toResponse(profile);
+    }
+
+    /**
+     * Create a default business profile for an organization.
+     */
+    private BusinessProfile createDefaultProfile(UUID organizationId) {
+        Organization organization = organizationRepository.findById(organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Organization not found"));
+
+        BusinessProfile profile = BusinessProfile.builder()
+                .organization(organization)
+                .businessName(organization.getName())
+                .status(ProfileStatus.DRAFT)
+                .sourceType(ProfileSourceType.MANUAL)
+                .onboardingCompleted(false)
+                .onboardingStep(1)
+                .build();
+
+        profile = profileRepository.save(profile);
+        log.info("Auto-created business profile {} for organization {}", profile.getId(), organizationId);
+        return profile;
     }
 
     /**

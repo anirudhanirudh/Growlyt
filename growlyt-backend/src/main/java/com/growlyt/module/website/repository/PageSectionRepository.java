@@ -20,32 +20,32 @@ public interface PageSectionRepository extends JpaRepository<PageSection, UUID> 
     /**
      * Find all sections for a page.
      */
-    List<PageSection> findByPageIdOrderBySortOrderAsc(UUID pageId);
+    List<PageSection> findByPage_IdOrderBySortOrderAsc(UUID pageId);
 
     /**
      * Find section by ID and page ID.
      */
-    Optional<PageSection> findByIdAndPageId(UUID id, UUID pageId);
+    Optional<PageSection> findByIdAndPage_Id(UUID id, UUID pageId);
 
     /**
      * Find visible sections for a page.
      */
-    List<PageSection> findByPageIdAndIsVisibleTrueOrderBySortOrderAsc(UUID pageId);
+    List<PageSection> findByPage_IdAndIsVisibleTrueOrderBySortOrderAsc(UUID pageId);
 
     /**
      * Find sections by type.
      */
-    List<PageSection> findByPageIdAndSectionType(UUID pageId, String sectionType);
+    List<PageSection> findByPage_IdAndSectionType(UUID pageId, String sectionType);
 
     /**
      * Find section by key.
      */
-    Optional<PageSection> findByPageIdAndSectionKey(UUID pageId, String sectionKey);
+    Optional<PageSection> findByPage_IdAndSectionKey(UUID pageId, String sectionKey);
 
     /**
      * Count sections by page.
      */
-    long countByPageId(UUID pageId);
+    long countByPage_Id(UUID pageId);
 
     /**
      * Get max sort order for a page.
@@ -63,7 +63,7 @@ public interface PageSectionRepository extends JpaRepository<PageSection, UUID> 
     /**
      * Delete all sections for a page.
      */
-    void deleteByPageId(UUID pageId);
+    void deleteByPage_Id(UUID pageId);
 
     /**
      * Find hero section for a page.
@@ -82,5 +82,5 @@ public interface PageSectionRepository extends JpaRepository<PageSection, UUID> 
     /**
      * Check if page has a specific section type.
      */
-    boolean existsByPageIdAndSectionType(UUID pageId, String sectionType);
+    boolean existsByPage_IdAndSectionType(UUID pageId, String sectionType);
 }

@@ -1,6 +1,6 @@
 # Growlyt Manual Testing Guide
 
-This document provides comprehensive manual testing instructions for the completed Foundation (01) and Onboarding (02) stories.
+This document provides comprehensive manual testing instructions for the completed Foundation (01), Onboarding (02), and Website Engine (03) stories.
 
 ---
 
@@ -12,6 +12,8 @@ This document provides comprehensive manual testing instructions for the complet
 4. [Test Checklists](#4-test-checklists)
 5. [Troubleshooting](#5-troubleshooting)
 6. [Service URLs & Credentials](#6-service-urls--credentials)
+7. [Website Engine Story Testing](#7-website-engine-story-testing)
+8. [Website Engine Test Checklist](#8-website-engine-test-checklist)
 
 ---
 
@@ -583,6 +585,526 @@ curl http://localhost:8080/api/v1/users/profile \
 
 ---
 
+## 7. Website Engine Story Testing
+
+**Prerequisites:** Complete onboarding first (business profile required for website generation).
+
+### 7.1 Website Dashboard Testing
+
+**Test Objective:** Verify the website dashboard displays correctly.
+
+#### Steps:
+
+1. **Navigate to Website Dashboard**
+   - Open http://localhost:3000/dashboard/websites
+   - **Expected:** Dashboard loads with website list or empty state
+
+2. **Check Empty State**
+   - If no websites exist
+   - **Expected:** "Generate Website" CTA button displayed
+
+3. **View Website Cards** (if websites exist)
+   - **Expected:** Each card shows name, type, status, preview thumbnail
+   - **Expected:** Status badges (Draft, Published, Generating)
+
+### 7.2 AI Website Generation Testing
+
+**Test Objective:** Verify AI can generate complete websites.
+
+#### Test Case: Generate Company Website
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Generate Website" button | Generation modal opens |
+| 2 | Select "Company Website" type | Company option selected |
+| 3 | Confirm business profile data | Pre-filled from onboarding |
+| 4 | Click "Start Generation" | Generation begins |
+| 5 | Watch progress indicator | Shows current step (Analyzing, Generating Pages, etc.) |
+| 6 | Wait for completion (< 3 min) | Success message shown |
+| 7 | Auto-redirect to editor | Website editor opens with generated pages |
+
+#### Test Case: Generate Blog Website
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Generate Website" → "Blog Website" | Blog type selected |
+| 2 | Click "Start Generation" | Generation begins |
+| 3 | Wait for completion (< 5 min) | Blog with 5 initial articles created |
+| 4 | Verify pages | HOME, CATEGORY pages, AUTHOR page, 5 BLOG_POST pages |
+
+**Generation Progress States:**
+- PENDING → ANALYZING → GENERATING_STRUCTURE → GENERATING_CONTENT → GENERATING_IMAGES → OPTIMIZING → COMPLETED
+
+### 7.3 Page Management Testing
+
+#### Test Case: View & Navigate Pages
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open website in editor | Page list sidebar visible |
+| 2 | View page hierarchy | Parent/child pages shown with indentation |
+| 3 | Click on a page | Page content loads in editor canvas |
+| 4 | Check page types | Icons for HOME, ABOUT, SERVICES, etc. |
+| 5 | View page status | Draft/Published badge on each page |
+
+#### Test Case: Create New Page
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Add Page" button | Page type selector modal opens |
+| 2 | Select page type (e.g., LANDING) | Type selected |
+| 3 | Enter page title and slug | Form validates |
+| 4 | Click "Create" | New page created and opens in editor |
+
+#### Test Case: Reorder Pages
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Drag a page in the list | Visual feedback during drag |
+| 2 | Drop in new position | Page reordered |
+| 3 | Check navigation menu | Navigation order updated |
+
+#### Test Case: Delete Page
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click page menu → Delete | Confirmation dialog |
+| 2 | Confirm deletion | Page removed from list |
+| 3 | Cannot delete HOME page | Delete disabled for HOME |
+
+### 7.4 Visual Page Editor Testing
+
+#### Test Case: Add Section to Page
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open page in editor | Section library sidebar visible |
+| 2 | Browse section categories | Layout, Content, Marketing, Social Proof, Conversion |
+| 3 | Drag HERO section to canvas | Section added to page |
+| 4 | Drag CTA section below HERO | Second section added |
+
+#### Test Case: Edit Section Content
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click on a section | Section editor panel opens |
+| 2 | Edit headline text | Text updates in real-time preview |
+| 3 | Change background image | Image picker opens, new image applied |
+| 4 | Adjust button text/URL | CTA button updates |
+| 5 | Click "Save" | Section content saved |
+
+#### Test Case: Reorder Sections
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Drag section handle | Visual feedback |
+| 2 | Drop in new position | Section reordered |
+
+#### Test Case: Delete Section
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click section menu → Delete | Confirmation dialog |
+| 2 | Confirm | Section removed |
+
+#### Test Case: Responsive Preview
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click Desktop icon | Full-width preview (1440px) |
+| 2 | Click Tablet icon | Tablet preview (768px) |
+| 3 | Click Mobile icon | Mobile preview (375px) |
+
+#### Test Case: Auto-Save
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Make changes to page | "Unsaved changes" indicator |
+| 2 | Wait 30 seconds | Auto-save triggers, "Saved" indicator |
+| 3 | Refresh page | Changes persisted |
+
+### 7.5 Section Types Testing
+
+**Test each of the 28 section types:**
+
+| Category | Sections to Test |
+|----------|-----------------|
+| Layout | HERO, HEADER, FOOTER, DIVIDER, SPACER |
+| Content | TEXT, TEXT_WITH_IMAGE, IMAGE, IMAGE_GALLERY, VIDEO |
+| Marketing | VALUE_PROPS, FEATURES, BENEFITS, PRICING_TABLE |
+| Social Proof | TESTIMONIALS, CLIENT_LOGOS, CASE_STUDY_CARD |
+| Conversion | CTA_BANNER, CTA_SECTION, CONTACT_FORM, NEWSLETTER_SIGNUP |
+| Blog | BLOG_LIST, BLOG_GRID, RELATED_POSTS, AUTHOR_BIO |
+| SEO | FAQ_ACCORDION |
+
+### 7.6 Theme Customization Testing
+
+#### Test Case: Change Theme
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Theme" in editor toolbar | Theme panel opens |
+| 2 | Browse available themes | 5 themes shown with previews |
+| 3 | Click "Modern Business" | Theme applied to preview |
+| 4 | Click "Apply Theme" | Theme saved to website |
+
+#### Test Case: Customize Colors
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open Theme → Colors tab | Color pickers visible |
+| 2 | Change Primary color | Preview updates instantly |
+| 3 | Change Secondary color | Preview updates |
+| 4 | Click "Save" | Colors saved |
+
+#### Test Case: Customize Typography
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open Theme → Typography tab | Font dropdowns visible |
+| 2 | Change Heading font | Font preview updates |
+| 3 | Adjust font size scale | Text sizing updates |
+
+#### Test Case: Custom CSS
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open Theme → Custom CSS tab | Code editor visible |
+| 2 | Add custom CSS | Syntax highlighting works |
+| 3 | Save and preview | CSS applied to site |
+
+### 7.7 Media Library Testing
+
+#### Test Case: Upload Media
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Media" in sidebar | Media library opens |
+| 2 | Click "Upload" or drag files | Upload dialog/drop zone |
+| 3 | Select image file (< 10MB) | Upload progress shown |
+| 4 | Wait for processing | Thumbnails generated |
+| 5 | Image appears in library | CDN URL available |
+
+#### Test Case: Manage Media
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click on image | Details panel opens |
+| 2 | Edit alt text | Alt text saved |
+| 3 | Add tags | Tags saved |
+| 4 | Copy CDN URL | URL copied to clipboard |
+| 5 | Delete image | Confirmation, then removed |
+
+#### Test Case: Use Media in Section
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Edit HERO section | Image picker button visible |
+| 2 | Click "Choose Image" | Media library modal opens |
+| 3 | Select image | Image applied to section |
+
+### 7.8 Publishing Testing
+
+#### Test Case: Preview Website
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Preview" button | Preview opens in new tab |
+| 2 | Navigate preview pages | All pages accessible |
+| 3 | Test responsive views | Preview device toggle works |
+
+#### Test Case: Publish Website
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Publish" button | Publish confirmation modal |
+| 2 | Select pages to publish | Checkboxes for each page |
+| 3 | Click "Publish Now" | Publishing progress shown |
+| 4 | Wait for completion | Success message with live URL |
+| 5 | Visit live URL | Website accessible publicly |
+
+#### Test Case: View Publish History
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open Publishing → History | List of previous publishes |
+| 2 | View publish details | Pages, timestamp, author shown |
+| 3 | Click "Rollback" on old version | Confirmation, then rollback |
+
+### 7.9 Custom Domain Testing
+
+#### Test Case: Add Custom Domain
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open Settings → Domains | Domain list shown |
+| 2 | Click "Add Domain" | Domain input form |
+| 3 | Enter domain (e.g., www.example.com) | Domain validated |
+| 4 | Click "Add" | DNS instructions shown |
+| 5 | View DNS records to configure | CNAME record displayed |
+
+#### Test Case: Verify DNS
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Configure DNS at registrar | (External step) |
+| 2 | Click "Verify DNS" | DNS check initiated |
+| 3 | Wait for verification | Success or "Pending" status |
+| 4 | SSL provisioning | SSL status shows "Active" |
+
+### 7.10 Website Engine API Testing
+
+```bash
+# Get auth token first
+TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "your@email.com", "password": "yourpassword"}' | jq -r '.data.accessToken')
+
+# === WEBSITE MANAGEMENT ===
+
+# List websites
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/websites
+
+# Create website
+curl -X POST http://localhost:8080/api/v1/websites \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "My Company Site",
+    "type": "COMPANY",
+    "subdomain": "mycompany"
+  }'
+
+# Get website details
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/websites/{websiteId}
+
+# Check subdomain availability
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/websites/check-subdomain?subdomain=mycompany"
+
+# === AI GENERATION ===
+
+# Start website generation
+curl -X POST http://localhost:8080/api/v1/websites/generate \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "COMPANY",
+    "name": "Generated Site"
+  }'
+
+# Poll generation status
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/websites/generate/{taskId}
+
+# === PAGE MANAGEMENT ===
+
+# List pages
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/websites/{websiteId}/pages
+
+# Create page
+curl -X POST http://localhost:8080/api/v1/websites/{websiteId}/pages \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "New Landing Page",
+    "slug": "new-landing",
+    "pageType": "LANDING"
+  }'
+
+# Get page with content
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/websites/{websiteId}/pages/{pageId}
+
+# Update page
+curl -X PUT http://localhost:8080/api/v1/websites/{websiteId}/pages/{pageId} \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Updated Title",
+    "seoTitle": "Updated SEO Title",
+    "seoDescription": "Updated description"
+  }'
+
+# === SECTION MANAGEMENT ===
+
+# List section types
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/section-types
+
+# Get section types by category
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/section-types/category/MARKETING
+
+# Add section to page
+curl -X POST http://localhost:8080/api/v1/websites/{websiteId}/pages/{pageId}/sections \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sectionType": "HERO",
+    "content": {
+      "headline": "Welcome to Our Site",
+      "subheadline": "We help businesses grow"
+    },
+    "order": 0
+  }'
+
+# === THEMES ===
+
+# List themes
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/themes
+
+# Apply theme to website
+curl -X PUT http://localhost:8080/api/v1/websites/{websiteId}/theme \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "themeId": "theme-uuid"
+  }'
+
+# Update theme settings
+curl -X PUT http://localhost:8080/api/v1/websites/{websiteId}/theme/settings \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "brandColors": {
+      "primary": "#0ea5e9",
+      "secondary": "#64748b"
+    }
+  }'
+
+# === MEDIA ===
+
+# Upload media
+curl -X POST http://localhost:8080/api/v1/media \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "file=@/path/to/image.jpg"
+
+# List media
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/media
+
+# Get media details
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/media/{mediaId}
+
+# === PUBLISHING ===
+
+# Publish website
+curl -X POST http://localhost:8080/api/v1/websites/{websiteId}/publish \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "publishType": "FULL"
+  }'
+
+# Get publish status
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/websites/{websiteId}/publish/{publishId}
+
+# Get publish history
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/websites/{websiteId}/publish-history
+
+# Rollback to version
+curl -X POST http://localhost:8080/api/v1/websites/{websiteId}/rollback/{version} \
+  -H "Authorization: Bearer $TOKEN"
+
+# === DOMAINS ===
+
+# List domains
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/websites/{websiteId}/domains
+
+# Add custom domain
+curl -X POST http://localhost:8080/api/v1/websites/{websiteId}/domains \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "domain": "www.example.com"
+  }'
+
+# Verify DNS
+curl -X POST http://localhost:8080/api/v1/websites/{websiteId}/domains/{domainId}/verify-dns \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+---
+
+## 8. Website Engine Test Checklist
+
+### Website Management
+- [ ] Website dashboard loads correctly
+- [ ] Empty state shows "Generate Website" CTA
+- [ ] Website cards display with status badges
+- [ ] Can view website details
+
+### AI Generation
+- [ ] Can start Company website generation
+- [ ] Can start Blog website generation
+- [ ] Generation progress shows real-time updates
+- [ ] Generation completes within expected time
+- [ ] Generated pages have content
+- [ ] Auto-redirect to editor on completion
+
+### Page Management
+- [ ] Page list shows all pages with hierarchy
+- [ ] Can create new page with type selection
+- [ ] Can reorder pages via drag-and-drop
+- [ ] Can duplicate page
+- [ ] Can delete page (except HOME)
+- [ ] Navigation menu reflects page order
+
+### Visual Editor
+- [ ] Section library shows all 28 types
+- [ ] Can drag sections to canvas
+- [ ] Can edit section content
+- [ ] Real-time preview updates
+- [ ] Can reorder sections
+- [ ] Can delete sections
+- [ ] Responsive preview (Desktop/Tablet/Mobile)
+- [ ] Auto-save works (every 30 seconds)
+- [ ] Unsaved changes warning on navigate
+
+### Theme Customization
+- [ ] Can browse and apply themes
+- [ ] Can customize brand colors
+- [ ] Can customize typography
+- [ ] Can add custom CSS
+- [ ] Can reset to defaults
+- [ ] Live preview updates
+
+### Media Library
+- [ ] Can upload images (< 10MB)
+- [ ] Thumbnails generated
+- [ ] Can edit alt text and tags
+- [ ] Can copy CDN URL
+- [ ] Can delete media
+- [ ] Can use media in sections
+
+### Publishing
+- [ ] Preview shows all pages correctly
+- [ ] Can publish full website
+- [ ] Can publish selected pages
+- [ ] Publish progress shows
+- [ ] Live URL accessible after publish
+- [ ] Publish history shows past versions
+- [ ] Can rollback to previous version
+
+### Custom Domains
+- [ ] Can add custom domain
+- [ ] DNS instructions displayed
+- [ ] DNS verification works
+- [ ] SSL provisioned automatically
+- [ ] Can set primary domain
+- [ ] Can remove domain
+
+---
+
 ## Summary
 
 This testing guide covers:
@@ -590,8 +1112,10 @@ This testing guide covers:
 1. **Environment Setup** - How to start Docker, backend, and frontend
 2. **Foundation Testing** - Registration, login, password reset, logout
 3. **Onboarding Testing** - Complete wizard flow, business profiles, personas, audits, ROI
-4. **Checklists** - Quick verification lists for both stories
+4. **Checklists** - Quick verification lists for Foundation and Onboarding stories
 5. **Troubleshooting** - Common issues and solutions
 6. **Reference** - URLs, credentials, and API commands
+7. **Website Engine Testing** - AI generation, page editor, themes, media, publishing, domains
+8. **Website Engine Checklist** - Comprehensive checklist for all website features
 
 Follow the checklists to ensure comprehensive coverage of all functionality.

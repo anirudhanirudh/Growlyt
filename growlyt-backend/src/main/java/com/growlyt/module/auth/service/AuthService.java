@@ -12,6 +12,10 @@ import com.growlyt.module.auth.repository.SessionRepository;
 import com.growlyt.module.auth.security.JwtService;
 import com.growlyt.module.auth.security.TokenBlacklistService;
 import com.growlyt.module.auth.security.TokenHashingService;
+import com.growlyt.module.onboarding.entity.BusinessProfile;
+import com.growlyt.module.onboarding.entity.ProfileSourceType;
+import com.growlyt.module.onboarding.entity.ProfileStatus;
+import com.growlyt.module.onboarding.repository.BusinessProfileRepository;
 import com.growlyt.module.organization.entity.Organization;
 import com.growlyt.module.organization.entity.OrganizationMember;
 import com.growlyt.module.organization.entity.Role;
@@ -53,6 +57,7 @@ public class AuthService {
     private final SessionRepository sessionRepository;
     private final EmailVerificationTokenRepository emailVerificationTokenRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final BusinessProfileRepository businessProfileRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final TokenHashingService tokenHashingService;
@@ -113,6 +118,17 @@ public class AuthService {
                 .acceptedAt(Instant.now()) // Owner is auto-accepted
                 .build();
         organizationMemberRepository.save(membership);
+
+        // Create initial business profile
+        BusinessProfile businessProfile = BusinessProfile.builder()
+                .organization(organization)
+                .businessName(request.getOrganizationName().trim())
+                .status(ProfileStatus.DRAFT)
+                .sourceType(ProfileSourceType.MANUAL)
+                .onboardingCompleted(false)
+                .onboardingStep(1)
+                .build();
+        businessProfileRepository.save(businessProfile);
 
         // Generate verification token
         String token = tokenHashingService.generateShortToken();
