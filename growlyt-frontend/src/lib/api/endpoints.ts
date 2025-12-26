@@ -244,6 +244,66 @@ export const ENDPOINTS = {
     FOLDERS: '/media/folders',
     TAGS: '/media/tags',
   },
+
+  // Content Engine - Keywords
+  KEYWORDS: {
+    BASE: (orgId: string) => `/organizations/${orgId}/keywords`,
+    BY_ID: (orgId: string, id: string) => `/organizations/${orgId}/keywords/${id}`,
+    QUICK_WINS: (orgId: string) => `/organizations/${orgId}/keywords/quick-wins`,
+    TRACKED: (orgId: string) => `/organizations/${orgId}/keywords/tracked`,
+    UNCLUSTERED: (orgId: string) => `/organizations/${orgId}/keywords/unclustered`,
+    RESEARCH: (orgId: string) => `/organizations/${orgId}/keywords/research`,
+    RESEARCH_STATUS: (orgId: string, taskId: string) => `/organizations/${orgId}/keywords/research/${taskId}`,
+  },
+
+  // Content Engine - Clusters
+  CLUSTERS: {
+    BASE: (orgId: string) => `/organizations/${orgId}/clusters`,
+    BY_ID: (orgId: string, id: string) => `/organizations/${orgId}/clusters/${id}`,
+    KEYWORDS: (orgId: string, id: string) => `/organizations/${orgId}/clusters/${id}/keywords`,
+    GENERATE: (orgId: string) => `/organizations/${orgId}/clusters/generate`,
+  },
+
+  // Content Engine - Briefs
+  BRIEFS: {
+    BASE: (orgId: string) => `/organizations/${orgId}/briefs`,
+    BY_ID: (orgId: string, id: string) => `/organizations/${orgId}/briefs/${id}`,
+    GENERATE: (orgId: string) => `/organizations/${orgId}/briefs/generate`,
+  },
+
+  // Content Engine - Articles
+  ARTICLES: {
+    BASE: (orgId: string) => `/organizations/${orgId}/articles`,
+    BY_ID: (orgId: string, id: string) => `/organizations/${orgId}/articles/${id}`,
+    RECENT: (orgId: string) => `/organizations/${orgId}/articles/recent`,
+    STATS: (orgId: string) => `/organizations/${orgId}/articles/stats`,
+    TOP_PERFORMING: (orgId: string) => `/organizations/${orgId}/articles/top-performing`,
+    NEEDING_REFRESH: (orgId: string) => `/organizations/${orgId}/articles/needing-refresh`,
+    GENERATE: (orgId: string) => `/organizations/${orgId}/articles/generate`,
+    GENERATE_STATUS: (orgId: string, taskId: string) => `/organizations/${orgId}/articles/generate/${taskId}/status`,
+    PUBLISH: (orgId: string, id: string) => `/organizations/${orgId}/articles/${id}/publish`,
+    UNPUBLISH: (orgId: string, id: string) => `/organizations/${orgId}/articles/${id}/unpublish`,
+    SCHEDULE: (orgId: string, id: string) => `/organizations/${orgId}/articles/${id}/schedule`,
+    SEO_ANALYZE: (orgId: string, id: string) => `/organizations/${orgId}/articles/${id}/analyze-seo`,
+    VERSIONS: (orgId: string, id: string) => `/organizations/${orgId}/articles/${id}/versions`,
+    RESTORE_VERSION: (orgId: string, id: string, version: number) => `/organizations/${orgId}/articles/${id}/versions/${version}/restore`,
+  },
+
+  // Content Engine - Calendar
+  CALENDAR: {
+    BASE: (orgId: string) => `/organizations/${orgId}/calendar`,
+    ENTRY: (orgId: string, id: string) => `/organizations/${orgId}/calendar/${id}`,
+    OPTIMIZE: (orgId: string) => `/organizations/${orgId}/calendar/optimize`,
+  },
+
+  // Content Engine - Refresh
+  REFRESH: {
+    BASE: (orgId: string) => `/organizations/${orgId}/refresh`,
+    TASK: (orgId: string, id: string) => `/organizations/${orgId}/refresh/${id}`,
+    APPLY: (orgId: string, id: string) => `/organizations/${orgId}/refresh/${id}/apply`,
+    SKIP: (orgId: string, id: string) => `/organizations/${orgId}/refresh/${id}/skip`,
+    SCAN: (orgId: string) => `/organizations/${orgId}/refresh/scan`,
+  },
 } as const;
 
 export default ENDPOINTS;
