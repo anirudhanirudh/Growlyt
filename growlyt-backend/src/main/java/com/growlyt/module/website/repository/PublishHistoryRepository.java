@@ -23,17 +23,17 @@ public interface PublishHistoryRepository extends JpaRepository<PublishHistory, 
     /**
      * Find publish history for a website.
      */
-    Page<PublishHistory> findByWebsiteIdOrderByCreatedAtDesc(UUID websiteId, Pageable pageable);
+    Page<PublishHistory> findByWebsite_IdOrderByCreatedAtDesc(UUID websiteId, Pageable pageable);
 
     /**
      * Find recent publish history for a website.
      */
-    List<PublishHistory> findTop10ByWebsiteIdOrderByCreatedAtDesc(UUID websiteId);
+    List<PublishHistory> findTop10ByWebsite_IdOrderByCreatedAtDesc(UUID websiteId);
 
     /**
      * Find publish record by ID and website ID.
      */
-    Optional<PublishHistory> findByIdAndWebsiteId(UUID id, UUID websiteId);
+    Optional<PublishHistory> findByIdAndWebsite_Id(UUID id, UUID websiteId);
 
     /**
      * Find the latest completed publish for a website.
@@ -52,12 +52,12 @@ public interface PublishHistoryRepository extends JpaRepository<PublishHistory, 
     /**
      * Find publish history by status.
      */
-    List<PublishHistory> findByWebsiteIdAndStatusOrderByCreatedAtDesc(UUID websiteId, PublishStatus status);
+    List<PublishHistory> findByWebsite_IdAndStatusOrderByCreatedAtDesc(UUID websiteId, PublishStatus status);
 
     /**
      * Count successful publishes for a website.
      */
-    long countByWebsiteIdAndStatus(UUID websiteId, PublishStatus status);
+    long countByWebsite_IdAndStatus(UUID websiteId, PublishStatus status);
 
     /**
      * Get the max version number for a website.
@@ -75,5 +75,5 @@ public interface PublishHistoryRepository extends JpaRepository<PublishHistory, 
     /**
      * Find publish by website and version.
      */
-    Optional<PublishHistory> findByWebsiteIdAndVersion(UUID websiteId, Integer version);
+    Optional<PublishHistory> findByWebsite_IdAndVersion(UUID websiteId, Integer version);
 }

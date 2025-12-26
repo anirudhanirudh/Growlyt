@@ -44,9 +44,10 @@ public interface SectionTypeRepository extends JpaRepository<SectionType, UUID> 
     /**
      * Find section types allowed for a specific page type.
      */
-    @Query("SELECT st FROM SectionType st WHERE st.isActive = true " +
-           "AND (st.allowedPageTypes IS NULL OR :pageType MEMBER OF st.allowedPageTypes) " +
-           "ORDER BY st.displayOrder ASC, st.name ASC")
+    @Query(value = "SELECT * FROM section_types WHERE is_active = true " +
+           "AND (allowed_page_types IS NULL OR :pageType = ANY(allowed_page_types)) " +
+           "ORDER BY display_order ASC, name ASC",
+           nativeQuery = true)
     List<SectionType> findByAllowedPageType(@Param("pageType") String pageType);
 
     /**

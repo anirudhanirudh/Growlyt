@@ -21,17 +21,17 @@ public interface PageVersionRepository extends JpaRepository<PageVersion, UUID> 
     /**
      * Find all versions for a page ordered by version descending.
      */
-    List<PageVersion> findByPageIdOrderByVersionDesc(UUID pageId);
+    List<PageVersion> findByPage_IdOrderByVersionDesc(UUID pageId);
 
     /**
      * Find versions for a page with pagination.
      */
-    Page<PageVersion> findByPageId(UUID pageId, Pageable pageable);
+    Page<PageVersion> findByPage_Id(UUID pageId, Pageable pageable);
 
     /**
      * Find a specific version by page and version number.
      */
-    Optional<PageVersion> findByPageIdAndVersion(UUID pageId, Integer version);
+    Optional<PageVersion> findByPage_IdAndVersion(UUID pageId, Integer version);
 
     /**
      * Find the latest version for a page.
@@ -50,7 +50,7 @@ public interface PageVersionRepository extends JpaRepository<PageVersion, UUID> 
     /**
      * Find published snapshots for a page.
      */
-    List<PageVersion> findByPageIdAndIsPublishedSnapshotTrueOrderByVersionDesc(UUID pageId);
+    List<PageVersion> findByPage_IdAndIsPublishedSnapshotTrueOrderByVersionDesc(UUID pageId);
 
     /**
      * Get the max version number for a page.
@@ -61,7 +61,7 @@ public interface PageVersionRepository extends JpaRepository<PageVersion, UUID> 
     /**
      * Count versions for a page.
      */
-    long countByPageId(UUID pageId);
+    long countByPage_Id(UUID pageId);
 
     /**
      * Delete old versions keeping only the most recent N versions.

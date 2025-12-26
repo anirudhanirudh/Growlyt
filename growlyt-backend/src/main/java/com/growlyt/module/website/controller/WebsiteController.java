@@ -162,8 +162,8 @@ public class WebsiteController {
     public ResponseEntity<ApiResponse<Map<String, Long>>> getWebsiteCount(
             @AuthenticationPrincipal UserPrincipal principal) {
 
-        long count = websiteService.getWebsiteCount(principal.getOrganizationId());
-        return ResponseEntity.ok(ApiResponse.success(Map.of("count", count)));
+        Map<String, Long> counts = websiteService.getWebsiteCountByType(principal.getOrganizationId());
+        return ResponseEntity.ok(ApiResponse.success(counts));
     }
 
     /**

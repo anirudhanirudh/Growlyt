@@ -70,11 +70,11 @@ public class MediaAssetService {
         if (search != null && !search.isBlank()) {
             assets = mediaAssetRepository.searchByName(organizationId, search, pageable);
         } else if (folder != null) {
-            assets = mediaAssetRepository.findByOrganizationIdAndFolderOrderByCreatedAtDesc(organizationId, folder, pageable);
+            assets = mediaAssetRepository.findByOrganization_IdAndFolderOrderByCreatedAtDesc(organizationId, folder, pageable);
         } else if (fileType != null) {
-            assets = mediaAssetRepository.findByOrganizationIdAndFileTypeOrderByCreatedAtDesc(organizationId, fileType, pageable);
+            assets = mediaAssetRepository.findByOrganization_IdAndFileTypeOrderByCreatedAtDesc(organizationId, fileType, pageable);
         } else {
-            assets = mediaAssetRepository.findByOrganizationIdOrderByCreatedAtDesc(organizationId, pageable);
+            assets = mediaAssetRepository.findByOrganization_IdOrderByCreatedAtDesc(organizationId, pageable);
         }
 
         return assets.map(mediaAssetMapper::toResponse);
@@ -88,7 +88,7 @@ public class MediaAssetService {
         verifyWebsiteOwnership(websiteId, organizationId);
 
         Page<MediaAsset> assets = mediaAssetRepository
-                .findByOrganizationIdAndWebsiteIdOrderByCreatedAtDesc(organizationId, websiteId, pageable);
+                .findByOrganization_IdAndWebsite_IdOrderByCreatedAtDesc(organizationId, websiteId, pageable);
 
         return assets.map(mediaAssetMapper::toResponse);
     }
@@ -98,7 +98,7 @@ public class MediaAssetService {
      */
     @Transactional(readOnly = true)
     public MediaAssetResponse getAsset(UUID assetId, UUID organizationId) {
-        MediaAsset asset = mediaAssetRepository.findByIdAndOrganizationId(assetId, organizationId)
+        MediaAsset asset = mediaAssetRepository.findByIdAndOrganization_Id(assetId, organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException("MediaAsset", assetId));
 
         return mediaAssetMapper.toResponse(asset);
@@ -150,7 +150,7 @@ public class MediaAssetService {
         // Get website if provided
         Website website = null;
         if (websiteId != null) {
-            website = websiteRepository.findByIdAndOrganizationId(websiteId, organizationId)
+            website = websiteRepository.findByIdAndOrganization_Id(websiteId, organizationId)
                     .orElseThrow(() -> new ResourceNotFoundException("Website", websiteId));
         }
 
@@ -191,14 +191,14 @@ public class MediaAssetService {
     public MediaAssetResponse updateAsset(UUID assetId, UpdateMediaAssetRequest request, UUID organizationId) {
         log.info("Updating media asset: {}", assetId);
 
-        MediaAsset asset = mediaAssetRepository.findByIdAndOrganizationId(assetId, organizationId)
+        MediaAsset asset = mediaAssetRepository.findByIdAndOrganization_Id(assetId, organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException("MediaAsset", assetId));
 
         // Update fields
         if (request.getFileName() != null) {
             // Check uniqueness
             if (!request.getFileName().equals(asset.getFileName()) &&
-                mediaAssetRepository.existsByOrganizationIdAndFileName(organizationId, request.getFileName())) {
+                mediaAssetRepository.existsByOrganization_IdAndFileName(organizationId, request.getFileName())) {
                 throw new BusinessException("DUPLICATE_FILE_NAME", "A file with this name already exists");
             }
             asset.setFileName(request.getFileName());
@@ -216,7 +216,7 @@ public class MediaAssetService {
             asset.setMetadata(new HashMap<>(request.getMetadata()));
         }
         if (request.getWebsiteId() != null) {
-            Website website = websiteRepository.findByIdAndOrganizationId(request.getWebsiteId(), organizationId)
+            Website website = websiteRepository.findByIdAndOrganization_Id(request.getWebsiteId(), organizationId)
                     .orElseThrow(() -> new ResourceNotFoundException("Website", request.getWebsiteId()));
             asset.setWebsite(website);
         }
@@ -238,7 +238,7 @@ public class MediaAssetService {
     public void deleteAsset(UUID assetId, UUID organizationId) {
         log.info("Deleting media asset: {}", assetId);
 
-        MediaAsset asset = mediaAssetRepository.findByIdAndOrganizationId(assetId, organizationId)
+        MediaAsset asset = mediaAssetRepository.findByIdAndOrganization_Id(assetId, organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException("MediaAsset", assetId));
 
         // In production, also delete from cloud storage
@@ -261,10 +261,10 @@ public class MediaAssetService {
                 .orElseThrow(() -> new ResourceNotFoundException("Organization", organizationId));
 
         long usedStorage = mediaAssetRepository.getTotalStorageUsed(organizationId);
-        long assetCount = mediaAssetRepository.countByOrganizationId(organizationId);
-        long imageCount = mediaAssetRepository.countByOrganizationIdAndFileType(organizationId, "image");
-        long videoCount = mediaAssetRepository.countByOrganizationIdAndFileType(organizationId, "video");
-        long documentCount = mediaAssetRepository.countByOrganizationIdAndFileType(organizationId, "document");
+        long assetCount = mediaAssetRepository.countByOrganization_Id(organizationId);
+        long imageCount = mediaAssetRepository.countByOrganization_IdAndFileType(organizationId, "image");
+        long videoCount = mediaAssetRepository.countByOrganization_IdAndFileType(organizationId, "video");
+        long documentCount = mediaAssetRepository.countByOrganization_IdAndFileType(organizationId, "document");
 
         SubscriptionTier tier = organization.getSubscriptionTier();
         long storageLimit = TIER_STORAGE_LIMITS.getOrDefault(tier, 500L * 1024 * 1024);
@@ -301,7 +301,7 @@ public class MediaAssetService {
     // ========== Private Helper Methods ==========
 
     private void verifyWebsiteOwnership(UUID websiteId, UUID organizationId) {
-        if (!websiteRepository.existsByIdAndOrganizationId(websiteId, organizationId)) {
+        if (!websiteRepository.existsByIdAndOrganization_Id(websiteId, organizationId)) {
             throw new ResourceNotFoundException("Website", websiteId);
         }
     }
@@ -372,7 +372,7 @@ public class MediaAssetService {
 
         // Check uniqueness
         int counter = 1;
-        while (mediaAssetRepository.existsByOrganizationIdAndFileName(organizationId, fileName)) {
+        while (mediaAssetRepository.existsByOrganization_IdAndFileName(organizationId, fileName)) {
             fileName = baseName + "_" + counter + extension;
             counter++;
         }

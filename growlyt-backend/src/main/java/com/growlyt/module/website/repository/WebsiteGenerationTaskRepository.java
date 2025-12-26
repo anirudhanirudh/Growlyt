@@ -22,12 +22,12 @@ public interface WebsiteGenerationTaskRepository extends JpaRepository<WebsiteGe
     /**
      * Find task by ID and organization.
      */
-    Optional<WebsiteGenerationTask> findByIdAndOrganizationId(UUID id, UUID organizationId);
+    Optional<WebsiteGenerationTask> findByIdAndOrganization_Id(UUID id, UUID organizationId);
 
     /**
      * Find tasks for a website.
      */
-    List<WebsiteGenerationTask> findByWebsiteIdOrderByCreatedAtDesc(UUID websiteId);
+    List<WebsiteGenerationTask> findByWebsite_IdOrderByCreatedAtDesc(UUID websiteId);
 
     /**
      * Find active tasks for a website.
@@ -67,7 +67,7 @@ public interface WebsiteGenerationTaskRepository extends JpaRepository<WebsiteGe
     /**
      * Find the latest task for a website.
      */
-    Optional<WebsiteGenerationTask> findFirstByWebsiteIdOrderByCreatedAtDesc(UUID websiteId);
+    Optional<WebsiteGenerationTask> findFirstByWebsite_IdOrderByCreatedAtDesc(UUID websiteId);
 
     /**
      * Update task progress.

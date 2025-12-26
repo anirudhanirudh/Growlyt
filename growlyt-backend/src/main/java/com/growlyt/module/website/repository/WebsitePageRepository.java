@@ -23,37 +23,37 @@ public interface WebsitePageRepository extends JpaRepository<WebsitePage, UUID> 
     /**
      * Find all pages for a website.
      */
-    List<WebsitePage> findByWebsiteIdOrderBySortOrderAsc(UUID websiteId);
+    List<WebsitePage> findByWebsite_IdOrderBySortOrderAsc(UUID websiteId);
 
     /**
      * Find pages for a website with pagination.
      */
-    Page<WebsitePage> findByWebsiteId(UUID websiteId, Pageable pageable);
+    Page<WebsitePage> findByWebsite_Id(UUID websiteId, Pageable pageable);
 
     /**
      * Find page by website and slug.
      */
-    Optional<WebsitePage> findByWebsiteIdAndSlug(UUID websiteId, String slug);
+    Optional<WebsitePage> findByWebsite_IdAndSlug(UUID websiteId, String slug);
 
     /**
      * Find page by ID and website ID (for authorization).
      */
-    Optional<WebsitePage> findByIdAndWebsiteId(UUID id, UUID websiteId);
+    Optional<WebsitePage> findByIdAndWebsite_Id(UUID id, UUID websiteId);
 
     /**
      * Find navigation pages for a website.
      */
-    List<WebsitePage> findByWebsiteIdAndIsInNavigationTrueOrderBySortOrderAsc(UUID websiteId);
+    List<WebsitePage> findByWebsite_IdAndIsInNavigationTrueOrderBySortOrderAsc(UUID websiteId);
 
     /**
      * Find pages by status.
      */
-    List<WebsitePage> findByWebsiteIdAndStatus(UUID websiteId, PageStatus status);
+    List<WebsitePage> findByWebsite_IdAndStatus(UUID websiteId, PageStatus status);
 
     /**
      * Find published pages.
      */
-    List<WebsitePage> findByWebsiteIdAndStatusOrderBySortOrderAsc(UUID websiteId, PageStatus status);
+    List<WebsitePage> findByWebsite_IdAndStatusOrderBySortOrderAsc(UUID websiteId, PageStatus status);
 
     /**
      * Find child pages.
@@ -63,27 +63,27 @@ public interface WebsitePageRepository extends JpaRepository<WebsitePage, UUID> 
     /**
      * Find root pages (no parent).
      */
-    List<WebsitePage> findByWebsiteIdAndParentIdIsNullOrderBySortOrderAsc(UUID websiteId);
+    List<WebsitePage> findByWebsite_IdAndParentIdIsNullOrderBySortOrderAsc(UUID websiteId);
 
     /**
      * Find pages with unpublished changes.
      */
-    List<WebsitePage> findByWebsiteIdAndHasUnpublishedChangesTrue(UUID websiteId);
+    List<WebsitePage> findByWebsite_IdAndHasUnpublishedChangesTrue(UUID websiteId);
 
     /**
      * Count pages by website.
      */
-    long countByWebsiteId(UUID websiteId);
+    long countByWebsite_Id(UUID websiteId);
 
     /**
      * Count published pages by website.
      */
-    long countByWebsiteIdAndStatus(UUID websiteId, PageStatus status);
+    long countByWebsite_IdAndStatus(UUID websiteId, PageStatus status);
 
     /**
      * Check if slug exists for website.
      */
-    boolean existsByWebsiteIdAndSlug(UUID websiteId, String slug);
+    boolean existsByWebsite_IdAndSlug(UUID websiteId, String slug);
 
     /**
      * Check if slug exists for website (excluding a specific page).

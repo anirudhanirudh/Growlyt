@@ -200,7 +200,7 @@ public class ThemeService {
     // ========== Private Helper Methods ==========
 
     private Website findWebsiteByIdAndOrg(UUID websiteId, UUID organizationId) {
-        return websiteRepository.findByIdAndOrganizationId(websiteId, organizationId)
+        return websiteRepository.findByIdAndOrganization_Id(websiteId, organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Website", websiteId));
     }
 

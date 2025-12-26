@@ -48,7 +48,7 @@ public interface WebsiteThemeRepository extends JpaRepository<WebsiteTheme, UUID
     /**
      * Find themes recommended for an industry.
      */
-    @Query("SELECT t FROM WebsiteTheme t WHERE :industry MEMBER OF t.industries AND t.isActive = true")
+    @Query(value = "SELECT * FROM website_themes t WHERE :industry = ANY(t.industries) AND t.is_active = true", nativeQuery = true)
     List<WebsiteTheme> findByIndustry(String industry);
 
     /**

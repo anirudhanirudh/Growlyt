@@ -44,7 +44,7 @@ export default function WebsitesPage() {
 
   // Queries
   const { data: websites, isLoading: isLoadingWebsites, refetch: refetchWebsites } = useAllWebsites();
-  const { data: websiteCount } = useWebsiteCount();
+  const { data: websiteCount, isLoading: isLoadingCount, isError: isCountError } = useWebsiteCount();
   const { data: themes } = useThemes();
 
   // Website generation with smart polling and redirect
@@ -68,8 +68,8 @@ export default function WebsitesPage() {
   // Mutations
   const deleteWebsiteMutation = useDeleteWebsite();
 
-  // Calculate limits
-  const canCreateMore = !websiteCount || (websiteCount.total < 2); // Default to 2 for Starter/Growth
+  // Calculate limits - allow creation if loading, error, or under limit
+  const canCreateMore = isLoadingCount || isCountError || !websiteCount || (websiteCount.total < 2);
   const websiteLimit = 2; // Would come from subscription info
 
   // Handlers

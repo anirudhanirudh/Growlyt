@@ -44,7 +44,7 @@ public class WebsitePageService {
         // Verify website ownership
         verifyWebsiteOwnership(websiteId, organizationId);
 
-        List<WebsitePage> pages = pageRepository.findByWebsiteIdOrderBySortOrderAsc(websiteId);
+        List<WebsitePage> pages = pageRepository.findByWebsite_IdOrderBySortOrderAsc(websiteId);
         return pageMapper.toListResponses(pages);
     }
 
@@ -56,7 +56,7 @@ public class WebsitePageService {
         // Verify website ownership
         verifyWebsiteOwnership(websiteId, organizationId);
 
-        Page<WebsitePage> pages = pageRepository.findByWebsiteId(websiteId, pageable);
+        Page<WebsitePage> pages = pageRepository.findByWebsite_Id(websiteId, pageable);
         return pages.map(pageMapper::toListResponse);
     }
 
@@ -78,7 +78,7 @@ public class WebsitePageService {
         verifyWebsiteOwnership(websiteId, organizationId);
 
         List<WebsitePage> pages = pageRepository
-                .findByWebsiteIdAndIsInNavigationTrueOrderBySortOrderAsc(websiteId);
+                .findByWebsite_IdAndIsInNavigationTrueOrderBySortOrderAsc(websiteId);
         return pageMapper.toListResponses(pages);
     }
 
@@ -90,7 +90,7 @@ public class WebsitePageService {
         verifyWebsiteOwnership(websiteId, organizationId);
 
         List<WebsitePage> pages = pageRepository
-                .findByWebsiteIdAndHasUnpublishedChangesTrue(websiteId);
+                .findByWebsite_IdAndHasUnpublishedChangesTrue(websiteId);
         return pageMapper.toListResponses(pages);
     }
 
@@ -105,14 +105,14 @@ public class WebsitePageService {
         Website website = findWebsiteByIdAndOrg(websiteId, organizationId);
 
         // Validate slug uniqueness
-        if (pageRepository.existsByWebsiteIdAndSlug(websiteId, request.getSlug())) {
+        if (pageRepository.existsByWebsite_IdAndSlug(websiteId, request.getSlug())) {
             throw new ConflictException("Page", "slug", request.getSlug());
         }
 
         // Get parent page if provided
         WebsitePage parent = null;
         if (request.getParentId() != null) {
-            parent = pageRepository.findByIdAndWebsiteId(request.getParentId(), websiteId)
+            parent = pageRepository.findByIdAndWebsite_Id(request.getParentId(), websiteId)
                     .orElseThrow(() -> new ResourceNotFoundException("Parent page", request.getParentId()));
         }
 
@@ -226,7 +226,7 @@ public class WebsitePageService {
             if (request.getParentId().equals(pageId)) {
                 throw new BusinessException("INVALID_PARENT", "Page cannot be its own parent");
             }
-            WebsitePage newParent = pageRepository.findByIdAndWebsiteId(request.getParentId(), websiteId)
+            WebsitePage newParent = pageRepository.findByIdAndWebsite_Id(request.getParentId(), websiteId)
                     .orElseThrow(() -> new ResourceNotFoundException("Parent page", request.getParentId()));
 
             // Check for circular reference
@@ -310,7 +310,7 @@ public class WebsitePageService {
                 : generateUniqueSlug(websiteId, originalPage.getSlug() + "-copy");
 
         // Validate slug uniqueness
-        if (pageRepository.existsByWebsiteIdAndSlug(websiteId, newSlug)) {
+        if (pageRepository.existsByWebsite_IdAndSlug(websiteId, newSlug)) {
             throw new ConflictException("Page", "slug", newSlug);
         }
 
@@ -389,7 +389,7 @@ public class WebsitePageService {
 
         // Update sort orders
         for (ReorderPagesRequest.PageOrder order : request.getPageOrder()) {
-            WebsitePage page = pageRepository.findByIdAndWebsiteId(order.getId(), websiteId)
+            WebsitePage page = pageRepository.findByIdAndWebsite_Id(order.getId(), websiteId)
                     .orElseThrow(() -> new ResourceNotFoundException("Page", order.getId()));
 
             page.setSortOrder(order.getSortOrder());
@@ -399,7 +399,7 @@ public class WebsitePageService {
                 if (order.getParentId().equals(page.getId())) {
                     throw new BusinessException("INVALID_PARENT", "Page cannot be its own parent");
                 }
-                WebsitePage newParent = pageRepository.findByIdAndWebsiteId(order.getParentId(), websiteId)
+                WebsitePage newParent = pageRepository.findByIdAndWebsite_Id(order.getParentId(), websiteId)
                         .orElseThrow(() -> new ResourceNotFoundException("Parent page", order.getParentId()));
 
                 if (wouldCreateCircularReference(page, newParent)) {
@@ -470,18 +470,18 @@ public class WebsitePageService {
     @Transactional(readOnly = true)
     public long getPageCount(UUID websiteId, UUID organizationId) {
         verifyWebsiteOwnership(websiteId, organizationId);
-        return pageRepository.countByWebsiteId(websiteId);
+        return pageRepository.countByWebsite_Id(websiteId);
     }
 
     // ========== Private Helper Methods ==========
 
     private Website findWebsiteByIdAndOrg(UUID websiteId, UUID organizationId) {
-        return websiteRepository.findByIdAndOrganizationId(websiteId, organizationId)
+        return websiteRepository.findByIdAndOrganization_Id(websiteId, organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Website", websiteId));
     }
 
     private void verifyWebsiteOwnership(UUID websiteId, UUID organizationId) {
-        if (!websiteRepository.existsByIdAndOrganizationId(websiteId, organizationId)) {
+        if (!websiteRepository.existsByIdAndOrganization_Id(websiteId, organizationId)) {
             throw new ResourceNotFoundException("Website", websiteId);
         }
     }
@@ -491,7 +491,7 @@ public class WebsitePageService {
         verifyWebsiteOwnership(websiteId, organizationId);
 
         // Then get page
-        return pageRepository.findByIdAndWebsiteId(pageId, websiteId)
+        return pageRepository.findByIdAndWebsite_Id(pageId, websiteId)
                 .orElseThrow(() -> new ResourceNotFoundException("Page", pageId));
     }
 
@@ -518,7 +518,7 @@ public class WebsitePageService {
         String slug = normalizeSlug(baseSlug);
         int counter = 1;
 
-        while (pageRepository.existsByWebsiteIdAndSlug(websiteId, slug)) {
+        while (pageRepository.existsByWebsite_IdAndSlug(websiteId, slug)) {
             slug = normalizeSlug(baseSlug + "-" + counter);
             counter++;
         }
@@ -592,7 +592,7 @@ public class WebsitePageService {
             versionRepository.save(version);
 
             // Clean up old versions if needed
-            long versionCount = versionRepository.countByPageId(page.getId());
+            long versionCount = versionRepository.countByPage_Id(page.getId());
             if (versionCount > MAX_VERSIONS_TO_KEEP) {
                 // Note: This is a simplified cleanup - in production you'd want to keep published snapshots
                 log.debug("Page {} has {} versions, cleanup may be needed", page.getId(), versionCount);

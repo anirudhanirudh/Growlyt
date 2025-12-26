@@ -112,7 +112,7 @@ public class SectionService {
     @Transactional(readOnly = true)
     public List<SectionResponse> listSections(UUID websiteId, UUID pageId, UUID organizationId) {
         verifyPageOwnership(websiteId, pageId, organizationId);
-        List<PageSection> sections = pageSectionRepository.findByPageIdOrderBySortOrderAsc(pageId);
+        List<PageSection> sections = pageSectionRepository.findByPage_IdOrderBySortOrderAsc(pageId);
         return sectionMapper.toSectionResponses(sections);
     }
 
@@ -122,7 +122,7 @@ public class SectionService {
     @Transactional(readOnly = true)
     public SectionResponse getSection(UUID websiteId, UUID pageId, UUID sectionId, UUID organizationId) {
         verifyPageOwnership(websiteId, pageId, organizationId);
-        PageSection section = pageSectionRepository.findByIdAndPageId(sectionId, pageId)
+        PageSection section = pageSectionRepository.findByIdAndPage_Id(sectionId, pageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Section", sectionId));
         return sectionMapper.toSectionResponse(section);
     }
@@ -199,7 +199,7 @@ public class SectionService {
 
         WebsitePage page = findPageByWebsiteAndOrg(websiteId, pageId, organizationId);
 
-        PageSection section = pageSectionRepository.findByIdAndPageId(sectionId, pageId)
+        PageSection section = pageSectionRepository.findByIdAndPage_Id(sectionId, pageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Section", sectionId));
 
         // Update name
@@ -270,7 +270,7 @@ public class SectionService {
 
         WebsitePage page = findPageByWebsiteAndOrg(websiteId, pageId, organizationId);
 
-        PageSection section = pageSectionRepository.findByIdAndPageId(sectionId, pageId)
+        PageSection section = pageSectionRepository.findByIdAndPage_Id(sectionId, pageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Section", sectionId));
 
         pageSectionRepository.delete(section);
@@ -294,7 +294,7 @@ public class SectionService {
 
         WebsitePage page = findPageByWebsiteAndOrg(websiteId, pageId, organizationId);
 
-        PageSection original = pageSectionRepository.findByIdAndPageId(sectionId, pageId)
+        PageSection original = pageSectionRepository.findByIdAndPage_Id(sectionId, pageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Section", sectionId));
 
         // Clone the section
@@ -330,7 +330,7 @@ public class SectionService {
 
         // Update sort orders
         for (ReorderSectionsRequest.SectionOrder order : request.getSectionOrder()) {
-            PageSection section = pageSectionRepository.findByIdAndPageId(order.getId(), pageId)
+            PageSection section = pageSectionRepository.findByIdAndPage_Id(order.getId(), pageId)
                     .orElseThrow(() -> new ResourceNotFoundException("Section", order.getId()));
 
             section.setSortOrder(order.getSortOrder());
@@ -358,7 +358,7 @@ public class SectionService {
 
         WebsitePage page = findPageByWebsiteAndOrg(websiteId, pageId, organizationId);
 
-        PageSection section = pageSectionRepository.findByIdAndPageId(sectionId, pageId)
+        PageSection section = pageSectionRepository.findByIdAndPage_Id(sectionId, pageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Section", sectionId));
 
         section.setIsVisible(!section.getIsVisible());
@@ -377,19 +377,19 @@ public class SectionService {
 
     private WebsitePage findPageByWebsiteAndOrg(UUID websiteId, UUID pageId, UUID organizationId) {
         // Verify website ownership
-        if (!websiteRepository.existsByIdAndOrganizationId(websiteId, organizationId)) {
+        if (!websiteRepository.existsByIdAndOrganization_Id(websiteId, organizationId)) {
             throw new ResourceNotFoundException("Website", websiteId);
         }
 
-        return pageRepository.findByIdAndWebsiteId(pageId, websiteId)
+        return pageRepository.findByIdAndWebsite_Id(pageId, websiteId)
                 .orElseThrow(() -> new ResourceNotFoundException("Page", pageId));
     }
 
     private void verifyPageOwnership(UUID websiteId, UUID pageId, UUID organizationId) {
-        if (!websiteRepository.existsByIdAndOrganizationId(websiteId, organizationId)) {
+        if (!websiteRepository.existsByIdAndOrganization_Id(websiteId, organizationId)) {
             throw new ResourceNotFoundException("Website", websiteId);
         }
-        if (!pageRepository.findByIdAndWebsiteId(pageId, websiteId).isPresent()) {
+        if (!pageRepository.findByIdAndWebsite_Id(pageId, websiteId).isPresent()) {
             throw new ResourceNotFoundException("Page", pageId);
         }
     }
