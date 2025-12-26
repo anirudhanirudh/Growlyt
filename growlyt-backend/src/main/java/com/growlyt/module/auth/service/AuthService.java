@@ -346,6 +346,16 @@ public class AuthService {
                                 .permissions(role.getPermissions())
                                 .build())
                         .build())
+                .organization(LoginResponse.OrganizationInfo.builder()
+                        .id(organization.getId())
+                        .name(organization.getName())
+                        .slug(organization.getSlug())
+                        .logoUrl(organization.getLogoUrl())
+                        .subscriptionTier(organization.getSubscriptionTier() != null ? organization.getSubscriptionTier().name() : "FREE")
+                        .subscriptionStatus(organization.getSubscriptionStatus() != null ? organization.getSubscriptionStatus().name() : "ACTIVE")
+                        .membersCount(0)
+                        .sitesCount(0)
+                        .build())
                 .build();
     }
 

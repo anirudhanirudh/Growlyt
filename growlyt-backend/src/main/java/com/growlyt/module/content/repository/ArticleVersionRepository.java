@@ -11,13 +11,13 @@ import java.util.UUID;
 @Repository
 public interface ArticleVersionRepository extends JpaRepository<ArticleVersion, UUID> {
 
-    List<ArticleVersion> findByArticleIdOrderByVersionDesc(UUID articleId);
+    List<ArticleVersion> findByArticle_IdOrderByVersionDesc(UUID articleId);
 
-    Optional<ArticleVersion> findByArticleIdAndVersion(UUID articleId, Integer version);
+    Optional<ArticleVersion> findByArticle_IdAndVersion(UUID articleId, Integer version);
 
-    Optional<ArticleVersion> findTopByArticleIdOrderByVersionDesc(UUID articleId);
+    Optional<ArticleVersion> findTopByArticle_IdOrderByVersionDesc(UUID articleId);
 
-    long countByArticleId(UUID articleId);
+    long countByArticle_Id(UUID articleId);
 
-    void deleteByArticleId(UUID articleId);
+    void deleteByArticle_Id(UUID articleId);
 }
