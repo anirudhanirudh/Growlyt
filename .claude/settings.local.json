@@ -12,7 +12,8 @@
       "Bash(npm run lint)",
       "Bash(npm run test:*)",
       "Bash(node -e:*)",
-      "Bash(cat:*)"
+      "Bash(cat:*)",
+      "Bash(./mvnw test:*)"
     ]
   }
 }
