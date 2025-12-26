@@ -10,7 +10,9 @@
       "Bash(npm run build:*)",
       "Bash(npm run type-check:*)",
       "Bash(npm run lint)",
-      "Bash(npm run test:*)"
+      "Bash(npm run test:*)",
+      "Bash(node -e:*)",
+      "Bash(cat:*)"
     ]
   }
 }

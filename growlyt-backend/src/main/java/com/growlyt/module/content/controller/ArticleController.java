@@ -1,0 +1,162 @@
+package com.growlyt.module.content.controller;
+
+import com.growlyt.module.content.dto.*;
+import com.growlyt.module.content.entity.ContentStatus;
+import com.growlyt.module.content.entity.ContentType;
+import com.growlyt.module.content.service.ArticleService;
+import com.growlyt.module.content.service.ContentGenerationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/v1/organizations/{organizationId}/articles")
+@RequiredArgsConstructor
+@Tag(name = "Articles", description = "Article management APIs")
+public class ArticleController {
+
+    private final ArticleService articleService;
+    private final ContentGenerationService generationService;
+
+    @GetMapping
+    @Operation(summary = "Get all articles for an organization")
+    public ResponseEntity<Page<ArticleResponse>> getArticles(
+            @PathVariable UUID organizationId,
+            @RequestParam(required = false) ContentStatus status,
+            @RequestParam(required = false) ContentType contentType,
+            @RequestParam(required = false) UUID clusterId,
+            @RequestParam(required = false) String search,
+            Pageable pageable) {
+        return ResponseEntity.ok(articleService.getArticles(organizationId, status, contentType, clusterId, search, pageable));
+    }
+
+    @GetMapping("/{articleId}")
+    @Operation(summary = "Get a specific article")
+    public ResponseEntity<ArticleResponse> getArticle(@PathVariable UUID articleId) {
+        return ResponseEntity.ok(articleService.getArticle(articleId));
+    }
+
+    @GetMapping("/recent")
+    @Operation(summary = "Get recent articles")
+    public ResponseEntity<List<ArticleResponse>> getRecentArticles(
+            @PathVariable UUID organizationId,
+            @RequestParam(defaultValue = "10") int limit) {
+        return ResponseEntity.ok(articleService.getRecentArticles(organizationId, limit));
+    }
+
+    @GetMapping("/stats")
+    @Operation(summary = "Get article statistics")
+    public ResponseEntity<Map<String, Object>> getArticleStats(@PathVariable UUID organizationId) {
+        return ResponseEntity.ok(articleService.getArticleStats(organizationId));
+    }
+
+    @GetMapping("/top-performing")
+    @Operation(summary = "Get top performing articles")
+    public ResponseEntity<List<ArticleResponse>> getTopPerformingArticles(
+            @PathVariable UUID organizationId,
+            @RequestParam(defaultValue = "10") int limit) {
+        return ResponseEntity.ok(articleService.getTopPerformingArticles(organizationId, limit));
+    }
+
+    @GetMapping("/needing-refresh")
+    @Operation(summary = "Get articles needing refresh")
+    public ResponseEntity<List<ArticleResponse>> getArticlesNeedingRefresh(
+            @PathVariable UUID organizationId,
+            @RequestParam(defaultValue = "10") int limit) {
+        return ResponseEntity.ok(articleService.getArticlesNeedingRefresh(organizationId, limit));
+    }
+
+    @PostMapping
+    @Operation(summary = "Create a new article")
+    public ResponseEntity<ArticleResponse> createArticle(
+            @PathVariable UUID organizationId,
+            @Valid @RequestBody CreateArticleRequest request) {
+        return ResponseEntity.ok(articleService.createArticle(organizationId, request));
+    }
+
+    @PostMapping("/generate")
+    @Operation(summary = "Generate an article from a content brief")
+    public ResponseEntity<GenerationStatusResponse> generateArticle(
+            @PathVariable UUID organizationId,
+            @Valid @RequestBody GenerateArticleRequest request) {
+        return ResponseEntity.accepted().body(generationService.startGeneration(organizationId, request));
+    }
+
+    @GetMapping("/generate/{taskId}/status")
+    @Operation(summary = "Get article generation status")
+    public ResponseEntity<GenerationStatusResponse> getGenerationStatus(@PathVariable UUID taskId) {
+        return ResponseEntity.ok(generationService.getGenerationStatus(taskId));
+    }
+
+    @DeleteMapping("/generate/{taskId}")
+    @Operation(summary = "Cancel article generation")
+    public ResponseEntity<Void> cancelGeneration(@PathVariable UUID taskId) {
+        generationService.cancelGeneration(taskId);
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{articleId}")
+    @Operation(summary = "Update an article")
+    public ResponseEntity<ArticleResponse> updateArticle(
+            @PathVariable UUID articleId,
+            @Valid @RequestBody UpdateArticleRequest request) {
+        return ResponseEntity.ok(articleService.updateArticle(articleId, request));
+    }
+
+    @PostMapping("/{articleId}/publish")
+    @Operation(summary = "Publish an article")
+    public ResponseEntity<ArticleResponse> publishArticle(@PathVariable UUID articleId) {
+        return ResponseEntity.ok(articleService.publishArticle(articleId));
+    }
+
+    @PostMapping("/{articleId}/unpublish")
+    @Operation(summary = "Unpublish an article")
+    public ResponseEntity<ArticleResponse> unpublishArticle(@PathVariable UUID articleId) {
+        return ResponseEntity.ok(articleService.unpublishArticle(articleId));
+    }
+
+    @PostMapping("/{articleId}/schedule")
+    @Operation(summary = "Schedule an article for publishing")
+    public ResponseEntity<ArticleResponse> scheduleArticle(
+            @PathVariable UUID articleId,
+            @RequestParam Instant scheduledAt) {
+        return ResponseEntity.ok(articleService.scheduleArticle(articleId, scheduledAt));
+    }
+
+    @DeleteMapping("/{articleId}")
+    @Operation(summary = "Delete an article")
+    public ResponseEntity<Void> deleteArticle(@PathVariable UUID articleId) {
+        articleService.deleteArticle(articleId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{articleId}/analyze-seo")
+    @Operation(summary = "Run SEO analysis for an article")
+    public ResponseEntity<SEOAnalysisResponse> analyzeSEO(@PathVariable UUID articleId) {
+        return ResponseEntity.ok(articleService.analyzeSEO(articleId));
+    }
+
+    @GetMapping("/{articleId}/versions")
+    @Operation(summary = "Get article version history")
+    public ResponseEntity<List<ArticleVersionResponse>> getVersions(@PathVariable UUID articleId) {
+        return ResponseEntity.ok(articleService.getArticleVersions(articleId));
+    }
+
+    @PostMapping("/{articleId}/versions/{versionNumber}/restore")
+    @Operation(summary = "Restore a previous version")
+    public ResponseEntity<ArticleResponse> restoreVersion(
+            @PathVariable UUID articleId,
+            @PathVariable Integer versionNumber) {
+        return ResponseEntity.ok(articleService.restoreVersion(articleId, versionNumber));
+    }
+}
