@@ -14,7 +14,6 @@ import {
   FileText,
   Calendar,
   RefreshCw,
-  Home,
   LayoutDashboard,
 } from 'lucide-react';
 
@@ -23,44 +22,37 @@ const contentNavigation = [
     name: 'Overview',
     href: '/content',
     icon: LayoutDashboard,
-    description: 'Content dashboard',
     exact: true,
   },
   {
     name: 'Keywords',
     href: '/content/keywords',
     icon: Search,
-    description: 'Research & track keywords',
   },
   {
     name: 'Strategy',
     href: '/content/strategy',
     icon: Target,
-    description: 'Content briefs & planning',
   },
   {
     name: 'Create',
     href: '/content/create',
     icon: Wand2,
-    description: 'AI article generation',
   },
   {
     name: 'Library',
     href: '/content/library',
     icon: FileText,
-    description: 'All articles',
   },
   {
     name: 'Calendar',
     href: '/content/calendar',
     icon: Calendar,
-    description: 'Publishing schedule',
   },
   {
     name: 'Refresh',
     href: '/content/refresh',
     icon: RefreshCw,
-    description: 'Content updates queue',
   },
 ];
 
@@ -78,15 +70,15 @@ function ContentNavigation({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-full bg-background">
-      {/* Content Sub-Navigation */}
+      {/* Tab Navigation Only */}
       {!isNewArticlePage && (
         <motion.nav
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-16 z-30"
+          className="border-b bg-background sticky top-16 z-30"
         >
-          <div className="px-4">
-            <div className="flex items-center gap-1 h-12 overflow-x-auto">
+          <div className="px-6">
+            <div className="flex items-center gap-1 overflow-x-auto">
               {contentNavigation.map((item) => {
                 const isActive = item.exact
                   ? pathname === item.href
@@ -97,10 +89,10 @@ function ContentNavigation({ children }: { children: React.ReactNode }) {
                     key={item.name}
                     href={item.href}
                     className={cn(
-                      'flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap',
+                      'flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap border-b-2',
                       isActive
-                        ? 'bg-primary/10 text-primary'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                        ? 'border-primary text-primary'
+                        : 'border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/30'
                     )}
                   >
                     <item.icon className="h-4 w-4" />
@@ -114,7 +106,7 @@ function ContentNavigation({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content */}
-      <main className="px-4 py-6">
+      <main className="px-6 py-8 mt-2">
         {children}
       </main>
     </div>

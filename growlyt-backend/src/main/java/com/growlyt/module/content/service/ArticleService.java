@@ -299,11 +299,11 @@ public class ArticleService {
     @Transactional(readOnly = true)
     public Map<String, Object> getArticleStats(UUID organizationId) {
         Map<String, Object> stats = new HashMap<>();
-        stats.put("total", articleRepository.countByOrganizationId(organizationId));
-        stats.put("published", articleRepository.countByOrganizationIdAndStatus(organizationId, ContentStatus.PUBLISHED));
-        stats.put("draft", articleRepository.countByOrganizationIdAndStatus(organizationId, ContentStatus.DRAFT));
-        stats.put("scheduled", articleRepository.countByOrganizationIdAndStatus(organizationId, ContentStatus.SCHEDULED));
-        stats.put("averageSeoScore", articleRepository.getAverageSeoScore(organizationId));
+        stats.put("totalArticles", articleRepository.countByOrganizationId(organizationId));
+        stats.put("publishedArticles", articleRepository.countByOrganizationIdAndStatus(organizationId, ContentStatus.PUBLISHED));
+        stats.put("draftArticles", articleRepository.countByOrganizationIdAndStatus(organizationId, ContentStatus.DRAFT));
+        stats.put("scheduledArticles", articleRepository.countByOrganizationIdAndStatus(organizationId, ContentStatus.SCHEDULED));
+        stats.put("avgSeoScore", articleRepository.getAverageSeoScore(organizationId));
         stats.put("totalViews", articleRepository.getTotalViews(organizationId));
         return stats;
     }
