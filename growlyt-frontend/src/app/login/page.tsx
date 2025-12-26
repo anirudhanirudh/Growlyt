@@ -70,6 +70,9 @@ function LoginPageContent() {
         rememberMe: data.rememberMe,
       });
 
+      console.log('Login response:', response);
+      console.log('Organization from response:', response.organization);
+
       // Update auth store with login response
       login(
         response.user,

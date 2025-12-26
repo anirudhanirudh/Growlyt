@@ -1,6 +1,6 @@
 # Growlyt Manual Testing Guide
 
-This document provides comprehensive manual testing instructions for the completed Foundation (01), Onboarding (02), and Website Engine (03) stories.
+This document provides comprehensive manual testing instructions for the completed Foundation (01), Onboarding (02), Website Engine (03), and Content Engine (04) stories.
 
 ---
 
@@ -14,6 +14,8 @@ This document provides comprehensive manual testing instructions for the complet
 6. [Service URLs & Credentials](#6-service-urls--credentials)
 7. [Website Engine Story Testing](#7-website-engine-story-testing)
 8. [Website Engine Test Checklist](#8-website-engine-test-checklist)
+9. [Content Engine Story Testing](#9-content-engine-story-testing)
+10. [Content Engine Test Checklist](#10-content-engine-test-checklist)
 
 ---
 
@@ -1105,6 +1107,664 @@ curl -X POST http://localhost:8080/api/v1/websites/{websiteId}/domains/{domainId
 
 ---
 
+## 9. Content Engine Story Testing
+
+**Prerequisites:** Complete onboarding first (business profile and website required for content creation).
+
+### 9.1 Content Dashboard Testing
+
+**Test Objective:** Verify the content dashboard displays correctly with article overview.
+
+#### Steps:
+
+1. **Navigate to Content Dashboard**
+   - Open http://localhost:3000/dashboard/content
+   - **Expected:** Dashboard loads with article list or empty state
+
+2. **Check Empty State**
+   - If no articles exist
+   - **Expected:** "Create Article" or "Generate Content" CTA button displayed
+
+3. **View Article Cards** (if articles exist)
+   - **Expected:** Each card shows title, status, category, SEO score
+   - **Expected:** Status badges (Draft, Review, Scheduled, Published, Archived)
+
+4. **Filter Articles**
+   - Use status filter dropdown
+   - **Expected:** Articles filtered by selected status
+   - Use category filter
+   - **Expected:** Articles filtered by category
+   - Use search box
+   - **Expected:** Articles filtered by title/content match
+
+### 9.2 Article Management Testing
+
+#### Test Case: Create New Article
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "New Article" button | Article creation form opens |
+| 2 | Enter title: "10 Tips for Business Growth" | Title field populated |
+| 3 | Enter slug: "10-tips-business-growth" | Slug auto-generated or manual entry |
+| 4 | Select content type: BLOG_POST | Content type selected |
+| 5 | Select category: "Marketing" | Category assigned |
+| 6 | Add tags: "business, growth, tips" | Tags added |
+| 7 | Click "Create Draft" | Article created with DRAFT status |
+
+#### Test Case: Edit Article Content
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click on existing article | Article editor opens |
+| 2 | Edit title text | Title updates |
+| 3 | Edit content in rich text editor | Content updates with formatting |
+| 4 | Add excerpt/summary | Excerpt saved |
+| 5 | Click "Save Draft" | Changes saved, version incremented |
+| 6 | Check "Unsaved changes" indicator | Shows when changes pending |
+
+#### Test Case: Add Featured Image
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Set Featured Image" | Media picker opens |
+| 2 | Select or upload image | Image selected |
+| 3 | Enter alt text: "Business growth chart" | Alt text saved |
+| 4 | Save article | Featured image associated |
+
+#### Test Case: Delete Article
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click article menu → Delete | Confirmation dialog |
+| 2 | Confirm deletion | Article removed from list |
+| 3 | Published articles | Require additional confirmation |
+
+### 9.3 AI Content Generation Testing
+
+**Test Objective:** Verify AI can generate article content.
+
+#### Test Case: Generate Article from Brief
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Generate Content" | Content generation wizard opens |
+| 2 | Select target keyword | Keyword selected from list |
+| 3 | Configure parameters (tone, length, style) | Parameters set |
+| 4 | Review content brief preview | Brief shows target structure |
+| 5 | Click "Generate" | Generation begins |
+| 6 | Watch progress indicator | Shows generation progress |
+| 7 | Wait for completion (< 2 min) | Generated article displayed |
+| 8 | Review generated content | Content matches brief requirements |
+| 9 | Edit as needed | Can modify AI content |
+| 10 | Save article | Article saved as draft |
+
+#### Test Case: AI Content Enhancement
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open existing article | Article in editor |
+| 2 | Click "AI Enhance" | Enhancement options shown |
+| 3 | Select "Improve Readability" | AI processes content |
+| 4 | Review suggestions | Suggestions displayed inline |
+| 5 | Accept/reject changes | Changes applied selectively |
+
+#### Test Case: Generate Content Brief
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "New Brief" | Brief creation form |
+| 2 | Select target keyword | Keyword from research |
+| 3 | Set content type and word count | Parameters configured |
+| 4 | Generate brief outline | AI creates structure |
+| 5 | View H2/H3 suggestions | Heading structure displayed |
+| 6 | View competitor analysis | Top-ranking content analyzed |
+| 7 | Save brief | Brief saved for article creation |
+
+### 9.4 SEO Optimization Testing
+
+#### Test Case: View SEO Score
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open article in editor | SEO panel visible |
+| 2 | View overall SEO score | Score 0-100 displayed |
+| 3 | View readability score | Score with grade displayed |
+| 4 | View content score | Score based on completeness |
+| 5 | View score breakdown | Individual factors listed |
+
+#### Test Case: Edit SEO Meta Fields
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open SEO settings tab | Meta fields visible |
+| 2 | Edit meta title | Character count shown (max 60) |
+| 3 | Edit meta description | Character count shown (max 160) |
+| 4 | Set focus keyphrase | Keyphrase field populated |
+| 5 | Save changes | SEO score recalculates |
+
+#### Test Case: SEO Recommendations
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | View SEO analysis panel | Recommendations listed |
+| 2 | Check keyword density | Current vs optimal shown |
+| 3 | Check heading structure | H1/H2/H3 analysis shown |
+| 4 | Check internal links | Link suggestions shown |
+| 5 | Check image alt texts | Missing alt texts flagged |
+| 6 | Apply suggestion | Score improves |
+
+### 9.5 Content Scheduling Testing
+
+#### Test Case: Schedule Article
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open draft article | Article editor |
+| 2 | Click "Schedule" button | Date/time picker opens |
+| 3 | Select future date | Date selected |
+| 4 | Select time | Time selected |
+| 5 | Confirm schedule | Status changes to SCHEDULED |
+| 6 | View scheduled time | Displayed on article card |
+
+#### Test Case: Edit Scheduled Article
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open scheduled article | Editor with schedule info |
+| 2 | Edit content | Content editable |
+| 3 | Change schedule time | New time saved |
+| 4 | Cancel scheduling | Returns to DRAFT status |
+
+#### Test Case: Scheduled Auto-Publish
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Schedule article for near future | Article scheduled |
+| 2 | Wait for scheduled time | Backend job triggers |
+| 3 | Refresh article list | Status is PUBLISHED |
+| 4 | Check published timestamp | Matches scheduled time |
+
+### 9.6 Content Publishing Testing
+
+#### Test Case: Publish Article
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open draft article with content | Article ready for publish |
+| 2 | Click "Publish" button | Publish confirmation modal |
+| 3 | Review SEO score | Score displayed (warning if low) |
+| 4 | Confirm publish | Article published |
+| 5 | Status updates to PUBLISHED | Badge changes |
+| 6 | Published timestamp set | Time recorded |
+| 7 | Published version tracked | Version number stored |
+
+#### Test Case: Unpublish Article
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open published article | Article details |
+| 2 | Click "Unpublish" | Confirmation dialog |
+| 3 | Confirm | Status changes to ARCHIVED |
+| 4 | Article removed from public site | No longer accessible |
+
+#### Test Case: Submit for Review
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open draft article | Article editor |
+| 2 | Click "Submit for Review" | Status changes to REVIEW |
+| 3 | Notification sent (if configured) | Reviewer notified |
+| 4 | Article appears in review queue | Filterable by REVIEW status |
+
+### 9.7 Article Versioning Testing
+
+#### Test Case: View Version History
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open article | Article editor |
+| 2 | Click "Version History" | Version list displayed |
+| 3 | View version entries | Version #, date, author shown |
+| 4 | View change summary | Summary of changes displayed |
+
+#### Test Case: Compare Versions
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select two versions | Comparison mode |
+| 2 | View diff | Changes highlighted (add/remove) |
+| 3 | View side-by-side | Both versions visible |
+
+#### Test Case: Restore Previous Version
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select older version | Version selected |
+| 2 | Click "Restore" | Confirmation dialog |
+| 3 | Confirm restore | Content restored |
+| 4 | New version created | Version incremented |
+| 5 | Previous content preserved | In version history |
+
+### 9.8 Keyword Management Testing
+
+#### Test Case: Create Keyword
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to Keywords section | Keyword list displayed |
+| 2 | Click "Add Keyword" | Keyword form opens |
+| 3 | Enter keyword: "seo best practices" | Keyword entered |
+| 4 | Enter search volume (optional) | Volume saved |
+| 5 | Enter difficulty (optional) | Difficulty saved |
+| 6 | Save keyword | Keyword added to list |
+
+#### Test Case: Keyword Clusters
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to Keyword Clusters | Cluster list displayed |
+| 2 | Create new cluster: "SEO Guide" | Cluster created |
+| 3 | Add keywords to cluster | Keywords associated |
+| 4 | View cluster hierarchy | Primary/secondary shown |
+| 5 | Assign cluster to article | Article linked to cluster |
+
+#### Test Case: Target Keyword Selection
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open article editor | SEO section visible |
+| 2 | Click "Set Target Keyword" | Keyword picker opens |
+| 3 | Search/select keyword | Keyword selected |
+| 4 | Add secondary keywords | Multiple keywords added |
+| 5 | Save article | Keywords associated |
+| 6 | SEO analysis updates | Based on selected keywords |
+
+### 9.9 Content Refresh Testing
+
+#### Test Case: View Refresh Tasks
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to Content Refresh section | Task list displayed |
+| 2 | View pending tasks | Status = PENDING shown |
+| 3 | Filter by priority | High/Medium/Low filter works |
+| 4 | Filter by trigger type | RANKING_DROP, TRAFFIC_DECLINE, etc. |
+
+#### Test Case: Review Refresh Recommendations
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open refresh task | Task details displayed |
+| 2 | View trigger details | Why refresh needed shown |
+| 3 | View impact score | Urgency indicator |
+| 4 | View recommendations | Actionable suggestions listed |
+| 5 | View before metrics | Current performance data |
+
+#### Test Case: Execute Content Refresh
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Start Refresh" on task | Task status → IN_PROGRESS |
+| 2 | Open linked article | Article editor opens |
+| 3 | Apply recommended changes | Content updated |
+| 4 | Save article | Changes saved |
+| 5 | Return to refresh task | Task still in progress |
+| 6 | Click "Complete" | Enter after metrics |
+| 7 | Task status → COMPLETED | Completion timestamp set |
+
+#### Test Case: Skip Refresh Task
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open refresh task | Task details |
+| 2 | Click "Skip" | Reason prompt appears |
+| 3 | Enter skip reason | Reason saved |
+| 4 | Confirm | Task status → SKIPPED |
+
+### 9.10 Content Engine API Testing
+
+```bash
+# Get auth token first
+TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "your@email.com", "password": "yourpassword"}' | jq -r '.data.accessToken')
+
+# === ARTICLE MANAGEMENT ===
+
+# List articles
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/articles
+
+# List articles with filters
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/articles?status=PUBLISHED&category=Marketing&page=0&size=20"
+
+# Create article
+curl -X POST http://localhost:8080/api/v1/articles \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "10 Tips for Business Growth",
+    "slug": "10-tips-business-growth",
+    "contentType": "BLOG_POST",
+    "category": "Marketing",
+    "tags": ["business", "growth", "tips"]
+  }'
+
+# Get article details
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/articles/{articleId}
+
+# Update article
+curl -X PUT http://localhost:8080/api/v1/articles/{articleId} \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Updated Title",
+    "content": "<p>Updated content...</p>",
+    "metaTitle": "Updated SEO Title",
+    "metaDescription": "Updated meta description"
+  }'
+
+# Delete article
+curl -X DELETE http://localhost:8080/api/v1/articles/{articleId} \
+  -H "Authorization: Bearer $TOKEN"
+
+# === ARTICLE WORKFLOW ===
+
+# Save draft
+curl -X POST http://localhost:8080/api/v1/articles/{articleId}/save-draft \
+  -H "Authorization: Bearer $TOKEN"
+
+# Submit for review
+curl -X POST http://localhost:8080/api/v1/articles/{articleId}/submit-review \
+  -H "Authorization: Bearer $TOKEN"
+
+# Publish article
+curl -X POST http://localhost:8080/api/v1/articles/{articleId}/publish \
+  -H "Authorization: Bearer $TOKEN"
+
+# Unpublish article
+curl -X POST http://localhost:8080/api/v1/articles/{articleId}/unpublish \
+  -H "Authorization: Bearer $TOKEN"
+
+# Schedule article
+curl -X POST http://localhost:8080/api/v1/articles/{articleId}/schedule \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "scheduledAt": "2025-01-15T10:00:00Z"
+  }'
+
+# === VERSION HISTORY ===
+
+# Get version history
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/articles/{articleId}/versions
+
+# Get specific version
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/articles/{articleId}/versions/{versionId}
+
+# Restore version
+curl -X POST http://localhost:8080/api/v1/articles/{articleId}/versions/{versionId}/restore \
+  -H "Authorization: Bearer $TOKEN"
+
+# === KEYWORDS ===
+
+# List keywords
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/keywords
+
+# Create keyword
+curl -X POST http://localhost:8080/api/v1/keywords \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "keyword": "seo best practices",
+    "searchVolume": 5000,
+    "difficulty": 45
+  }'
+
+# === KEYWORD CLUSTERS ===
+
+# List clusters
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/keyword-clusters
+
+# Create cluster
+curl -X POST http://localhost:8080/api/v1/keyword-clusters \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "SEO Guide",
+    "primaryKeywordId": "keyword-uuid"
+  }'
+
+# Add keyword to cluster
+curl -X POST http://localhost:8080/api/v1/keyword-clusters/{clusterId}/keywords \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "keywordId": "keyword-uuid"
+  }'
+
+# === CONTENT BRIEFS ===
+
+# List briefs
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/content-briefs
+
+# Create brief
+curl -X POST http://localhost:8080/api/v1/content-briefs \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "targetKeywordId": "keyword-uuid",
+    "contentType": "BLOG_POST",
+    "targetWordCount": 2000
+  }'
+
+# Generate brief with AI
+curl -X POST http://localhost:8080/api/v1/content-briefs/{briefId}/generate \
+  -H "Authorization: Bearer $TOKEN"
+
+# === AI CONTENT GENERATION ===
+
+# Generate article from brief
+curl -X POST http://localhost:8080/api/v1/articles/generate \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "briefId": "brief-uuid",
+    "websiteId": "website-uuid"
+  }'
+
+# Check generation status
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/articles/generate/{taskId}
+
+# === CONTENT REFRESH ===
+
+# List refresh tasks
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/content-refresh
+
+# List by status
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/content-refresh?status=PENDING&priority=HIGH"
+
+# Get task details
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/content-refresh/{taskId}
+
+# Start refresh task
+curl -X POST http://localhost:8080/api/v1/content-refresh/{taskId}/start \
+  -H "Authorization: Bearer $TOKEN"
+
+# Complete refresh task
+curl -X POST http://localhost:8080/api/v1/content-refresh/{taskId}/complete \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "afterMetrics": {
+      "seoScore": 85,
+      "ranking": 5
+    }
+  }'
+
+# Skip refresh task
+curl -X POST http://localhost:8080/api/v1/content-refresh/{taskId}/skip \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "reason": "Content is still relevant"
+  }'
+
+# === SEO ANALYSIS ===
+
+# Analyze article SEO
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/articles/{articleId}/seo-analysis
+
+# Recalculate SEO score
+curl -X POST http://localhost:8080/api/v1/articles/{articleId}/recalculate-seo \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+---
+
+## 10. Content Engine Test Checklist
+
+### Content Dashboard
+- [ ] Content dashboard loads correctly
+- [ ] Empty state shows appropriate CTA
+- [ ] Article cards display title, status, category
+- [ ] Status badges render correctly (Draft, Review, Scheduled, Published, Archived)
+- [ ] Filter by status works
+- [ ] Filter by category works
+- [ ] Search by title/content works
+- [ ] Pagination works for large lists
+
+### Article Management
+- [ ] Can create new article with required fields
+- [ ] Slug auto-generates from title
+- [ ] Can edit article title and content
+- [ ] Rich text editor functions (bold, italic, headings, lists, links)
+- [ ] Can set featured image from media library
+- [ ] Can enter featured image alt text
+- [ ] Can assign category
+- [ ] Can add/remove tags
+- [ ] Can save as draft
+- [ ] Can delete article with confirmation
+- [ ] Word count calculates automatically
+- [ ] Reading time estimates correctly
+
+### AI Content Generation
+- [ ] Can access content generation wizard
+- [ ] Can select target keyword for generation
+- [ ] Can configure generation parameters (tone, length)
+- [ ] Generation progress displays
+- [ ] Generated content appears in editor
+- [ ] Can edit generated content
+- [ ] AI-generated flag set correctly
+- [ ] Can generate content brief from keyword
+- [ ] Brief shows heading structure suggestions
+- [ ] Brief shows competitor analysis
+
+### SEO Optimization
+- [ ] SEO score displays (0-100)
+- [ ] Readability score displays
+- [ ] Content score displays
+- [ ] Can edit meta title (with character count)
+- [ ] Can edit meta description (with character count)
+- [ ] Can set focus keyphrase
+- [ ] SEO recommendations display
+- [ ] Keyword density analysis works
+- [ ] Heading structure analysis works
+- [ ] Internal link suggestions work
+- [ ] Image alt text audit works
+- [ ] Score recalculates on save
+
+### Content Scheduling
+- [ ] Can schedule article for future date/time
+- [ ] Scheduled status displays correctly
+- [ ] Scheduled time visible on article card
+- [ ] Can edit scheduled article
+- [ ] Can change schedule time
+- [ ] Can cancel scheduling (return to draft)
+- [ ] Auto-publish triggers at scheduled time
+- [ ] Published timestamp matches scheduled time
+
+### Content Publishing
+- [ ] Can publish draft article
+- [ ] Publish confirmation shows SEO score
+- [ ] Status changes to PUBLISHED on publish
+- [ ] Published timestamp recorded
+- [ ] Published version tracked
+- [ ] Can unpublish (archive) article
+- [ ] Archived article not publicly accessible
+- [ ] Can submit for review
+- [ ] Review status displays correctly
+
+### Article Versioning
+- [ ] Version increments on save
+- [ ] Version history accessible
+- [ ] Version list shows version #, date, author
+- [ ] Change summary displayed per version
+- [ ] Can compare two versions
+- [ ] Diff view highlights changes
+- [ ] Can restore previous version
+- [ ] Restore creates new version (non-destructive)
+
+### Keyword Management
+- [ ] Can create new keyword
+- [ ] Can set search volume
+- [ ] Can set difficulty score
+- [ ] Keyword list displays correctly
+- [ ] Can edit keyword
+- [ ] Can delete keyword
+
+### Keyword Clusters
+- [ ] Can create keyword cluster
+- [ ] Can set primary keyword for cluster
+- [ ] Can add keywords to cluster
+- [ ] Can remove keywords from cluster
+- [ ] Cluster hierarchy displays
+- [ ] Can assign cluster to article
+- [ ] Can delete cluster
+
+### Content Refresh
+- [ ] Refresh task list displays
+- [ ] Tasks show trigger type (RANKING_DROP, TRAFFIC_DECLINE, etc.)
+- [ ] Tasks show priority (HIGH, MEDIUM, LOW)
+- [ ] Tasks show impact score
+- [ ] Can filter by status
+- [ ] Can filter by priority
+- [ ] Can view task details
+- [ ] Recommendations display clearly
+- [ ] Before metrics shown
+- [ ] Can start refresh (IN_PROGRESS status)
+- [ ] Can complete refresh with after metrics
+- [ ] Can skip refresh with reason
+- [ ] Completion timestamp recorded
+
+### Author Management
+- [ ] Can assign author to article
+- [ ] Author name displays
+- [ ] Author bio displays
+- [ ] Author page links work (if blog site)
+
+### Content Integration
+- [ ] Articles link to correct website
+- [ ] Articles link to correct page (if applicable)
+- [ ] Published articles accessible on public site
+- [ ] Article URL generates correctly
+- [ ] Featured images display on public site
+- [ ] Meta tags render in page head
+
+---
+
 ## Summary
 
 This testing guide covers:
@@ -1117,5 +1777,7 @@ This testing guide covers:
 6. **Reference** - URLs, credentials, and API commands
 7. **Website Engine Testing** - AI generation, page editor, themes, media, publishing, domains
 8. **Website Engine Checklist** - Comprehensive checklist for all website features
+9. **Content Engine Testing** - Article management, AI content generation, SEO optimization, scheduling, publishing, versioning, keyword management, content refresh
+10. **Content Engine Checklist** - Comprehensive checklist for all content features
 
 Follow the checklists to ensure comprehensive coverage of all functionality.

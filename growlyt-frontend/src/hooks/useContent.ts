@@ -465,7 +465,9 @@ export function useArticles(params?: {
     queryKey: contentQueryKeys.articles.list(organization?.id || '', params),
     queryFn: async () => {
       if (!organization?.id) throw new Error('No organization');
+      console.log('Fetching articles for org:', organization.id);
       const result = await articleApi.list(organization.id, params);
+      console.log('Articles API result:', result);
       setArticles(result.content);
       setArticlesTotalCount(result.totalElements);
       return result;
@@ -535,8 +537,10 @@ export function useCreateArticle() {
       queryClient.invalidateQueries({ queryKey: contentQueryKeys.articles.all(organization?.id || '') });
       toast.success('Article created successfully');
     },
-    onError: () => {
-      toast.error('Failed to create article');
+    onError: (error: any) => {
+      const message = error?.response?.data?.message || error?.message || 'Failed to create article';
+      toast.error(message);
+      console.error('Create article error:', error);
     },
   });
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
   BarChart3,
@@ -50,6 +51,8 @@ function StatCard({ title, value, change, changeLabel, icon: Icon }: StatCardPro
 }
 
 export default function DashboardPage() {
+  const router = useRouter();
+
   const stats = [
     {
       title: 'Total Visitors',
@@ -98,7 +101,7 @@ export default function DashboardPage() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline">Download Report</Button>
-          <Button>Create Content</Button>
+          <Button onClick={() => router.push('/content/create')}>Create Content</Button>
         </div>
       </motion.div>
 
@@ -194,7 +197,7 @@ export default function DashboardPage() {
                       "10 Tips for Better SEO" - 2 hours ago
                     </p>
                   </div>
-                  <Button variant="ghost" size="sm">
+                  <Button variant="ghost" size="sm" onClick={() => router.push('/content/library')}>
                     View
                   </Button>
                 </div>

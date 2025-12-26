@@ -22,6 +22,7 @@ public class LoginResponse {
     private String tokenType;
     private Long expiresIn;
     private UserInfo user;
+    private OrganizationInfo organization;
 
     @Data
     @Builder
@@ -47,5 +48,20 @@ public class LoginResponse {
         private String slug;
         private String role;
         private List<String> permissions;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class OrganizationInfo {
+        private UUID id;
+        private String name;
+        private String slug;
+        private String logoUrl;
+        private String subscriptionTier;
+        private String subscriptionStatus;
+        private Integer membersCount;
+        private Integer sitesCount;
     }
 }

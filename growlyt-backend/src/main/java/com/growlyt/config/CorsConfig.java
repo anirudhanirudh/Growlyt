@@ -19,7 +19,7 @@ import java.util.List;
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
 
-    @Value("${growlyt.cors.allowed-origins:http://localhost:3000}")
+    @Value("${growlyt.cors.allowed-origins:http://localhost:3000,http://localhost:3001,http://localhost:3002}")
     private String[] allowedOrigins;
 
     @Override

@@ -29,7 +29,16 @@ import {
   TrendingUp,
   Eye,
   BarChart3,
+  Sparkles,
+  PenLine,
+  ChevronDown,
 } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { ArticleCard } from '@/components/content/articles/ArticleCard';
 import { EmptyContentState } from '@/components/content/shared/EmptyContentState';
 import { ContentStatusBadge } from '@/components/content/shared/ContentStatusBadge';
@@ -104,10 +113,25 @@ export default function ContentLibraryPage() {
             Manage all your articles and content in one place
           </p>
         </div>
-        <Button onClick={() => window.location.href = '/content/create'} className="gap-2">
-          <Plus className="h-4 w-4" />
-          New Article
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button className="gap-2">
+              <Plus className="h-4 w-4" />
+              New Article
+              <ChevronDown className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => window.location.href = '/content/create'}>
+              <Sparkles className="mr-2 h-4 w-4" />
+              Generate with AI
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => window.location.href = '/content/articles/new'}>
+              <PenLine className="mr-2 h-4 w-4" />
+              Write manually
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </motion.div>
 
       {/* Stats Cards */}

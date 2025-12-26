@@ -1,6 +1,6 @@
 package com.growlyt.module.content.entity;
 
-import com.growlyt.module.auth.entity.User;
+import com.growlyt.module.user.entity.User;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.*;
