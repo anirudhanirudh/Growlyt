@@ -156,7 +156,7 @@ public class ArticleService {
                 .orElseThrow(() -> new EntityNotFoundException("Article not found: " + articleId));
 
         // Delete versions first
-        versionRepository.deleteByArticleId(articleId);
+        versionRepository.deleteByArticle_Id(articleId);
 
         // Then delete article
         articleRepository.delete(article);
@@ -247,7 +247,7 @@ public class ArticleService {
 
     @Transactional(readOnly = true)
     public List<ArticleVersionResponse> getArticleVersions(UUID articleId) {
-        List<ArticleVersion> versions = versionRepository.findByArticleIdOrderByVersionDesc(articleId);
+        List<ArticleVersion> versions = versionRepository.findByArticle_IdOrderByVersionDesc(articleId);
         return versions.stream()
                 .map(v -> ArticleVersionResponse.builder()
                         .id(v.getId())
@@ -264,7 +264,7 @@ public class ArticleService {
         Article article = articleRepository.findById(articleId)
                 .orElseThrow(() -> new EntityNotFoundException("Article not found: " + articleId));
 
-        ArticleVersion version = versionRepository.findByArticleIdAndVersion(articleId, versionNumber)
+        ArticleVersion version = versionRepository.findByArticle_IdAndVersion(articleId, versionNumber)
                 .orElseThrow(() -> new EntityNotFoundException("Version not found: " + versionNumber));
 
         article.setTitle(version.getTitle());

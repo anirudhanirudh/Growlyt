@@ -1,6 +1,6 @@
 package com.growlyt.module.content.entity;
 
-import com.growlyt.module.auth.entity.User;
+import com.growlyt.module.user.entity.User;
 import com.growlyt.module.organization.entity.Organization;
 import com.growlyt.module.website.entity.MediaAsset;
 import com.growlyt.module.website.entity.Website;
@@ -11,8 +11,10 @@ import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.Type;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -67,7 +69,8 @@ public class Article {
     private Map<String, Object> contentJson;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "content_type", nullable = false)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "content_type", nullable = false, columnDefinition = "content_type")
     private ContentType contentType;
 
     @Column(name = "word_count")
@@ -166,7 +169,8 @@ public class Article {
 
     // Publishing
     @Enumerated(EnumType.STRING)
-    @Column
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(columnDefinition = "content_status")
     @Builder.Default
     private ContentStatus status = ContentStatus.DRAFT;
 

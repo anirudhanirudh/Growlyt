@@ -63,7 +63,7 @@ export function KeywordResearchModal({
 
   const startResearch = useStartKeywordResearch();
   const { data: researchStatus } = useKeywordResearchStatus(taskId, {
-    refetchInterval: step === 'researching' ? 2000 : false,
+    refetchInterval: step === 'researching' ? 2000 : undefined,
   });
 
   const {
