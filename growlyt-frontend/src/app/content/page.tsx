@@ -12,12 +12,10 @@ import {
   Calendar,
   RefreshCw,
   TrendingUp,
-  Plus,
   ArrowRight,
   Globe,
   Edit3,
   Eye,
-  BarChart3,
   Sparkles,
 } from 'lucide-react';
 import { useArticleStats } from '@/hooks/useContent';

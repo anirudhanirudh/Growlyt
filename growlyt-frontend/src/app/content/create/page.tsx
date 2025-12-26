@@ -244,16 +244,16 @@ export default function ContentCreationStudioPage() {
           className="grid gap-4 md:grid-cols-4"
         >
           {[
-            { label: 'Total Articles', value: stats.totalArticles, icon: FileText, color: 'text-blue-600' },
-            { label: 'Published', value: stats.publishedArticles, icon: BarChart3, color: 'text-emerald-600' },
-            { label: 'Avg SEO Score', value: stats.avgSeoScore, icon: Target, color: 'text-purple-600' },
-            { label: 'Total Views', value: stats.totalViews, icon: MessageSquare, color: 'text-amber-600' },
+            { label: 'Total Articles', value: stats.totalArticles ?? 0, icon: FileText, color: 'text-blue-600' },
+            { label: 'Published', value: stats.publishedArticles ?? 0, icon: BarChart3, color: 'text-emerald-600' },
+            { label: 'Avg SEO Score', value: stats.avgSeoScore ?? 0, icon: Target, color: 'text-purple-600' },
+            { label: 'Total Views', value: stats.totalViews ?? 0, icon: MessageSquare, color: 'text-amber-600' },
           ].map((stat) => (
             <Card key={stat.label}>
               <CardContent className="p-4 flex items-center gap-3">
                 <stat.icon className={`h-5 w-5 ${stat.color}`} />
                 <div>
-                  <p className="text-2xl font-bold">{stat.value.toLocaleString()}</p>
+                  <p className="text-2xl font-bold">{(stat.value ?? 0).toLocaleString()}</p>
                   <p className="text-xs text-muted-foreground">{stat.label}</p>
                 </div>
               </CardContent>
