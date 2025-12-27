@@ -138,6 +138,20 @@ export function useSeoHealthHistory(websiteId: string, days?: number) {
   });
 }
 
+export function useSeoScores(websiteId: string) {
+  const organization = useAuthStore((s) => s.organization);
+
+  return useQuery({
+    queryKey: seoQueryKeys.health.scores(organization?.id || '', websiteId),
+    queryFn: async () => {
+      if (!organization?.id) throw new Error('No organization');
+      return seoHealthApi.getScores(organization.id, websiteId);
+    },
+    enabled: !!organization?.id && !!websiteId,
+    staleTime: 60000,
+  });
+}
+
 // ============================================
 // SEO Audit Hooks
 // ============================================
@@ -250,7 +264,7 @@ export function useAuditStatus(auditId: string | null) {
     },
     enabled: !!organization?.id && !!auditId,
     refetchInterval: (query) => {
-      const data = query.state.data as { status?: string } | undefined;
+      const data = query.state?.data;
       if (data?.status === 'PENDING' || data?.status === 'IN_PROGRESS') {
         return 3000;
       }
@@ -270,9 +284,9 @@ export function useCrawlResults(auditId: string) {
       if (!organization?.id) throw new Error('No organization');
       setCrawlResultsLoading(true);
       try {
-        const results = await seoAuditApi.getCrawlResults(organization.id, auditId);
-        setCrawlResults(results);
-        return results;
+        const result = await seoAuditApi.getCrawlResults(organization.id, auditId);
+        setCrawlResults(result);
+        return result;
       } finally {
         setCrawlResultsLoading(false);
       }
@@ -553,16 +567,16 @@ export function useIndexStatuses(
   });
 }
 
+type IndexSummary = {
+  totalPages: number;
+  indexedPages: number;
+  notIndexedPages: number;
+  indexRate: number;
+};
+
 export function useIndexSummary(websiteId: string) {
   const organization = useAuthStore((s) => s.organization);
   const setIndexSummary = useSeoStore((s) => s.setIndexSummary);
-
-  type IndexSummary = {
-    totalPages: number;
-    indexedPages: number;
-    notIndexedPages: number;
-    indexRate: number;
-  };
 
   return useQuery({
     queryKey: seoQueryKeys.indexStatus.summary(organization?.id || '', websiteId),
