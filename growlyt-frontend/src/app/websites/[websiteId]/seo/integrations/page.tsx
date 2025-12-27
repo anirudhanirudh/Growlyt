@@ -10,8 +10,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { GscConnectionCard, Ga4ConnectionCard } from '@/components/seo/integrations';
 import {
-  useGscConnection,
-  useGa4Connection,
   useGenerateGscOAuthUrl,
   useGenerateGa4OAuthUrl,
   useDisconnectGsc,
@@ -19,21 +17,36 @@ import {
   useSyncGscData,
   useSyncGa4Data,
 } from '@/hooks/useSeo';
-import { useWebsite } from '@/hooks/website';
+import {
+  useWebsiteWithSeedData,
+  useGscConnectionWithSeedData,
+  useGa4ConnectionWithSeedData,
+} from '@/hooks/useSeoWithSeedData';
+import { useModuleSeedData } from '@/contexts/SeedDataContext';
+import { SampleDataIndicator } from '@/components/common/SeedDataBanner';
 import { useSeoStore } from '@/stores/seoStore';
 
 export default function IntegrationsPage() {
   const params = useParams();
   const websiteId = params.websiteId as string;
 
+  // Register this module for seed data tracking
+  useModuleSeedData('Integrations');
+
   // Store
   const gscConnecting = useSeoStore((s) => s.gscConnecting);
   const ga4Connecting = useSeoStore((s) => s.ga4Connecting);
 
-  // Queries
-  const { data: website, isLoading: isLoadingWebsite } = useWebsite(websiteId);
-  const { data: gscConnection, isLoading: isLoadingGsc } = useGscConnection(websiteId);
-  const { data: ga4Connection, isLoading: isLoadingGa4 } = useGa4Connection(websiteId);
+  // Queries - Using seed data fallback hooks
+  const { data: websiteResult, isLoading: isLoadingWebsite } = useWebsiteWithSeedData(websiteId);
+  const { data: gscResult, isLoading: isLoadingGsc } = useGscConnectionWithSeedData(websiteId);
+  const { data: ga4Result, isLoading: isLoadingGa4 } = useGa4ConnectionWithSeedData(websiteId);
+
+  // Extract data and seed data flags
+  const website = websiteResult?.data;
+  const gscConnection = gscResult?.data;
+  const ga4Connection = ga4Result?.data;
+  const isUsingSeedData = websiteResult?.isFromSeedData || gscResult?.isFromSeedData || ga4Result?.isFromSeedData;
 
   // Mutations
   const generateGscOAuthUrl = useGenerateGscOAuthUrl();
@@ -132,7 +145,10 @@ export default function IntegrationsPage() {
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <h1 className="text-2xl font-bold tracking-tight">Integrations</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-bold tracking-tight">Integrations</h1>
+          {isUsingSeedData && <SampleDataIndicator />}
+        </div>
         <p className="text-muted-foreground">
           Connect your Google accounts to unlock powerful SEO insights
         </p>

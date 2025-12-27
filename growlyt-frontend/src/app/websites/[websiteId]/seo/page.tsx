@@ -16,14 +16,18 @@ import {
   AuditStatusCard,
 } from '@/components/seo/health';
 import {
-  useSeoHealth,
-  useSeoHealthHistory,
-  useLatestAudit,
   useStartAudit,
   useAuditStatus,
   useAutoFixIssues,
 } from '@/hooks/useSeo';
-import { useWebsite } from '@/hooks/website';
+import {
+  useWebsiteWithSeedData,
+  useSeoHealthWithSeedData,
+  useSeoHealthHistoryWithSeedData,
+  useLatestAuditWithSeedData,
+} from '@/hooks/useSeoWithSeedData';
+import { useModuleSeedData } from '@/contexts/SeedDataContext';
+import { SampleDataIndicator } from '@/components/common/SeedDataBanner';
 import { useSeoStore } from '@/stores/seoStore';
 import type { StartAuditRequest } from '@/types/seo';
 
@@ -31,6 +35,9 @@ export default function SeoOverviewPage() {
   const params = useParams();
   const router = useRouter();
   const websiteId = params.websiteId as string;
+
+  // Register this module for seed data tracking
+  useModuleSeedData('SEO Health');
 
   // Store
   const auditInProgress = useSeoStore((s) => s.auditInProgress);
@@ -42,11 +49,18 @@ export default function SeoOverviewPage() {
     return () => setCurrentWebsiteId(null);
   }, [websiteId, setCurrentWebsiteId]);
 
-  // Queries
-  const { data: website, isLoading: isLoadingWebsite } = useWebsite(websiteId);
-  const { data: health, isLoading: isLoadingHealth } = useSeoHealth(websiteId);
-  const { data: history, isLoading: isLoadingHistory } = useSeoHealthHistory(websiteId);
-  const { data: latestAudit, isLoading: isLoadingAudit } = useLatestAudit(websiteId);
+  // Queries - Using seed data fallback hooks
+  const { data: websiteResult, isLoading: isLoadingWebsite } = useWebsiteWithSeedData(websiteId);
+  const { data: healthResult, isLoading: isLoadingHealth } = useSeoHealthWithSeedData(websiteId);
+  const { data: historyResult, isLoading: isLoadingHistory } = useSeoHealthHistoryWithSeedData(websiteId);
+  const { data: auditResult, isLoading: isLoadingAudit } = useLatestAuditWithSeedData(websiteId);
+
+  // Extract data and seed data flags
+  const website = websiteResult?.data;
+  const health = healthResult?.data;
+  const history = historyResult?.data;
+  const latestAudit = auditResult?.data;
+  const isUsingSeedData = websiteResult?.isFromSeedData || healthResult?.isFromSeedData || historyResult?.isFromSeedData || auditResult?.isFromSeedData;
 
   // Mutations
   const startAuditMutation = useStartAudit();
@@ -117,7 +131,10 @@ export default function SeoOverviewPage() {
             <span>/</span>
             <span className="text-foreground">SEO</span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">SEO Health</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-3xl font-bold tracking-tight">SEO Health</h1>
+            {isUsingSeedData && <SampleDataIndicator />}
+          </div>
           <p className="text-muted-foreground">
             Monitor and improve your website's search engine optimization
           </p>

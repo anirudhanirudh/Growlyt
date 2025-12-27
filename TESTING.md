@@ -1,6 +1,6 @@
 # Growlyt Manual Testing Guide
 
-This document provides comprehensive manual testing instructions for the completed Foundation (01), Onboarding (02), Website Engine (03), and Content Engine (04) stories.
+This document provides comprehensive manual testing instructions for the completed Foundation (01), Onboarding (02), Website Engine (03), Content Engine (04), and SEO Engine (06) stories.
 
 ---
 
@@ -16,6 +16,8 @@ This document provides comprehensive manual testing instructions for the complet
 8. [Website Engine Test Checklist](#8-website-engine-test-checklist)
 9. [Content Engine Story Testing](#9-content-engine-story-testing)
 10. [Content Engine Test Checklist](#10-content-engine-test-checklist)
+11. [SEO Engine Story Testing](#11-seo-engine-story-testing)
+12. [SEO Engine Test Checklist](#12-seo-engine-test-checklist)
 
 ---
 
@@ -1765,6 +1767,529 @@ curl -X POST http://localhost:8080/api/v1/articles/{articleId}/recalculate-seo \
 
 ---
 
+## 11. SEO Engine Story Testing
+
+**Prerequisites:** Complete onboarding first (business profile and website required for SEO monitoring).
+
+### 11.1 SEO Health Dashboard Testing
+
+**Test Objective:** Verify the SEO health dashboard displays correctly with health scores and issue summary.
+
+#### Steps:
+
+1. **Navigate to SEO Dashboard**
+   - Open http://localhost:3000/websites/{websiteId}/seo
+   - **Expected:** Dashboard loads with health score and category breakdown
+
+2. **Check Health Score Display**
+   - View overall SEO health score (0-100)
+   - **Expected:** Score displayed with gauge visualization and color coding
+
+3. **View Category Scores**
+   - Check individual category scores:
+     - Technical SEO
+     - Content Quality
+     - Performance
+     - Mobile Friendliness
+     - Security
+   - **Expected:** Each category shows score and trend indicator
+
+4. **View Top Issues**
+   - Check top issues list
+   - **Expected:** Issues displayed with severity badges (Critical, High, Medium, Low)
+
+5. **Check Audit Status**
+   - View last audit timestamp
+   - **Expected:** Shows when last audit was completed
+
+### 11.2 SEO Audit Testing
+
+**Test Objective:** Verify SEO audit can be started and tracks progress.
+
+#### Test Case: Start New Audit
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Start Audit" button | Audit begins, progress indicator shows |
+| 2 | Watch progress states | PENDING → ANALYZING → CRAWLING → COMPLETED |
+| 3 | Wait for completion (< 5 min) | Status changes to COMPLETED |
+| 4 | View audit results | Issues created, health score updated |
+
+#### Test Case: View Audit History
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Audit History" | List of past audits displayed |
+| 2 | View audit details | Timestamp, pages crawled, issues found |
+| 3 | Compare audits | Score changes between audits visible |
+
+### 11.3 SEO Issues Management Testing
+
+**Test Objective:** Verify issues can be viewed, filtered, and managed.
+
+#### Test Case: View Issues List
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to Issues tab | Issues table loads with pagination |
+| 2 | View issue details | Severity, category, URL, description visible |
+| 3 | Sort by severity | Issues sorted correctly |
+| 4 | Sort by status | Issues sorted correctly |
+
+#### Test Case: Filter Issues
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Filter by CRITICAL severity | Only critical issues shown |
+| 2 | Filter by OPEN status | Only open issues shown |
+| 3 | Filter by category (TECHNICAL) | Only technical issues shown |
+| 4 | Clear filters | All issues shown |
+
+#### Test Case: Update Issue Status
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click on issue row | Issue detail panel opens |
+| 2 | Change status to IN_PROGRESS | Status updated |
+| 3 | Add note/comment | Note saved |
+| 4 | Mark as FIXED | Status changes to FIXED |
+
+#### Test Case: Bulk Update Issues
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select multiple issues (checkboxes) | Issues selected |
+| 2 | Click "Bulk Actions" | Action menu appears |
+| 3 | Select "Mark as Fixed" | Confirmation dialog |
+| 4 | Confirm | All selected issues updated |
+
+#### Test Case: Auto-Fix Issues
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | View auto-fixable issues | Auto-fix badge visible |
+| 2 | Click "Auto-Fix" button | Confirmation dialog |
+| 3 | Confirm auto-fix | Issue fixed automatically |
+| 4 | Verify fix applied | Status changes, issue resolved |
+
+### 11.4 Core Web Vitals Testing
+
+**Test Objective:** Verify Core Web Vitals measurement and display.
+
+#### Test Case: View Vitals Dashboard
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to Vitals tab | Vitals overview cards load |
+| 2 | View LCP (Largest Contentful Paint) | Value in ms with rating badge |
+| 3 | View FID (First Input Delay) | Value in ms with rating badge |
+| 4 | View CLS (Cumulative Layout Shift) | Score with rating badge |
+| 5 | View INP (Interaction to Next Paint) | Value in ms with rating badge |
+| 6 | View TTFB (Time to First Byte) | Value in ms with rating badge |
+
+#### Test Case: Vitals Ratings
+
+| Metric | Good | Needs Improvement | Poor |
+|--------|------|-------------------|------|
+| LCP | ≤ 2.5s | ≤ 4.0s | > 4.0s |
+| FID | ≤ 100ms | ≤ 300ms | > 300ms |
+| CLS | ≤ 0.1 | ≤ 0.25 | > 0.25 |
+| INP | ≤ 200ms | ≤ 500ms | > 500ms |
+| TTFB | ≤ 800ms | ≤ 1800ms | > 1800ms |
+
+#### Test Case: Measure Vitals
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Measure Now" | Measurement starts |
+| 2 | Wait for completion | Results displayed |
+| 3 | View updated scores | New values shown |
+| 4 | Check history chart | New data point added |
+
+#### Test Case: View Vitals History
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | View history chart | Line chart with trend data |
+| 2 | Select date range | Chart filters to range |
+| 3 | Toggle Desktop/Mobile | Switches device type data |
+| 4 | Hover on data point | Shows specific values |
+
+### 11.5 Index Status Testing
+
+**Test Objective:** Verify page indexation tracking and GSC sync.
+
+#### Test Case: View Index Status
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to Indexing tab | Index status table loads |
+| 2 | View status summary | Counts by state (Indexed, Not Indexed, etc.) |
+| 3 | View URL list | Each URL shows index state |
+| 4 | Filter by INDEXED | Only indexed pages shown |
+| 5 | Filter by NOT_INDEXED | Only non-indexed pages shown |
+
+#### Test Case: Request Indexing
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select non-indexed pages | Pages selected |
+| 2 | Click "Request Indexing" | Confirmation dialog |
+| 3 | Confirm request | Request sent to GSC API |
+| 4 | View pending status | Shows indexing request pending |
+
+#### Test Case: Sync with GSC
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Sync with GSC" | Sync starts |
+| 2 | Wait for completion | Statuses updated |
+| 3 | View updated statuses | New index states from GSC |
+
+### 11.6 GSC Integration Testing
+
+**Test Objective:** Verify Google Search Console OAuth and data sync.
+
+#### Test Case: Connect GSC
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to Integrations tab | GSC card shows "Not Connected" |
+| 2 | Click "Connect Google Search Console" | Redirects to Google OAuth |
+| 3 | Sign in to Google account | Google consent screen |
+| 4 | Grant permissions | Redirects back to app |
+| 5 | Select GSC property | Property list displayed |
+| 6 | Confirm property | Connection established |
+
+#### Test Case: View GSC Data
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | View GSC connection card | Shows "Connected" with property |
+| 2 | Click "Sync Performance Data" | Sync starts |
+| 3 | View performance metrics | Clicks, impressions, CTR, position |
+| 4 | View top queries | Search queries list |
+| 5 | View top pages | Top performing pages |
+
+#### Test Case: Disconnect GSC
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Disconnect" | Confirmation dialog |
+| 2 | Confirm disconnect | Connection removed |
+| 3 | Tokens deleted | OAuth tokens cleared |
+
+### 11.7 GA4 Integration Testing
+
+**Test Objective:** Verify Google Analytics 4 OAuth and traffic data.
+
+#### Test Case: Connect GA4
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to Integrations tab | GA4 card shows "Not Connected" |
+| 2 | Click "Connect Google Analytics" | Redirects to Google OAuth |
+| 3 | Sign in and grant permissions | Redirects back |
+| 4 | Select GA4 property | Property list displayed |
+| 5 | Confirm property | Connection established |
+
+#### Test Case: View GA4 Traffic Data
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | View GA4 connection card | Shows "Connected" |
+| 2 | Click "Sync Traffic Data" | Sync starts |
+| 3 | View traffic metrics | Sessions, users, pageviews, bounce rate |
+| 4 | View traffic sources | Source/medium breakdown |
+| 5 | View top pages | Top pages by traffic |
+
+### 11.8 SEO Engine API Testing
+
+```bash
+# Get auth token first
+TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "your@email.com", "password": "yourpassword"}' | jq -r '.data.accessToken')
+
+# === SEO HEALTH ===
+
+# Get SEO health for website
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/seo/health/{websiteId}
+
+# Get health history
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/{orgId}/seo/health/{websiteId}/history?from=2025-01-01&to=2025-01-31"
+
+# === SEO AUDITS ===
+
+# Start new audit
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/seo/audits \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"websiteId": "website-uuid"}'
+
+# Get audit status
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/seo/audits/{auditId}
+
+# Get audit crawl results
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/seo/audits/{auditId}/crawl-results
+
+# === SEO ISSUES ===
+
+# List issues for website
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/{orgId}/seo/issues/website/{websiteId}?severity=CRITICAL&status=OPEN"
+
+# Get issue details
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/seo/issues/{issueId}
+
+# Update issue status
+curl -X PATCH http://localhost:8080/api/v1/organizations/{orgId}/seo/issues/{issueId}/status \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "FIXED"}'
+
+# Bulk update issues
+curl -X PUT http://localhost:8080/api/v1/organizations/{orgId}/seo/issues/bulk-update \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "issueIds": ["uuid1", "uuid2"],
+    "status": "FIXED"
+  }'
+
+# Auto-fix issues
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/seo/issues/website/{websiteId}/auto-fix \
+  -H "Authorization: Bearer $TOKEN"
+
+# === CORE WEB VITALS ===
+
+# Measure vitals for URL
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/seo/core-web-vitals/measure \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://example.com", "device": "DESKTOP"}'
+
+# Get latest vitals for website
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/seo/core-web-vitals/website/{websiteId}/latest
+
+# Get vitals history
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/{orgId}/seo/core-web-vitals/website/{websiteId}/history?from=2025-01-01&to=2025-01-31"
+
+# Get average vitals
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/seo/core-web-vitals/website/{websiteId}/average
+
+# === INDEX STATUS ===
+
+# Get index statuses for website
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/{orgId}/seo/index-status/website/{websiteId}?state=NOT_INDEXED"
+
+# Get index summary
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/seo/index-status/website/{websiteId}/summary
+
+# Request indexing
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/seo/index-status/website/{websiteId}/request-indexing \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"urls": ["https://example.com/page1", "https://example.com/page2"]}'
+
+# Sync with GSC
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/seo/index-status/website/{websiteId}/sync \
+  -H "Authorization: Bearer $TOKEN"
+
+# === GSC INTEGRATION ===
+
+# Generate OAuth URL
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/integrations/gsc/oauth/url \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"websiteId": "website-uuid", "redirectUri": "http://localhost:3000/callback"}'
+
+# Handle OAuth callback
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/integrations/gsc/oauth/callback \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"code": "auth-code", "state": "state-token"}'
+
+# Get GSC connection
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/integrations/gsc/website/{websiteId}
+
+# Select GSC property
+curl -X PUT http://localhost:8080/api/v1/organizations/{orgId}/integrations/gsc/website/{websiteId}/property \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"siteUrl": "https://example.com"}'
+
+# Sync GSC performance data
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/integrations/gsc/website/{websiteId}/sync \
+  -H "Authorization: Bearer $TOKEN"
+
+# Get GSC performance data
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/{orgId}/integrations/gsc/website/{websiteId}/performance?from=2025-01-01&to=2025-01-31"
+
+# Disconnect GSC
+curl -X DELETE http://localhost:8080/api/v1/organizations/{orgId}/integrations/gsc/website/{websiteId} \
+  -H "Authorization: Bearer $TOKEN"
+
+# === GA4 INTEGRATION ===
+
+# Generate OAuth URL
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/integrations/ga4/oauth/url \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"websiteId": "website-uuid", "redirectUri": "http://localhost:3000/callback"}'
+
+# Handle OAuth callback
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/integrations/ga4/oauth/callback \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"code": "auth-code", "state": "state-token"}'
+
+# Get GA4 connection
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/integrations/ga4/website/{websiteId}
+
+# Sync GA4 traffic data
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/integrations/ga4/website/{websiteId}/sync \
+  -H "Authorization: Bearer $TOKEN"
+
+# Get GA4 traffic data
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/{orgId}/integrations/ga4/website/{websiteId}/traffic?from=2025-01-01&to=2025-01-31"
+
+# Disconnect GA4
+curl -X DELETE http://localhost:8080/api/v1/organizations/{orgId}/integrations/ga4/website/{websiteId} \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+---
+
+## 12. SEO Engine Test Checklist
+
+### SEO Health Dashboard
+- [ ] Health dashboard loads correctly
+- [ ] Overall health score displays (0-100)
+- [ ] Health score gauge/visualization works
+- [ ] Category scores display (Technical, Content, Performance, Mobile, Security)
+- [ ] Score trend indicators show (+/-)
+- [ ] Top issues list displays
+- [ ] Issue severity badges render correctly
+- [ ] Last audit timestamp shows
+- [ ] Refresh updates data
+
+### SEO Audits
+- [ ] Can start new audit
+- [ ] Audit progress indicator shows
+- [ ] Audit states transition correctly (PENDING → ANALYZING → CRAWLING → COMPLETED)
+- [ ] Audit completes within expected time (< 5 min)
+- [ ] Audit results update health score
+- [ ] Issues created from audit findings
+- [ ] Audit history accessible
+- [ ] Can view past audit details
+
+### SEO Issues Management
+- [ ] Issues table loads with pagination
+- [ ] Issue details display (severity, category, URL, description)
+- [ ] Sort by severity works
+- [ ] Sort by status works
+- [ ] Filter by severity (CRITICAL, HIGH, MEDIUM, LOW) works
+- [ ] Filter by status (OPEN, IN_PROGRESS, FIXED, IGNORED) works
+- [ ] Filter by category (TECHNICAL, CONTENT, PERFORMANCE, etc.) works
+- [ ] Issue detail panel opens on click
+- [ ] Can update issue status
+- [ ] Can add notes to issues
+- [ ] Bulk selection works
+- [ ] Bulk update works
+- [ ] Auto-fix badge shows on fixable issues
+- [ ] Auto-fix functionality works
+
+### Core Web Vitals
+- [ ] Vitals overview cards load
+- [ ] LCP metric displays with rating
+- [ ] FID metric displays with rating
+- [ ] CLS metric displays with rating
+- [ ] INP metric displays with rating
+- [ ] TTFB metric displays with rating
+- [ ] Rating badges show correct colors (green/yellow/red)
+- [ ] "Measure Now" button works
+- [ ] New measurements update display
+- [ ] Desktop/Mobile toggle works
+- [ ] History chart renders
+- [ ] Date range filter works
+- [ ] Hover shows specific values
+
+### Index Status
+- [ ] Index status table loads
+- [ ] Status summary counts display
+- [ ] URL list shows index state
+- [ ] Filter by INDEXED works
+- [ ] Filter by NOT_INDEXED works
+- [ ] Filter by other states works
+- [ ] Can select pages for indexing
+- [ ] "Request Indexing" works
+- [ ] "Sync with GSC" works
+- [ ] Status updates after sync
+- [ ] Pagination works
+
+### GSC Integration
+- [ ] GSC card shows connection status
+- [ ] "Connect" button works when not connected
+- [ ] OAuth redirect to Google works
+- [ ] OAuth callback handles correctly
+- [ ] Property selection list displays
+- [ ] Property selection saves
+- [ ] Connection status shows "Connected"
+- [ ] "Sync Performance Data" works
+- [ ] Performance metrics display (clicks, impressions, CTR, position)
+- [ ] Top queries list displays
+- [ ] Top pages list displays
+- [ ] "Disconnect" works
+- [ ] Tokens cleared on disconnect
+
+### GA4 Integration
+- [ ] GA4 card shows connection status
+- [ ] "Connect" button works when not connected
+- [ ] OAuth redirect to Google works
+- [ ] OAuth callback handles correctly
+- [ ] Property selection list displays
+- [ ] Property selection saves
+- [ ] Connection status shows "Connected"
+- [ ] "Sync Traffic Data" works
+- [ ] Traffic metrics display (sessions, users, pageviews, bounce rate)
+- [ ] Traffic sources breakdown displays
+- [ ] Top pages by traffic displays
+- [ ] "Disconnect" works
+- [ ] Tokens cleared on disconnect
+
+### Error Handling
+- [ ] Shows error message when audit fails
+- [ ] Shows error when GSC OAuth fails
+- [ ] Shows error when GA4 OAuth fails
+- [ ] Shows error when API calls fail
+- [ ] Retry options available for failed operations
+- [ ] Loading states display during operations
+
+### Data Persistence
+- [ ] Health scores persist correctly
+- [ ] Issue status changes persist
+- [ ] Audit history persists
+- [ ] Vitals measurements persist
+- [ ] Index statuses persist
+- [ ] Integration connections persist
+
+---
+
 ## Summary
 
 This testing guide covers:
@@ -1779,5 +2304,7 @@ This testing guide covers:
 8. **Website Engine Checklist** - Comprehensive checklist for all website features
 9. **Content Engine Testing** - Article management, AI content generation, SEO optimization, scheduling, publishing, versioning, keyword management, content refresh
 10. **Content Engine Checklist** - Comprehensive checklist for all content features
+11. **SEO Engine Testing** - SEO health monitoring, audits, issue management, Core Web Vitals, index status, GSC/GA4 integrations
+12. **SEO Engine Checklist** - Comprehensive checklist for all SEO features
 
 Follow the checklists to ensure comprehensive coverage of all functionality.

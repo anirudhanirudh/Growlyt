@@ -16,7 +16,9 @@
       "Bash(./mvnw test:*)",
       "Bash(./mvnw test-compile:*)",
       "Bash(ls:*)",
-      "Bash(npx tsc --noEmit)"
+      "Bash(npx tsc --noEmit)",
+      "Bash(git checkout:*)",
+      "Bash(git add:*)"
     ]
   }
 }
