@@ -104,6 +104,9 @@ export function formatPercentage(value: number, decimals = 1): string {
   return `${value.toFixed(decimals)}%`;
 }
 
+// Alias for backward compatibility
+export const formatPercent = formatPercentage;
+
 /**
  * Truncate text with ellipsis
  */
@@ -258,3 +261,10 @@ export const isClient = typeof window !== 'undefined';
  * Check if running on server side
  */
 export const isServer = typeof window === 'undefined';
+
+/**
+ * Format distance to now (alias for formatRelativeTime)
+ */
+export function formatDistanceToNow(date: Date | string): string {
+  return formatRelativeTime(date);
+}

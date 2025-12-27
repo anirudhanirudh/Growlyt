@@ -80,4 +80,26 @@ public class ApiResponse<T> {
                 .timestamp(Instant.now())
                 .build();
     }
+
+    /**
+     * Create an error response with code and message.
+     */
+    public static <T> ApiResponse<T> error(String code, String message) {
+        return ApiResponse.<T>builder()
+                .success(false)
+                .message(code + ": " + message)
+                .timestamp(Instant.now())
+                .build();
+    }
+
+    /**
+     * Create an error response with message only.
+     */
+    public static <T> ApiResponse<T> error(String message) {
+        return ApiResponse.<T>builder()
+                .success(false)
+                .message(message)
+                .timestamp(Instant.now())
+                .build();
+    }
 }

@@ -50,14 +50,14 @@ export default function IntegrationsPage() {
         websiteId,
         redirectUri,
       });
-      if (result.url) {
+      if (result.authUrl) {
         // Open OAuth popup
         const width = 500;
         const height = 600;
         const left = window.screenX + (window.outerWidth - width) / 2;
         const top = window.screenY + (window.outerHeight - height) / 2;
         window.open(
-          result.url,
+          result.authUrl,
           'gsc_oauth',
           `width=${width},height=${height},left=${left},top=${top}`
         );
@@ -74,14 +74,14 @@ export default function IntegrationsPage() {
         websiteId,
         redirectUri,
       });
-      if (result.url) {
+      if (result.authUrl) {
         // Open OAuth popup
         const width = 500;
         const height = 600;
         const left = window.screenX + (window.outerWidth - width) / 2;
         const top = window.screenY + (window.outerHeight - height) / 2;
         window.open(
-          result.url,
+          result.authUrl,
           'ga4_oauth',
           `width=${width},height=${height},left=${left},top=${top}`
         );

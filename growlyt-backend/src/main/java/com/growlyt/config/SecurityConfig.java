@@ -43,6 +43,8 @@ public class SecurityConfig {
             "/api/v1/invitations/*/accept",
             "/api/v1/webhooks/**",
             "/api/v1/system/version",
+            "/api/v1/leads/capture",
+            "/api/v1/email-tracking/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
             "/v3/api-docs/**",

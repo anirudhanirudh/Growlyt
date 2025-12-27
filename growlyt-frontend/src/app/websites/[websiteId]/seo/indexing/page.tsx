@@ -57,7 +57,7 @@ export default function IndexingPage() {
     if (!searchQuery) return statuses;
 
     const query = searchQuery.toLowerCase();
-    return statuses.filter((status) => status.url.toLowerCase().includes(query));
+    return statuses.filter((status: { url: string }) => status.url.toLowerCase().includes(query));
   }, [indexData, searchQuery]);
 
   const handleSelectUrl = (url: string) => {
@@ -70,7 +70,7 @@ export default function IndexingPage() {
     if (selectedUrls.length === filteredStatuses.length) {
       setSelectedUrls([]);
     } else {
-      setSelectedUrls(filteredStatuses.map((s) => s.url));
+      setSelectedUrls(filteredStatuses.map((s: { url: string }) => s.url));
     }
   };
 
@@ -175,7 +175,7 @@ export default function IndexingPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.05 }}
       >
-        <IndexSummaryCards summary={indexSummary ?? null} isLoading={isLoadingSummary} />
+        <IndexSummaryCards summary={indexSummary as { totalPages: number; indexedPages: number; notIndexedPages: number; indexRate: number; } | null} isLoading={isLoadingSummary} />
       </motion.div>
 
       {/* Filters */}

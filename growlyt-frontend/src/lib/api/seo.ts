@@ -121,6 +121,9 @@ export const seoHealthApi = {
     api.get<SeoHealthHistory[]>(SEO_ENDPOINTS.HEALTH_RECENT(organizationId, websiteId), {
       params: { days },
     }),
+
+  getScores: (organizationId: string, websiteId: string) =>
+    api.get<SeoHealth>(SEO_ENDPOINTS.HEALTH(organizationId, websiteId)),
 };
 
 // ============================================

@@ -74,7 +74,7 @@ export default function SeoIssuesPage() {
     if (issueFilters.search) {
       const search = issueFilters.search.toLowerCase();
       filtered = filtered.filter(
-        (issue) =>
+        (issue: SeoIssue) =>
           issue.title.toLowerCase().includes(search) ||
           issue.description?.toLowerCase().includes(search) ||
           issue.affectedUrl?.toLowerCase().includes(search)
@@ -82,7 +82,7 @@ export default function SeoIssuesPage() {
     }
 
     if (issueFilters.autoFixable !== undefined) {
-      filtered = filtered.filter((issue) => issue.autoFixable === issueFilters.autoFixable);
+      filtered = filtered.filter((issue: SeoIssue) => issue.autoFixable === issueFilters.autoFixable);
     }
 
     return filtered;
@@ -144,12 +144,12 @@ export default function SeoIssuesPage() {
     if (selectedIssues.length === filteredIssues.length) {
       clearIssueSelection();
     } else {
-      setSelectedIssues(filteredIssues.map((i) => i.id));
+      setSelectedIssues(filteredIssues.map((i: SeoIssue) => i.id));
     }
   };
 
   const autoFixableCount = filteredIssues.filter(
-    (i) => i.autoFixable && i.status === 'OPEN'
+    (i: SeoIssue) => i.autoFixable && i.status === 'OPEN'
   ).length;
 
   if (isLoadingWebsite) {

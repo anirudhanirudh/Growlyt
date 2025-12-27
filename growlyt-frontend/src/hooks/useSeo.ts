@@ -129,7 +129,7 @@ export function useSeoHealthHistory(websiteId: string, days?: number) {
     queryKey: seoQueryKeys.health.history(organization?.id || '', websiteId),
     queryFn: async () => {
       if (!organization?.id) throw new Error('No organization');
-      const history = await seoHealthApi.getHistory(organization.id, websiteId, days);
+      const history = await seoHealthApi.getRecentHistory(organization.id, websiteId, days);
       setHealthHistory(history);
       return history;
     },
@@ -168,7 +168,7 @@ export function useSeoAudits(websiteId: string, params?: { page?: number; size?:
       if (!organization?.id) throw new Error('No organization');
       setAuditsLoading(true);
       try {
-        const result = await seoAuditApi.list(organization.id, websiteId, params);
+        const result = await seoAuditApi.getWebsiteAudits(organization.id, websiteId, params);
         setAudits(result.content);
         setAuditsTotalCount(result.totalElements);
         return result;
@@ -188,7 +188,7 @@ export function useSeoAudit(auditId: string) {
     queryKey: seoQueryKeys.audits.detail(organization?.id || '', auditId),
     queryFn: async () => {
       if (!organization?.id) throw new Error('No organization');
-      const audit = await seoAuditApi.get(organization.id, auditId);
+      const audit = await seoAuditApi.getAudit(organization.id, auditId);
       setCurrentAudit(audit);
       return audit;
     },
@@ -204,7 +204,7 @@ export function useLatestAudit(websiteId: string) {
     queryKey: seoQueryKeys.audits.latest(organization?.id || '', websiteId),
     queryFn: async () => {
       if (!organization?.id) throw new Error('No organization');
-      const audit = await seoAuditApi.getLatest(organization.id, websiteId);
+      const audit = await seoAuditApi.getLatestAudit(organization.id, websiteId);
       if (audit) setCurrentAudit(audit);
       return audit;
     },
@@ -222,7 +222,7 @@ export function useStartAudit() {
     mutationFn: async (data: StartAuditRequest) => {
       if (!organization?.id) throw new Error('No organization');
       setAuditInProgress(true);
-      return seoAuditApi.start(organization.id, data);
+      return seoAuditApi.startAudit(organization.id, data);
     },
     onSuccess: (audit) => {
       addAudit(audit);
@@ -246,7 +246,7 @@ export function useAuditStatus(auditId: string | null) {
     queryKey: seoQueryKeys.audits.detail(organization?.id || '', auditId || ''),
     queryFn: async () => {
       if (!organization?.id || !auditId) throw new Error('No organization or audit');
-      const audit = await seoAuditApi.get(organization.id, auditId);
+      const audit = await seoAuditApi.getAudit(organization.id, auditId);
       updateAudit(audit);
 
       if (audit.status === 'COMPLETED' || audit.status === 'FAILED') {
@@ -263,7 +263,8 @@ export function useAuditStatus(auditId: string | null) {
       return audit;
     },
     enabled: !!organization?.id && !!auditId,
-    refetchInterval: (data) => {
+    refetchInterval: (query) => {
+      const data = query.state?.data;
       if (data?.status === 'PENDING' || data?.status === 'IN_PROGRESS') {
         return 3000;
       }
@@ -272,7 +273,7 @@ export function useAuditStatus(auditId: string | null) {
   });
 }
 
-export function useCrawlResults(auditId: string, params?: { page?: number; size?: number }) {
+export function useCrawlResults(auditId: string) {
   const organization = useAuthStore((s) => s.organization);
   const setCrawlResults = useSeoStore((s) => s.setCrawlResults);
   const setCrawlResultsLoading = useSeoStore((s) => s.setCrawlResultsLoading);
@@ -283,8 +284,8 @@ export function useCrawlResults(auditId: string, params?: { page?: number; size?
       if (!organization?.id) throw new Error('No organization');
       setCrawlResultsLoading(true);
       try {
-        const result = await seoAuditApi.getCrawlResults(organization.id, auditId, params);
-        setCrawlResults(result.content);
+        const result = await seoAuditApi.getCrawlResults(organization.id, auditId);
+        setCrawlResults(result);
         return result;
       } finally {
         setCrawlResultsLoading(false);
@@ -319,7 +320,7 @@ export function useSeoIssues(
       if (!organization?.id) throw new Error('No organization');
       setIssuesLoading(true);
       try {
-        const result = await seoIssueApi.list(organization.id, websiteId, params);
+        const result = await seoIssueApi.getIssues(organization.id, websiteId, params);
         setIssues(result.content);
         setIssuesTotalCount(result.totalElements);
         return result;
@@ -339,7 +340,7 @@ export function useSeoIssue(issueId: string) {
     queryKey: seoQueryKeys.issues.detail(organization?.id || '', issueId),
     queryFn: async () => {
       if (!organization?.id) throw new Error('No organization');
-      const issue = await seoIssueApi.get(organization.id, issueId);
+      const issue = await seoIssueApi.getIssue(organization.id, issueId);
       setSelectedIssue(issue);
       return issue;
     },
@@ -354,7 +355,7 @@ export function useIssuesByCategory(websiteId: string) {
     queryKey: seoQueryKeys.issues.byCategory(organization?.id || '', websiteId),
     queryFn: async () => {
       if (!organization?.id) throw new Error('No organization');
-      return seoIssueApi.getByCategory(organization.id, websiteId);
+      return seoIssueApi.getStatsByCategory(organization.id, websiteId);
     },
     enabled: !!organization?.id && !!websiteId,
   });
@@ -367,7 +368,7 @@ export function useAutoFixableIssues(websiteId: string) {
     queryKey: seoQueryKeys.issues.autoFixable(organization?.id || '', websiteId),
     queryFn: async () => {
       if (!organization?.id) throw new Error('No organization');
-      return seoIssueApi.getAutoFixable(organization.id, websiteId);
+      return seoIssueApi.getAutoFixableIssues(organization.id, websiteId);
     },
     enabled: !!organization?.id && !!websiteId,
   });
@@ -409,7 +410,7 @@ export function useBulkUpdateIssues() {
       clearIssueSelection();
       queryClient.invalidateQueries({ queryKey: seoQueryKeys.issues.all(organization?.id || '') });
       queryClient.invalidateQueries({ queryKey: seoQueryKeys.health.all(organization?.id || '') });
-      toast.success(`${result.updatedCount} issues updated`);
+      toast.success(`${result.updated} issues updated`);
     },
     onError: () => {
       toast.error('Failed to update issues');
@@ -429,7 +430,7 @@ export function useAutoFixIssues() {
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: seoQueryKeys.issues.all(organization?.id || '') });
       queryClient.invalidateQueries({ queryKey: seoQueryKeys.health.all(organization?.id || '') });
-      toast.success(`${result.fixedCount} issues auto-fixed`);
+      toast.success(`${result.length} issues auto-fixed`);
     },
     onError: () => {
       toast.error('Failed to auto-fix issues');
@@ -554,7 +555,7 @@ export function useIndexStatuses(
       if (!organization?.id) throw new Error('No organization');
       setIndexStatusLoading(true);
       try {
-        const result = await indexStatusApi.list(organization.id, websiteId, params);
+        const result = await indexStatusApi.getStatuses(organization.id, websiteId, params);
         setIndexStatuses(result.content);
         setIndexStatusTotalCount(result.totalElements);
         return result;
@@ -566,6 +567,13 @@ export function useIndexStatuses(
   });
 }
 
+type IndexSummary = {
+  totalPages: number;
+  indexedPages: number;
+  notIndexedPages: number;
+  indexRate: number;
+};
+
 export function useIndexSummary(websiteId: string) {
   const organization = useAuthStore((s) => s.organization);
   const setIndexSummary = useSeoStore((s) => s.setIndexSummary);
@@ -574,7 +582,7 @@ export function useIndexSummary(websiteId: string) {
     queryKey: seoQueryKeys.indexStatus.summary(organization?.id || '', websiteId),
     queryFn: async () => {
       if (!organization?.id) throw new Error('No organization');
-      const summary = await indexStatusApi.getSummary(organization.id, websiteId);
+      const summary = await indexStatusApi.getSummary(organization.id, websiteId) as IndexSummary;
       setIndexSummary(summary);
       return summary;
     },
@@ -616,11 +624,11 @@ export function useRequestIndexing() {
   return useMutation({
     mutationFn: async ({ websiteId, urls }: { websiteId: string; urls: string[] }) => {
       if (!organization?.id) throw new Error('No organization');
-      return indexStatusApi.requestIndexing(organization.id, websiteId, urls);
+      return indexStatusApi.requestIndexing(organization.id, websiteId, { urls });
     },
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: seoQueryKeys.indexStatus.all(organization?.id || '') });
-      toast.success(`Indexing requested for ${result.requestedCount} URLs`);
+      toast.success(`Indexing requested for ${result.requested} URLs`);
     },
     onError: () => {
       toast.error('Failed to request indexing');
@@ -741,14 +749,13 @@ export function useGscPerformance(websiteId: string, startDate: string, endDate:
 
 export function useGenerateGscOAuthUrl() {
   const organization = useAuthStore((s) => s.organization);
-  const user = useAuthStore((s) => s.user);
   const setGscConnecting = useSeoStore((s) => s.setGscConnecting);
 
   return useMutation({
     mutationFn: async (data: GscOAuthRequest) => {
-      if (!organization?.id || !user?.id) throw new Error('No organization or user');
+      if (!organization?.id) throw new Error('No organization');
       setGscConnecting(true);
-      return gscApi.generateOAuthUrl(organization.id, user.id, data);
+      return gscApi.generateOAuthUrl(organization.id, data);
     },
     onError: () => {
       setGscConnecting(false);
@@ -766,7 +773,7 @@ export function useHandleGscOAuthCallback() {
   return useMutation({
     mutationFn: async (data: GscOAuthCallbackRequest) => {
       if (!organization?.id) throw new Error('No organization');
-      return gscApi.handleOAuthCallback(organization.id, data);
+      return gscApi.handleCallback(organization.id, data);
     },
     onSuccess: (connection) => {
       setGscConnection(connection);
@@ -917,14 +924,13 @@ export function useGa4Traffic(websiteId: string, startDate: string, endDate: str
 
 export function useGenerateGa4OAuthUrl() {
   const organization = useAuthStore((s) => s.organization);
-  const user = useAuthStore((s) => s.user);
   const setGa4Connecting = useSeoStore((s) => s.setGa4Connecting);
 
   return useMutation({
     mutationFn: async (data: GscOAuthRequest) => {
-      if (!organization?.id || !user?.id) throw new Error('No organization or user');
+      if (!organization?.id) throw new Error('No organization');
       setGa4Connecting(true);
-      return ga4Api.generateOAuthUrl(organization.id, user.id, data);
+      return ga4Api.generateOAuthUrl(organization.id, data);
     },
     onError: () => {
       setGa4Connecting(false);
@@ -942,7 +948,7 @@ export function useHandleGa4OAuthCallback() {
   return useMutation({
     mutationFn: async (data: GscOAuthCallbackRequest) => {
       if (!organization?.id) throw new Error('No organization');
-      return ga4Api.handleOAuthCallback(organization.id, data);
+      return ga4Api.handleCallback(organization.id, data);
     },
     onSuccess: (connection) => {
       setGa4Connection(connection);
