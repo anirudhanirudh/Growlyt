@@ -13,13 +13,14 @@ import {
   IssueDetailPanel,
 } from '@/components/seo/issues';
 import {
-  useSeoIssues,
   useSeoIssue,
   useUpdateIssueStatus,
   useBulkUpdateIssues,
   useAutoFixIssues,
 } from '@/hooks/useSeo';
-import { useWebsite } from '@/hooks/website';
+import { useWebsiteWithSeedData, useSeoIssuesWithSeedData } from '@/hooks/useSeoWithSeedData';
+import { useModuleSeedData } from '@/contexts/SeedDataContext';
+import { SampleDataIndicator } from '@/components/common/SeedDataBanner';
 import { useSeoStore } from '@/stores/seoStore';
 import type { SeoIssue, SeoIssueStatus } from '@/types/seo';
 import { toast } from 'sonner';
@@ -30,6 +31,9 @@ export default function SeoIssuesPage() {
   const router = useRouter();
   const websiteId = params.websiteId as string;
   const selectedIssueId = searchParams.get('selected');
+
+  // Register this module for seed data tracking
+  useModuleSeedData('SEO Issues');
 
   // Store
   const issueFilters = useSeoStore((s) => s.issueFilters);
@@ -45,14 +49,19 @@ export default function SeoIssuesPage() {
   const issuePanelOpen = useSeoStore((s) => s.issuePanelOpen);
   const setIssuePanelOpen = useSeoStore((s) => s.setIssuePanelOpen);
 
-  // Queries
-  const { data: website, isLoading: isLoadingWebsite } = useWebsite(websiteId);
-  const { data: issuesData, isLoading: isLoadingIssues, refetch } = useSeoIssues(websiteId, {
+  // Queries - Using seed data fallback hooks
+  const { data: websiteResult, isLoading: isLoadingWebsite } = useWebsiteWithSeedData(websiteId);
+  const { data: issuesResult, isLoading: isLoadingIssues, refetch } = useSeoIssuesWithSeedData(websiteId, {
     severity: issueFilters.severity,
     status: issueFilters.status,
     category: issueFilters.category,
   });
   const { data: issueDetail } = useSeoIssue(selectedIssueId || '');
+
+  // Extract data and seed data flag
+  const website = websiteResult?.data;
+  const issuesData = issuesResult?.data;
+  const isUsingSeedData = websiteResult?.isFromSeedData || issuesResult?.isFromSeedData;
 
   // Mutations
   const updateStatusMutation = useUpdateIssueStatus();
@@ -179,7 +188,10 @@ export default function SeoIssuesPage() {
         className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
       >
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">SEO Issues</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight">SEO Issues</h1>
+            {isUsingSeedData && <SampleDataIndicator />}
+          </div>
           <p className="text-muted-foreground">
             {issuesData?.totalElements || 0} issues found across your website
           </p>
