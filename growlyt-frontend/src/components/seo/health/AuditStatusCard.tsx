@@ -39,6 +39,7 @@ export function AuditStatusCard({
 
   const showProgress = audit?.status === 'PENDING' || audit?.status === 'IN_PROGRESS';
   const progress = audit ? Math.round((audit.pagesCrawled / Math.max(audit.pagesCrawled + 10, 50)) * 100) : 0;
+  const StatusIcon = audit ? statusConfig[audit.status].Icon : null;
 
   return (
     <motion.div
@@ -61,7 +62,7 @@ export function AuditStatusCard({
                 {audit.status === 'IN_PROGRESS' ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
                 ) : (
-                  <statusConfig[audit.status].Icon className="h-3 w-3" />
+                  StatusIcon && <StatusIcon className="h-3 w-3" />
                 )}
                 {statusConfig[audit.status].label}
               </Badge>

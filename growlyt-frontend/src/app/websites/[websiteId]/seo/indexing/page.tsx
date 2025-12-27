@@ -18,13 +18,17 @@ import {
 import { IndexSummaryCards, IndexStatusTable } from '@/components/seo/indexing';
 import { EmptySeoState } from '@/components/seo/shared';
 import {
-  useIndexStatuses,
-  useIndexSummary,
   useRequestIndexing,
   useSyncIndexStatus,
 } from '@/hooks/useSeo';
-import { useGscConnection } from '@/hooks/useSeo';
-import { useWebsite } from '@/hooks/website';
+import {
+  useWebsiteWithSeedData,
+  useIndexStatusesWithSeedData,
+  useIndexSummaryWithSeedData,
+  useGscConnectionWithSeedData,
+} from '@/hooks/useSeoWithSeedData';
+import { useModuleSeedData } from '@/contexts/SeedDataContext';
+import { SampleDataIndicator } from '@/components/common/SeedDataBanner';
 import { useSeoStore } from '@/stores/seoStore';
 import type { IndexState } from '@/types/seo';
 
@@ -35,17 +39,27 @@ export default function IndexingPage() {
   const [stateFilter, setStateFilter] = React.useState<IndexState | 'ALL'>('ALL');
   const [selectedUrls, setSelectedUrls] = React.useState<string[]>([]);
 
-  // Queries
-  const { data: website, isLoading: isLoadingWebsite } = useWebsite(websiteId);
-  const { data: gscConnection, isLoading: isLoadingGsc } = useGscConnection(websiteId);
-  const { data: indexSummary, isLoading: isLoadingSummary } = useIndexSummary(websiteId);
+  // Register this module for seed data tracking
+  useModuleSeedData('Index Status');
+
+  // Queries - Using seed data fallback hooks
+  const { data: websiteResult, isLoading: isLoadingWebsite } = useWebsiteWithSeedData(websiteId);
+  const { data: gscResult, isLoading: isLoadingGsc } = useGscConnectionWithSeedData(websiteId);
+  const { data: summaryResult, isLoading: isLoadingSummary } = useIndexSummaryWithSeedData(websiteId);
   const {
-    data: indexData,
+    data: indexResult,
     isLoading: isLoadingStatuses,
     refetch: refetchStatuses,
-  } = useIndexStatuses(websiteId, {
+  } = useIndexStatusesWithSeedData(websiteId, {
     state: stateFilter === 'ALL' ? undefined : stateFilter,
   });
+
+  // Extract data and seed data flags
+  const website = websiteResult?.data;
+  const gscConnection = gscResult?.data;
+  const indexSummary = summaryResult?.data;
+  const indexData = indexResult?.data;
+  const isUsingSeedData = websiteResult?.isFromSeedData || gscResult?.isFromSeedData || summaryResult?.isFromSeedData || indexResult?.isFromSeedData;
 
   // Mutations
   const requestIndexingMutation = useRequestIndexing();
@@ -150,7 +164,10 @@ export default function IndexingPage() {
         className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
       >
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Index Status</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight">Index Status</h1>
+            {isUsingSeedData && <SampleDataIndicator />}
+          </div>
           <p className="text-muted-foreground">
             Track which pages are indexed by Google
           </p>

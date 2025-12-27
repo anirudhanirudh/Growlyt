@@ -11,12 +11,16 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { VitalsOverviewCards, VitalsHistoryChart } from '@/components/seo/vitals';
 import { VitalsRatingBadge } from '@/components/seo/shared/VitalsRatingBadge';
 import {
-  useLatestVitals,
-  useVitalsHistory,
   useMeasureVitals,
   useMeasureAllVitals,
 } from '@/hooks/useSeo';
-import { useWebsite } from '@/hooks/website';
+import {
+  useWebsiteWithSeedData,
+  useLatestVitalsWithSeedData,
+  useVitalsHistoryWithSeedData,
+} from '@/hooks/useSeoWithSeedData';
+import { useModuleSeedData } from '@/contexts/SeedDataContext';
+import { SampleDataIndicator } from '@/components/common/SeedDataBanner';
 import type { DeviceType } from '@/types/seo';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -25,17 +29,26 @@ export default function CoreWebVitalsPage() {
   const websiteId = params.websiteId as string;
   const [deviceType, setDeviceType] = React.useState<DeviceType>('MOBILE');
 
-  // Queries
-  const { data: website, isLoading: isLoadingWebsite } = useWebsite(websiteId);
-  const { data: vitals, isLoading: isLoadingVitals, refetch: refetchVitals } = useLatestVitals(
+  // Register this module for seed data tracking
+  useModuleSeedData('Core Web Vitals');
+
+  // Queries - Using seed data fallback hooks
+  const { data: websiteResult, isLoading: isLoadingWebsite } = useWebsiteWithSeedData(websiteId);
+  const { data: vitalsResult, isLoading: isLoadingVitals, refetch: refetchVitals } = useLatestVitalsWithSeedData(
     websiteId,
     deviceType
   );
-  const { data: history, isLoading: isLoadingHistory } = useVitalsHistory(
+  const { data: historyResult, isLoading: isLoadingHistory } = useVitalsHistoryWithSeedData(
     websiteId,
     deviceType,
     30
   );
+
+  // Extract data and seed data flags
+  const website = websiteResult?.data;
+  const vitals = vitalsResult?.data;
+  const history = historyResult?.data;
+  const isUsingSeedData = websiteResult?.isFromSeedData || vitalsResult?.isFromSeedData || historyResult?.isFromSeedData;
 
   // Mutations
   const measureVitalsMutation = useMeasureVitals();
@@ -83,7 +96,10 @@ export default function CoreWebVitalsPage() {
         className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
       >
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Core Web Vitals</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight">Core Web Vitals</h1>
+            {isUsingSeedData && <SampleDataIndicator />}
+          </div>
           <p className="text-muted-foreground">
             Monitor your website's performance metrics
           </p>
