@@ -44,6 +44,15 @@ public class UserService {
     private final EmailService emailService;
 
     /**
+     * Find user by email.
+     */
+    @Transactional(readOnly = true)
+    public User findByEmail(String email) {
+        return userRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "email", email));
+    }
+
+    /**
      * Get current user's profile.
      */
     @Transactional(readOnly = true)

@@ -13,7 +13,12 @@
       "Bash(npm run test:*)",
       "Bash(node -e:*)",
       "Bash(cat:*)",
-      "Bash(./mvnw test:*)"
+      "Bash(./mvnw test:*)",
+      "Bash(./mvnw test-compile:*)",
+      "Bash(ls:*)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(git checkout:*)",
+      "Bash(git add:*)"
     ]
   }
 }

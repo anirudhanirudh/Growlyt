@@ -39,7 +39,6 @@ export function AuditStatusCard({
 
   const showProgress = audit?.status === 'PENDING' || audit?.status === 'IN_PROGRESS';
   const progress = audit ? Math.round((audit.pagesCrawled / Math.max(audit.pagesCrawled + 10, 50)) * 100) : 0;
-  const StatusIcon = audit ? statusConfig[audit.status].Icon : null;
 
   return (
     <motion.div
@@ -51,22 +50,26 @@ export function AuditStatusCard({
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <CardTitle className="text-base font-semibold">SEO Audit</CardTitle>
-            {audit && (
-              <Badge
-                variant="secondary"
-                className={cn(
-                  'gap-1',
-                  statusConfig[audit.status].color
-                )}
-              >
-                {audit.status === 'IN_PROGRESS' ? (
-                  <Loader2 className="h-3 w-3 animate-spin" />
-                ) : (
-                  StatusIcon && <StatusIcon className="h-3 w-3" />
-                )}
-                {statusConfig[audit.status].label}
-              </Badge>
-            )}
+            {audit && (() => {
+              const config = statusConfig[audit.status];
+              const StatusIcon = config.Icon;
+              return (
+                <Badge
+                  variant="secondary"
+                  className={cn(
+                    'gap-1',
+                    config.color
+                  )}
+                >
+                  {audit.status === 'IN_PROGRESS' ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <StatusIcon className="h-3 w-3" />
+                  )}
+                  {config.label}
+                </Badge>
+              );
+            })()}
           </div>
         </CardHeader>
         <CardContent>
