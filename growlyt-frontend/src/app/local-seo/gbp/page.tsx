@@ -702,12 +702,12 @@ function CreatePostDialog({
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="ctaType">Call to Action</Label>
-            <Select value={ctaType} onValueChange={(v) => setCtaType(v as CtaType)}>
+            <Select value={ctaType || 'none'} onValueChange={(v) => setCtaType(v === 'none' ? '' : v as CtaType)}>
               <SelectTrigger>
                 <SelectValue placeholder="None" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">None</SelectItem>
+                <SelectItem value="none">None</SelectItem>
                 {CTA_TYPES.map((type) => (
                   <SelectItem key={type.value} value={type.value}>
                     {type.label}

@@ -20,14 +20,10 @@ import type {
   SessionRecordingFilters,
   SessionEvent,
   PersonalizationRule,
-  CreatePersonalizationRuleRequest,
   PersonalizationSegment,
-  SegmentType,
-  EvaluateRulesRequest,
-  PersonalizationChange,
+  CreatePersonalizationRuleRequest,
   FormAnalyticsResponse,
   TrackFormEventRequest,
-  FormPerformanceSummary,
   CroRecommendationResponse,
   RecommendationStatus,
   RecommendationStats,
@@ -46,60 +42,55 @@ const CRO_ENDPOINTS = {
   EXPERIMENT_STOP: (orgId: string, experimentId: string) => `/organizations/${orgId}/cro/experiments/${experimentId}/stop`,
   EXPERIMENT_PAUSE: (orgId: string, experimentId: string) => `/organizations/${orgId}/cro/experiments/${experimentId}/pause`,
   EXPERIMENT_RESUME: (orgId: string, experimentId: string) => `/organizations/${orgId}/cro/experiments/${experimentId}/resume`,
-  EXPERIMENT_WINNER: (orgId: string, experimentId: string) => `/organizations/${orgId}/cro/experiments/${experimentId}/winner`,
+  EXPERIMENT_WINNER: (orgId: string, experimentId: string, variantId: string) => `/organizations/${orgId}/cro/experiments/${experimentId}/winner/${variantId}`,
   EXPERIMENT_RESULTS: (orgId: string, experimentId: string) => `/organizations/${orgId}/cro/experiments/${experimentId}/results`,
-  RUNNING_EXPERIMENTS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/experiments/running/${websiteId}`,
+  EXPERIMENT_VARIANTS: (orgId: string, experimentId: string) => `/organizations/${orgId}/cro/experiments/${experimentId}/variants`,
+  EXPERIMENT_VARIANT: (orgId: string, experimentId: string, variantId: string) => `/organizations/${orgId}/cro/experiments/${experimentId}/variants/${variantId}`,
 
-  // Experiment Events
-  TRACK_EVENT: (orgId: string) => `/organizations/${orgId}/cro/events`,
-  TRACK_EVENTS_BATCH: (orgId: string) => `/organizations/${orgId}/cro/events/batch`,
-  GET_ASSIGNMENT: (orgId: string) => `/organizations/${orgId}/cro/events/assignment`,
+  // Experiment Events (Tracking)
+  TRACK_EVENT: (orgId: string) => `/organizations/${orgId}/cro/track/event`,
+  TRACK_EVENTS_BATCH: (orgId: string) => `/organizations/${orgId}/cro/track/events`,
+  GET_ASSIGNMENT: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/websites/${websiteId}/assignment`,
 
   // Heatmaps
-  HEATMAPS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/heatmaps/${websiteId}`,
-  HEATMAP_TRACK: (orgId: string) => `/organizations/${orgId}/cro/heatmaps/track`,
-  HEATMAP_TRACK_BATCH: (orgId: string) => `/organizations/${orgId}/cro/heatmaps/track/batch`,
-  HEATMAP_PAGES: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/heatmaps/${websiteId}/pages`,
+  HEATMAPS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/websites/${websiteId}/heatmaps`,
+  HEATMAP_TRACK: (orgId: string) => `/organizations/${orgId}/cro/track/heatmap`,
+  HEATMAP_TRACK_BATCH: (orgId: string) => `/organizations/${orgId}/cro/track/heatmaps`,
+  HEATMAP_PAGES: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/websites/${websiteId}/heatmaps/pages`,
 
   // Session Recordings
-  SESSIONS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/sessions/${websiteId}`,
-  SESSION: (orgId: string, sessionId: string) => `/organizations/${orgId}/cro/sessions/recording/${sessionId}`,
-  SESSION_EVENTS: (orgId: string, sessionId: string) => `/organizations/${orgId}/cro/sessions/recording/${sessionId}/events`,
-  SESSION_STAR: (orgId: string, sessionId: string) => `/organizations/${orgId}/cro/sessions/recording/${sessionId}/star`,
-  SESSION_TAGS: (orgId: string, sessionId: string) => `/organizations/${orgId}/cro/sessions/recording/${sessionId}/tags`,
-  STARRED_SESSIONS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/sessions/${websiteId}/starred`,
-  FRUSTRATED_SESSIONS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/sessions/${websiteId}/frustrated`,
+  SESSIONS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/websites/${websiteId}/sessions`,
+  SESSION: (orgId: string, sessionId: string) => `/organizations/${orgId}/cro/sessions/${sessionId}`,
+  SESSION_EVENTS: (orgId: string, sessionId: string) => `/organizations/${orgId}/cro/sessions/${sessionId}/events`,
+  SESSION_STAR: (orgId: string, sessionId: string) => `/organizations/${orgId}/cro/sessions/${sessionId}/star`,
+  SESSION_TAGS: (orgId: string, sessionId: string) => `/organizations/${orgId}/cro/sessions/${sessionId}/tags`,
 
   // Personalization
   PERSONALIZATION_RULES: (orgId: string) => `/organizations/${orgId}/cro/personalization/rules`,
   PERSONALIZATION_RULE: (orgId: string, ruleId: string) => `/organizations/${orgId}/cro/personalization/rules/${ruleId}`,
   PERSONALIZATION_RULE_TOGGLE: (orgId: string, ruleId: string) => `/organizations/${orgId}/cro/personalization/rules/${ruleId}/toggle`,
   PERSONALIZATION_REORDER: (orgId: string) => `/organizations/${orgId}/cro/personalization/rules/reorder`,
-  PERSONALIZATION_EVALUATE: (orgId: string) => `/organizations/${orgId}/cro/personalization/evaluate`,
-  PERSONALIZATION_CONVERSION: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/personalization/${websiteId}/conversion`,
+  PERSONALIZATION_EVALUATE: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/websites/${websiteId}/personalization/evaluate`,
   PERSONALIZATION_SEGMENTS: (orgId: string) => `/organizations/${orgId}/cro/personalization/segments`,
-  PERSONALIZATION_SEGMENT: (orgId: string, segmentId: string) => `/organizations/${orgId}/cro/personalization/segments/${segmentId}`,
 
   // Form Analytics
-  FORMS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/forms/${websiteId}`,
-  FORM_ANALYTICS: (orgId: string, websiteId: string, formId: string) => `/organizations/${orgId}/cro/forms/${websiteId}/${formId}`,
-  FORM_TRACK: (orgId: string) => `/organizations/${orgId}/cro/forms/track`,
-  FORM_TRACK_BATCH: (orgId: string) => `/organizations/${orgId}/cro/forms/track/batch`,
-  FORM_SUMMARY: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/forms/${websiteId}/summary`,
-  AVAILABLE_FORMS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/forms/${websiteId}/available`,
+  FORMS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/websites/${websiteId}/forms`,
+  FORM_ANALYTICS: (orgId: string, websiteId: string, formId: string) => `/organizations/${orgId}/cro/websites/${websiteId}/forms/${formId}`,
+  FORM_TRACK: (orgId: string) => `/organizations/${orgId}/cro/track/form`,
+  FORM_TRACK_BATCH: (orgId: string) => `/organizations/${orgId}/cro/track/forms`,
+  AVAILABLE_FORMS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/websites/${websiteId}/forms/list`,
 
   // Recommendations
-  RECOMMENDATIONS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/recommendations/${websiteId}`,
-  RECOMMENDATION: (orgId: string, recommendationId: string) => `/organizations/${orgId}/cro/recommendations/detail/${recommendationId}`,
+  RECOMMENDATIONS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/websites/${websiteId}/recommendations`,
+  RECOMMENDATION: (orgId: string, recommendationId: string) => `/organizations/${orgId}/cro/recommendations/${recommendationId}`,
   RECOMMENDATION_TEST: (orgId: string, recommendationId: string) => `/organizations/${orgId}/cro/recommendations/${recommendationId}/test`,
   RECOMMENDATION_IMPLEMENT: (orgId: string, recommendationId: string) => `/organizations/${orgId}/cro/recommendations/${recommendationId}/implement`,
   RECOMMENDATION_DISMISS: (orgId: string, recommendationId: string) => `/organizations/${orgId}/cro/recommendations/${recommendationId}/dismiss`,
-  RECOMMENDATIONS_GENERATE: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/recommendations/${websiteId}/generate`,
-  RECOMMENDATIONS_STATS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/recommendations/${websiteId}/stats`,
-  TOP_RECOMMENDATIONS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/recommendations/${websiteId}/top`,
+  RECOMMENDATIONS_GENERATE: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/websites/${websiteId}/recommendations/generate`,
+  RECOMMENDATIONS_STATS: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/websites/${websiteId}/recommendations/stats`,
 
   // Dashboard
-  DASHBOARD: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/dashboard/${websiteId}`,
+  DASHBOARD: (orgId: string, websiteId: string) => `/organizations/${orgId}/cro/websites/${websiteId}/dashboard`,
 };
 
 // ============================================
@@ -153,17 +144,23 @@ export const experimentApi = {
 
   // Declare winner
   declareWinner: (orgId: string, experimentId: string, variantId: string) =>
-    api.post<Experiment>(CRO_ENDPOINTS.EXPERIMENT_WINNER(orgId, experimentId), null, {
-      params: { variantId },
-    }),
+    api.post<Experiment>(CRO_ENDPOINTS.EXPERIMENT_WINNER(orgId, experimentId, variantId)),
 
   // Get results
   getResults: (orgId: string, experimentId: string) =>
     api.get<ExperimentResult[]>(CRO_ENDPOINTS.EXPERIMENT_RESULTS(orgId, experimentId)),
 
-  // Get running experiments for website
-  getRunning: (orgId: string, websiteId: string) =>
-    api.get<Experiment[]>(CRO_ENDPOINTS.RUNNING_EXPERIMENTS(orgId, websiteId)),
+  // Add variant
+  addVariant: (orgId: string, experimentId: string, data: { name: string; trafficAllocation: number; changes?: unknown }) =>
+    api.post<Experiment>(CRO_ENDPOINTS.EXPERIMENT_VARIANTS(orgId, experimentId), data),
+
+  // Update variant
+  updateVariant: (orgId: string, experimentId: string, variantId: string, data: { name?: string; trafficAllocation?: number; changes?: unknown }) =>
+    api.put<Experiment>(CRO_ENDPOINTS.EXPERIMENT_VARIANT(orgId, experimentId, variantId), data),
+
+  // Delete variant
+  deleteVariant: (orgId: string, experimentId: string, variantId: string) =>
+    api.delete<void>(CRO_ENDPOINTS.EXPERIMENT_VARIANT(orgId, experimentId, variantId)),
 };
 
 // ============================================
@@ -179,15 +176,15 @@ export const experimentEventApi = {
   trackBatch: (orgId: string, events: TrackExperimentEventRequest[]) =>
     api.post<void>(CRO_ENDPOINTS.TRACK_EVENTS_BATCH(orgId), events),
 
-  // Get variant assignment
+  // Get variant assignment for a visitor on a website
   getAssignment: (
     orgId: string,
-    params: {
-      experimentId: string;
-      visitorId: string;
-    }
+    websiteId: string,
+    visitorId: string
   ) =>
-    api.get<VariantAssignmentResponse>(CRO_ENDPOINTS.GET_ASSIGNMENT(orgId), { params }),
+    api.get<VariantAssignmentResponse[]>(CRO_ENDPOINTS.GET_ASSIGNMENT(orgId, websiteId), {
+      params: { visitorId }
+    }),
 };
 
 // ============================================
@@ -250,23 +247,21 @@ export const sessionRecordingApi = {
   toggleStar: (orgId: string, sessionId: string) =>
     api.post<SessionRecordingResponse>(CRO_ENDPOINTS.SESSION_STAR(orgId, sessionId)),
 
-  // Update tags
-  updateTags: (orgId: string, sessionId: string, tags: string[]) =>
-    api.post<SessionRecordingResponse>(CRO_ENDPOINTS.SESSION_TAGS(orgId, sessionId), tags),
-
-  // Get starred recordings
-  getStarred: (orgId: string, websiteId: string) =>
-    api.get<SessionRecordingResponse[]>(CRO_ENDPOINTS.STARRED_SESSIONS(orgId, websiteId)),
-
-  // Get frustrated sessions
-  getFrustrated: (
-    orgId: string,
-    websiteId: string,
-    params?: { minFrustration?: number; limit?: number }
-  ) =>
-    api.get<SessionRecordingResponse[]>(CRO_ENDPOINTS.FRUSTRATED_SESSIONS(orgId, websiteId), {
-      params,
+  // Add tag
+  addTag: (orgId: string, sessionId: string, tag: string) =>
+    api.post<SessionRecordingResponse>(CRO_ENDPOINTS.SESSION_TAGS(orgId, sessionId), null, {
+      params: { tag }
     }),
+
+  // Remove tag
+  removeTag: (orgId: string, sessionId: string, tag: string) =>
+    api.delete<SessionRecordingResponse>(CRO_ENDPOINTS.SESSION_TAGS(orgId, sessionId), {
+      params: { tag }
+    }),
+
+  // Delete recording
+  delete: (orgId: string, sessionId: string) =>
+    api.delete<void>(CRO_ENDPOINTS.SESSION(orgId, sessionId)),
 };
 
 // ============================================
@@ -304,30 +299,19 @@ export const personalizationApi = {
   reorderRules: (orgId: string, ruleIds: string[]) =>
     api.post<PersonalizationRule[]>(CRO_ENDPOINTS.PERSONALIZATION_REORDER(orgId), ruleIds),
 
-  // Evaluate rules
-  evaluate: (orgId: string, data: EvaluateRulesRequest) =>
-    api.post<PersonalizationChange[]>(CRO_ENDPOINTS.PERSONALIZATION_EVALUATE(orgId), data),
-
-  // Track conversion
-  trackConversion: (orgId: string, websiteId: string, ruleIds: string[]) =>
-    api.post<void>(CRO_ENDPOINTS.PERSONALIZATION_CONVERSION(orgId, websiteId), ruleIds),
+  // Evaluate rules for a visitor on a page
+  evaluate: (orgId: string, websiteId: string, pageUrl: string, visitorContext: Record<string, unknown>) =>
+    api.post<Array<Record<string, unknown>>>(
+      CRO_ENDPOINTS.PERSONALIZATION_EVALUATE(orgId, websiteId),
+      visitorContext,
+      { params: { pageUrl } }
+    ),
 
   // List segments
   listSegments: (orgId: string, params?: { page?: number; size?: number }) =>
     api.get<PagedResponse<PersonalizationSegment>>(CRO_ENDPOINTS.PERSONALIZATION_SEGMENTS(orgId), {
       params,
     }),
-
-  // Create segment
-  createSegment: (
-    orgId: string,
-    data: { name: string; description?: string; type: SegmentType; conditions: unknown[] }
-  ) =>
-    api.post<PersonalizationSegment>(CRO_ENDPOINTS.PERSONALIZATION_SEGMENTS(orgId), data),
-
-  // Delete segment
-  deleteSegment: (orgId: string, segmentId: string) =>
-    api.delete<void>(CRO_ENDPOINTS.PERSONALIZATION_SEGMENT(orgId, segmentId)),
 };
 
 // ============================================
@@ -335,11 +319,11 @@ export const personalizationApi = {
 // ============================================
 
 export const formAnalyticsApi = {
-  // Get form analytics
+  // Get form analytics for all forms on a website
   list: (
     orgId: string,
     websiteId: string,
-    params?: { startDate?: string; endDate?: string }
+    params: { startDate: string; endDate: string }
   ) =>
     api.get<FormAnalyticsResponse[]>(CRO_ENDPOINTS.FORMS(orgId, websiteId), { params }),
 
@@ -348,7 +332,7 @@ export const formAnalyticsApi = {
     orgId: string,
     websiteId: string,
     formId: string,
-    params?: { startDate?: string; endDate?: string }
+    params: { startDate: string; endDate: string }
   ) =>
     api.get<FormAnalyticsResponse>(CRO_ENDPOINTS.FORM_ANALYTICS(orgId, websiteId, formId), {
       params,
@@ -361,14 +345,6 @@ export const formAnalyticsApi = {
   // Track batch events
   trackBatch: (orgId: string, events: TrackFormEventRequest[]) =>
     api.post<void>(CRO_ENDPOINTS.FORM_TRACK_BATCH(orgId), events),
-
-  // Get form performance summary
-  getSummary: (
-    orgId: string,
-    websiteId: string,
-    params?: { startDate?: string; endDate?: string }
-  ) =>
-    api.get<FormPerformanceSummary>(CRO_ENDPOINTS.FORM_SUMMARY(orgId, websiteId), { params }),
 
   // Get available forms
   getAvailable: (orgId: string, websiteId: string) =>
@@ -426,9 +402,9 @@ export const recommendationsApi = {
     api.get<RecommendationStats>(CRO_ENDPOINTS.RECOMMENDATIONS_STATS(orgId, websiteId)),
 
   // Get top recommendations
-  getTop: (orgId: string, websiteId: string, limit = 5) =>
-    api.get<CroRecommendationResponse[]>(CRO_ENDPOINTS.TOP_RECOMMENDATIONS(orgId, websiteId), {
-      params: { limit },
+  getTop: (orgId: string, websiteId: string, limit?: number) =>
+    api.get<CroRecommendationResponse[]>(CRO_ENDPOINTS.RECOMMENDATIONS(orgId, websiteId), {
+      params: { limit: limit || 5, status: 'PENDING' },
     }),
 };
 

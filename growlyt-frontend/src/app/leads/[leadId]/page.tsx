@@ -355,11 +355,11 @@ export default function LeadDetailPage({ params }: LeadDetailPageProps) {
                   <div>
                     <p className="text-xs text-muted-foreground">Source</p>
                     <p className="text-sm font-medium">
-                      {typeof lead.source === 'object' ? lead.source?.type || 'Unknown' : lead.source || lead.sourceType || 'Unknown'}
+                      {lead.source || 'Unknown'}
                     </p>
-                    {(lead.sourceDetail || (typeof lead.source === 'object' && lead.source?.detail)) && (
+                    {lead.sourceDetail && (
                       <p className="text-xs text-muted-foreground">
-                        {lead.sourceDetail || lead.source?.detail}
+                        {lead.sourceDetail}
                       </p>
                     )}
                   </div>

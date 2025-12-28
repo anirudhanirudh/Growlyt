@@ -441,7 +441,7 @@ class ContentRepurposingServiceTest {
             assertThat(twitterThread).isNotNull();
             assertThat(twitterThread.getPlatform()).isEqualTo("twitter");
             assertThat(twitterThread.getCharacterLimit()).isEqualTo(280);
-            assertThat(twitterThread.getSupportsThread()).isTrue();
+            assertThat(twitterThread.isSupportsThread()).isTrue();
         }
     }
 

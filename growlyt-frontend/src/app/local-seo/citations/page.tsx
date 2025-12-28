@@ -293,12 +293,12 @@ export default function CitationManagerPage() {
                 className="pl-9"
               />
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <Select value={statusFilter || 'all'} onValueChange={(v) => setStatusFilter(v === 'all' ? '' : v)}>
               <SelectTrigger className="w-[150px]">
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Status</SelectItem>
+                <SelectItem value="all">All Status</SelectItem>
                 <SelectItem value="pending">Pending</SelectItem>
                 <SelectItem value="submitted">Submitted</SelectItem>
                 <SelectItem value="live">Live</SelectItem>
@@ -590,18 +590,18 @@ function DirectoriesList({ directories, onAddCitation }: DirectoriesListProps) {
     !categoryFilter || dir.category === categoryFilter
   );
 
-  const categories = [...new Set(directories.map((d) => d.category))];
+  const categories = Array.from(new Set(directories.map((d) => d.category)));
 
   return (
     <div className="space-y-6">
       {/* Filters */}
       <div className="flex items-center gap-4">
-        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+        <Select value={categoryFilter || 'all'} onValueChange={(v) => setCategoryFilter(v === 'all' ? '' : v)}>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="All Categories" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Categories</SelectItem>
+            <SelectItem value="all">All Categories</SelectItem>
             {categories.map((cat) => (
               <SelectItem key={cat} value={cat} className="capitalize">
                 {cat.replace('_', ' ')}

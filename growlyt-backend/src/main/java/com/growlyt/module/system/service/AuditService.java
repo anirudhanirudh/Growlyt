@@ -173,6 +173,33 @@ public class AuditService {
     }
 
     /**
+     * Log a simple action with details (commonly used by services).
+     */
+    @Async("auditExecutor")
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void log(String action, String entityType, UUID entityId, Map<String, String> details) {
+        try {
+            Map<String, Object> detailsMap = details != null ? new HashMap<>(details) : new HashMap<>();
+
+            AuditLog auditLog = AuditLog.builder()
+                    .entityType(entityType)
+                    .entityId(entityId)
+                    .action(action)
+                    .actorType(AuditLog.ActorType.SYSTEM)
+                    .newValue(detailsMap)
+                    .ipAddress(getClientIp())
+                    .userAgent(getUserAgent())
+                    .createdAt(Instant.now())
+                    .build();
+
+            auditLogRepository.save(auditLog);
+            log.debug("Audit log created: {} {} - {}", entityType, entityId, action);
+        } catch (Exception e) {
+            log.error("Failed to create audit log: {}", e.getMessage(), e);
+        }
+    }
+
+    /**
      * Log a custom action asynchronously.
      */
     @Async("auditExecutor")

@@ -57,6 +57,7 @@ public class RepurposedContentDto {
 
         private List<String> contentTypes; // if null, generate all types
         private List<String> platforms; // target platforms
+        private String instructions; // custom AI instructions
     }
 
     @Data
@@ -124,5 +125,54 @@ public class RepurposedContentDto {
         private int characterLimit;
         private boolean supportsMedia;
         private boolean supportsThread;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Generate from page request")
+    public static class GenerateFromPageRequest {
+        @NotNull(message = "Page ID is required")
+        private UUID pageId;
+
+        private List<String> contentTypes;
+        private List<String> platforms;
+        private String instructions;
+    }
+
+    /**
+     * Alias for DismissRequest used by controller.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Reject suggestion request")
+    public static class RejectRequest {
+        private String reason;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Update suggestion request")
+    public static class UpdateRequest {
+        private String content;
+        private List<String> threadParts;
+        private List<String> hashtags;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Regenerate suggestion request")
+    public static class RegenerateRequest {
+        private String tone;
+        private String style;
+        private boolean shorterContent;
+        private List<String> focusKeywords;
     }
 }

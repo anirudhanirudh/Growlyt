@@ -232,7 +232,7 @@ public class SessionRecordingService {
 
         Double avgDuration = recordingRepository.avgDurationSince(websiteId, since);
         long converted = recordingRepository.countConvertedSince(websiteId, since);
-        long frustrated = recordingRepository.countFrustratedSince(websiteId, since, 50);
+        long frustrated = recordingRepository.countFrustratedSince(websiteId, 50, since);
 
         stats.put("avgDuration", avgDuration != null ? avgDuration : 0);
         stats.put("convertedSessions", converted);

@@ -234,12 +234,12 @@ export default function ReviewDashboardPage() {
                 className="pl-9"
               />
             </div>
-            <Select value={platformFilter} onValueChange={setPlatformFilter}>
+            <Select value={platformFilter || 'all'} onValueChange={(v) => setPlatformFilter(v === 'all' ? '' : v)}>
               <SelectTrigger className="w-[140px]">
                 <SelectValue placeholder="Platform" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Platforms</SelectItem>
+                <SelectItem value="all">All Platforms</SelectItem>
                 <SelectItem value="google">Google</SelectItem>
                 <SelectItem value="yelp">Yelp</SelectItem>
                 <SelectItem value="facebook">Facebook</SelectItem>
@@ -247,23 +247,23 @@ export default function ReviewDashboardPage() {
                 <SelectItem value="trustpilot">Trustpilot</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={sentimentFilter} onValueChange={setSentimentFilter}>
+            <Select value={sentimentFilter || 'all'} onValueChange={(v) => setSentimentFilter(v === 'all' ? '' : v)}>
               <SelectTrigger className="w-[140px]">
                 <SelectValue placeholder="Sentiment" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Sentiments</SelectItem>
+                <SelectItem value="all">All Sentiments</SelectItem>
                 <SelectItem value="positive">Positive</SelectItem>
                 <SelectItem value="neutral">Neutral</SelectItem>
                 <SelectItem value="negative">Negative</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <Select value={statusFilter || 'all'} onValueChange={(v) => setStatusFilter(v === 'all' ? '' : v)}>
               <SelectTrigger className="w-[140px]">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Status</SelectItem>
+                <SelectItem value="all">All Status</SelectItem>
                 <SelectItem value="new">New</SelectItem>
                 <SelectItem value="read">Read</SelectItem>
                 <SelectItem value="responded">Responded</SelectItem>
