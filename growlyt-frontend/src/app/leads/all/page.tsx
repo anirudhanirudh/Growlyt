@@ -24,10 +24,13 @@ import {
   Mail,
   Users,
 } from 'lucide-react';
-import { useLeads, useDeleteLead, useUpdateLeadStatus } from '@/hooks/useLeads';
+import { useDeleteLead, useUpdateLeadStatus } from '@/hooks/useLeads';
+import { useLeadsWithSeedData } from '@/hooks/useLeadsWithSeedData';
 import { LeadTable } from '@/components/leads/LeadTable';
 import { LeadFilters, type LeadFiltersState } from '@/components/leads/LeadFilters';
 import { CreateLeadDialog } from '@/components/leads/CreateLeadDialog';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { AlertTriangle } from 'lucide-react';
 import type { LeadStatus } from '@/types/lead';
 
 export default function AllLeadsPage() {
@@ -70,10 +73,11 @@ export default function AllLeadsPage() {
     dateTo: filters.dateTo,
   };
 
-  const { data, isLoading } = useLeads(queryParams);
-  const leads = data?.content || [];
-  const totalPages = data?.totalPages || 0;
-  const totalElements = data?.totalElements || 0;
+  const { data: leadsResult, isLoading } = useLeadsWithSeedData(queryParams);
+  const leads = leadsResult?.data?.content || [];
+  const totalPages = Math.ceil((leadsResult?.data?.totalElements || 0) / 20);
+  const totalElements = leadsResult?.data?.totalElements || 0;
+  const isFromSeedData = leadsResult?.isFromSeedData;
 
   const handleSort = (field: string, direction: 'asc' | 'desc') => {
     setSortField(field);
@@ -128,6 +132,16 @@ export default function AllLeadsPage() {
 
   return (
     <div className="space-y-6">
+      {/* Seed Data Indicator */}
+      {isFromSeedData && (
+        <Alert variant="default" className="border-amber-500/50 bg-amber-50 dark:bg-amber-950/20">
+          <AlertTriangle className="h-4 w-4 text-amber-600" />
+          <AlertDescription className="text-amber-700 dark:text-amber-400">
+            Showing sample data for visualization. Connect to backend for real lead data.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {/* Page Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}

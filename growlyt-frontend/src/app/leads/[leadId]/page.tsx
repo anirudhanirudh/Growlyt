@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, use } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -68,7 +68,7 @@ import {
 import type { LeadStatus, LeadTemperature, ScoringCategory } from '@/types/lead';
 
 interface LeadDetailPageProps {
-  params: Promise<{ leadId: string }>;
+  params: { leadId: string };
 }
 
 const statusConfig: Record<LeadStatus, { label: string; color: string }> = {
@@ -133,7 +133,7 @@ function ScoreGauge({ score, temperature }: { score: number; temperature: LeadTe
 }
 
 export default function LeadDetailPage({ params }: LeadDetailPageProps) {
-  const { leadId } = use(params);
+  const { leadId } = params;
   const router = useRouter();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [tagInput, setTagInput] = useState('');
@@ -223,6 +223,11 @@ export default function LeadDetailPage({ params }: LeadDetailPageProps) {
   const fullName = lead.firstName && lead.lastName
     ? `${lead.firstName} ${lead.lastName}`
     : lead.email;
+
+  // Ensure temperature has a valid value
+  const temperature = lead.temperature && temperatureConfig[lead.temperature]
+    ? lead.temperature
+    : 'COLD';
 
   return (
     <div className="space-y-6">
@@ -349,9 +354,13 @@ export default function LeadDetailPage({ params }: LeadDetailPageProps) {
                   <LinkIcon className="h-4 w-4 text-muted-foreground" />
                   <div>
                     <p className="text-xs text-muted-foreground">Source</p>
-                    <p className="text-sm font-medium">{lead.source}</p>
-                    {lead.sourceDetail && (
-                      <p className="text-xs text-muted-foreground">{lead.sourceDetail}</p>
+                    <p className="text-sm font-medium">
+                      {typeof lead.source === 'object' ? lead.source?.type || 'Unknown' : lead.source || lead.sourceType || 'Unknown'}
+                    </p>
+                    {(lead.sourceDetail || (typeof lead.source === 'object' && lead.source?.detail)) && (
+                      <p className="text-xs text-muted-foreground">
+                        {lead.sourceDetail || lead.source?.detail}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -515,9 +524,9 @@ export default function LeadDetailPage({ params }: LeadDetailPageProps) {
               </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col items-center">
-              <ScoreGauge score={lead.score} temperature={lead.temperature} />
-              <Badge className={cn('mt-4', temperatureConfig[lead.temperature].color)}>
-                {lead.temperature} Lead
+              <ScoreGauge score={lead.score || 0} temperature={temperature} />
+              <Badge className={cn('mt-4', temperatureConfig[temperature].color)}>
+                {temperature} Lead
               </Badge>
             </CardContent>
           </Card>
@@ -534,11 +543,11 @@ export default function LeadDetailPage({ params }: LeadDetailPageProps) {
                     <Skeleton key={i} className="h-10" />
                   ))}
                 </div>
-              ) : scoreBreakdown?.breakdown.length === 0 ? (
+              ) : !scoreBreakdown?.breakdown?.length ? (
                 <p className="text-sm text-muted-foreground text-center py-4">No scoring rules applied</p>
               ) : (
                 <div className="space-y-3">
-                  {scoreBreakdown?.breakdown.map((item) => (
+                  {scoreBreakdown?.breakdown?.map((item) => (
                     <div key={item.ruleId} className="flex items-center justify-between">
                       <div>
                         <p className="text-sm font-medium">{item.ruleName}</p>

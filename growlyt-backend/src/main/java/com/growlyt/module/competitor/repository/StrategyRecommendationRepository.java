@@ -30,9 +30,9 @@ public interface StrategyRecommendationRepository extends JpaRepository<Strategy
     /**
      * Find pending recommendations by organization.
      */
-    @Query("SELECT r FROM StrategyRecommendation r WHERE r.organization.id = :orgId " +
-           "AND r.status = 'PENDING' AND (r.expiresAt IS NULL OR r.expiresAt > :now) " +
-           "ORDER BY r.priority DESC")
+    @Query(value = "SELECT * FROM strategy_recommendations WHERE organization_id = :orgId " +
+           "AND status = 'PENDING' AND (expires_at IS NULL OR expires_at > :now) " +
+           "ORDER BY priority DESC", nativeQuery = true)
     List<StrategyRecommendation> findPendingRecommendations(
         @Param("orgId") UUID organizationId,
         @Param("now") Instant now
@@ -55,10 +55,10 @@ public interface StrategyRecommendationRepository extends JpaRepository<Strategy
     /**
      * Find high impact recommendations.
      */
-    @Query("SELECT r FROM StrategyRecommendation r WHERE r.organization.id = :orgId " +
-           "AND r.expectedImpact = 'HIGH' AND r.status = 'PENDING' " +
-           "AND (r.expiresAt IS NULL OR r.expiresAt > :now) " +
-           "ORDER BY r.priority DESC")
+    @Query(value = "SELECT * FROM strategy_recommendations WHERE organization_id = :orgId " +
+           "AND expected_impact = 'HIGH' AND status = 'PENDING' " +
+           "AND (expires_at IS NULL OR expires_at > :now) " +
+           "ORDER BY priority DESC", nativeQuery = true)
     List<StrategyRecommendation> findHighImpactRecommendations(
         @Param("orgId") UUID organizationId,
         @Param("now") Instant now
@@ -67,10 +67,10 @@ public interface StrategyRecommendationRepository extends JpaRepository<Strategy
     /**
      * Find quick win recommendations (high impact, low effort).
      */
-    @Query("SELECT r FROM StrategyRecommendation r WHERE r.organization.id = :orgId " +
-           "AND r.expectedImpact = 'HIGH' AND r.effortLevel = 'LOW' AND r.status = 'PENDING' " +
-           "AND (r.expiresAt IS NULL OR r.expiresAt > :now) " +
-           "ORDER BY r.priority DESC")
+    @Query(value = "SELECT * FROM strategy_recommendations WHERE organization_id = :orgId " +
+           "AND expected_impact = 'HIGH' AND effort_level = 'LOW' AND status = 'PENDING' " +
+           "AND (expires_at IS NULL OR expires_at > :now) " +
+           "ORDER BY priority DESC", nativeQuery = true)
     List<StrategyRecommendation> findQuickWins(
         @Param("orgId") UUID organizationId,
         @Param("now") Instant now
@@ -86,8 +86,8 @@ public interface StrategyRecommendationRepository extends JpaRepository<Strategy
     /**
      * Count pending recommendations.
      */
-    @Query("SELECT COUNT(r) FROM StrategyRecommendation r WHERE r.organization.id = :orgId " +
-           "AND r.status = 'PENDING' AND (r.expiresAt IS NULL OR r.expiresAt > :now)")
+    @Query(value = "SELECT COUNT(*) FROM strategy_recommendations WHERE organization_id = :orgId " +
+           "AND status = 'PENDING' AND (expires_at IS NULL OR expires_at > :now)", nativeQuery = true)
     long countPendingRecommendations(@Param("orgId") UUID organizationId, @Param("now") Instant now);
 
     /**
@@ -103,28 +103,28 @@ public interface StrategyRecommendationRepository extends JpaRepository<Strategy
     /**
      * Get recommendation type distribution.
      */
-    @Query("SELECT r.recommendationType, COUNT(r) FROM StrategyRecommendation r " +
-           "WHERE r.organization.id = :orgId AND r.status = 'PENDING' " +
-           "GROUP BY r.recommendationType")
+    @Query(value = "SELECT recommendation_type, COUNT(*) FROM strategy_recommendations " +
+           "WHERE organization_id = :orgId AND status = 'PENDING' " +
+           "GROUP BY recommendation_type", nativeQuery = true)
     List<Object[]> getTypeDistribution(@Param("orgId") UUID organizationId);
 
     /**
      * Get estimated total traffic gain from pending recommendations.
      */
-    @Query("SELECT SUM(r.estimatedTrafficGain) FROM StrategyRecommendation r " +
-           "WHERE r.organization.id = :orgId AND r.status = 'PENDING'")
+    @Query(value = "SELECT SUM(estimated_traffic_gain) FROM strategy_recommendations " +
+           "WHERE organization_id = :orgId AND status = 'PENDING'", nativeQuery = true)
     Long getTotalEstimatedTrafficGain(@Param("orgId") UUID organizationId);
 
     /**
      * Find similar recommendations (for deduplication).
      */
-    @Query("SELECT r FROM StrategyRecommendation r WHERE r.organization.id = :orgId " +
-           "AND r.recommendationType = :type AND r.competitor.id = :competitorId " +
-           "AND r.status IN ('PENDING', 'ACCEPTED', 'IN_PROGRESS') " +
-           "AND r.generatedAt >= :since")
+    @Query(value = "SELECT * FROM strategy_recommendations WHERE organization_id = :orgId " +
+           "AND recommendation_type = :type AND competitor_id = :competitorId " +
+           "AND status IN ('PENDING', 'ACCEPTED', 'IN_PROGRESS') " +
+           "AND generated_at >= :since", nativeQuery = true)
     List<StrategyRecommendation> findSimilarRecommendations(
         @Param("orgId") UUID organizationId,
-        @Param("type") RecommendationType type,
+        @Param("type") String type,
         @Param("competitorId") UUID competitorId,
         @Param("since") Instant since
     );

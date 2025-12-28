@@ -1,6 +1,6 @@
 # Growlyt Manual Testing Guide
 
-This document provides comprehensive manual testing instructions for the completed Foundation (01), Onboarding (02), Website Engine (03), Content Engine (04), and SEO Engine (06) stories.
+This document provides comprehensive manual testing instructions for the completed Foundation (01), Onboarding (02), Website Engine (03), Content Engine (04), SEO Engine (05), Lead Management (06), and Competitor Intelligence (07) stories.
 
 ---
 
@@ -18,6 +18,10 @@ This document provides comprehensive manual testing instructions for the complet
 10. [Content Engine Test Checklist](#10-content-engine-test-checklist)
 11. [SEO Engine Story Testing](#11-seo-engine-story-testing)
 12. [SEO Engine Test Checklist](#12-seo-engine-test-checklist)
+13. [Lead Management Story Testing](#13-lead-management-story-testing)
+14. [Lead Management Test Checklist](#14-lead-management-test-checklist)
+15. [Competitor Intelligence Story Testing](#15-competitor-intelligence-story-testing)
+16. [Competitor Intelligence Test Checklist](#16-competitor-intelligence-test-checklist)
 
 ---
 
@@ -2290,6 +2294,1349 @@ curl -X DELETE http://localhost:8080/api/v1/organizations/{orgId}/integrations/g
 
 ---
 
+## 13. Lead Management Story Testing
+
+**Prerequisites:** Complete onboarding first (business profile required for lead management).
+
+### 13.1 Lead Dashboard Testing
+
+**Test Objective:** Verify the lead dashboard displays correctly with statistics and lead overview.
+
+#### Steps:
+
+1. **Navigate to Lead Dashboard**
+   - Open http://localhost:3000/leads
+   - **Expected:** Dashboard loads with stats cards and lead overview
+
+2. **Check Stats Cards**
+   - View statistics:
+     - Total Leads
+     - Hot Leads (score >= 80)
+     - Warm Leads (score >= 50)
+     - Cold Leads (score < 50)
+     - New Leads (this week)
+     - Conversion Rate
+   - **Expected:** All stats display with accurate counts
+
+3. **View Recent Leads**
+   - Check recent leads list
+   - **Expected:** Shows most recent leads with status, score, and temperature badges
+
+4. **Filter Leads**
+   - Apply status filter (NEW, CONTACTED, ENGAGED, QUALIFIED, CONVERTED)
+   - Apply source filter (ORGANIC, PAID_SEARCH, SOCIAL_MEDIA, REFERRAL, FORM)
+   - Apply temperature filter (HOT, WARM, COLD)
+   - Use search box
+   - **Expected:** Leads filtered correctly
+
+### 13.2 Lead Management Testing
+
+#### Test Case: Create New Lead
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Add Lead" button | Create lead dialog opens |
+| 2 | Enter email: test@example.com | Email validated |
+| 3 | Enter first name, last name | Fields populated |
+| 4 | Enter company name | Company saved |
+| 5 | Select source: FORM | Source assigned |
+| 6 | Click "Create" | Lead created, appears in list |
+
+#### Test Case: View Lead Details
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click on lead row | Lead detail page opens |
+| 2 | View lead profile | Name, email, company, score displayed |
+| 3 | View activity timeline | Activities listed (emails, page views, etc.) |
+| 4 | View notes section | Notes displayed with timestamps |
+| 5 | View score breakdown | Score components shown |
+
+#### Test Case: Update Lead
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open lead detail page | Lead info displayed |
+| 2 | Click "Edit" | Edit mode enabled |
+| 3 | Update company name | Field editable |
+| 4 | Update job title | Field editable |
+| 5 | Click "Save" | Changes persisted |
+
+#### Test Case: Add Tags to Lead
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open lead detail page | Lead profile visible |
+| 2 | Click "Add Tag" | Tag input appears |
+| 3 | Enter tag: "enterprise" | Tag added |
+| 4 | Add another tag: "decision-maker" | Multiple tags supported |
+| 5 | Remove a tag | Tag removed |
+
+#### Test Case: Update Lead Status
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open lead detail page | Current status visible |
+| 2 | Click status dropdown | Status options shown |
+| 3 | Select "CONTACTED" | Status updated |
+| 4 | Activity logged | Status change recorded |
+
+#### Test Case: Assign Lead
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open lead detail page | Assignment section visible |
+| 2 | Click "Assign" | User selector opens |
+| 3 | Select team member | Lead assigned |
+| 4 | Assignment logged | Activity recorded |
+
+#### Test Case: Add Note to Lead
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open lead detail page | Notes section visible |
+| 2 | Click "Add Note" | Note input appears |
+| 3 | Enter note text | Text entered |
+| 4 | Click "Save" | Note saved with timestamp |
+
+#### Test Case: Delete Lead
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select lead(s) in table | Checkbox selected |
+| 2 | Click "Delete" | Confirmation dialog |
+| 3 | Confirm deletion | Lead(s) removed |
+
+### 13.3 Lead Scoring Testing
+
+#### Test Case: View Scoring Rules
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /leads/scoring | Scoring rules page loads |
+| 2 | View existing rules | Rules listed with categories |
+| 3 | Check rule details | Name, points, condition, status visible |
+
+#### Test Case: Create Scoring Rule
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Add Rule" | Rule creation form opens |
+| 2 | Enter rule name: "Email Opened" | Name entered |
+| 3 | Select category: ENGAGEMENT | Category selected |
+| 4 | Select condition: EMAIL_OPENED | Condition selected |
+| 5 | Enter points: 10 | Points set |
+| 6 | Click "Create" | Rule created |
+
+#### Test Case: Edit Scoring Rule
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click on existing rule | Rule editor opens |
+| 2 | Change points value | Points updated |
+| 3 | Save changes | Rule updated |
+
+#### Test Case: Toggle Rule Active/Inactive
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Find rule in list | Rule status visible |
+| 2 | Click toggle switch | Status changes |
+| 3 | Verify scoring impact | Scores recalculate if needed |
+
+#### Test Case: Recalculate All Scores
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Recalculate All" | Confirmation dialog |
+| 2 | Confirm | Recalculation starts |
+| 3 | Wait for completion | All lead scores updated |
+| 4 | Verify temperature changes | HOT/WARM/COLD updated |
+
+### 13.4 Capture Forms Testing
+
+#### Test Case: View Forms List
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /leads/forms | Forms list page loads |
+| 2 | View existing forms | Forms listed with status, submissions count |
+| 3 | Filter by active/inactive | Filtering works |
+
+#### Test Case: Create Capture Form
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "New Form" | Form builder opens |
+| 2 | Enter form name | Name saved |
+| 3 | Select form type: INLINE | Type selected |
+| 4 | Drag "Email" field to canvas | Field added |
+| 5 | Drag "Name" field | Field added |
+| 6 | Drag "Phone" field | Field added |
+| 7 | Configure field properties | Properties saved |
+| 8 | Set required fields | Validation configured |
+| 9 | Preview form | Preview renders correctly |
+| 10 | Save form | Form created |
+
+#### Test Case: Configure Form Settings
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open form settings | Settings panel opens |
+| 2 | Set success message | Message saved |
+| 3 | Set redirect URL | URL saved |
+| 4 | Enable double opt-in | Option enabled |
+| 5 | Set auto-enrollment sequence | Sequence selected |
+| 6 | Configure tag assignments | Tags configured |
+
+#### Test Case: Get Embed Code
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open form | Form editor visible |
+| 2 | Click "Get Embed Code" | Embed modal opens |
+| 3 | Select embed type: HTML | HTML code displayed |
+| 4 | Select embed type: JavaScript | JS code displayed |
+| 5 | Select embed type: iFrame | iFrame code displayed |
+| 6 | Copy code | Code copied to clipboard |
+
+#### Test Case: Test Form Submission (Public)
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Embed form on test page | Form renders |
+| 2 | Fill in email field | Email entered |
+| 3 | Fill in name field | Name entered |
+| 4 | Click submit | Form submits |
+| 5 | Success message shows | Confirmation displayed |
+| 6 | Lead created in system | New lead appears |
+| 7 | Auto-enrollment triggers | If configured, lead enrolled |
+
+### 13.5 Nurture Sequences Testing
+
+#### Test Case: View Sequences List
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /leads/sequences | Sequences page loads |
+| 2 | View existing sequences | Sequences listed |
+| 3 | See enrollment counts | Active enrollments displayed |
+| 4 | See status (ACTIVE/PAUSED) | Status badges shown |
+
+#### Test Case: Create Nurture Sequence
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "New Sequence" | Sequence builder opens |
+| 2 | Enter sequence name | Name saved |
+| 3 | Select trigger: FORM_SUBMISSION | Trigger configured |
+| 4 | Add EMAIL step | Step added to workflow |
+| 5 | Select email template | Template assigned |
+| 6 | Add WAIT step (2 days) | Delay configured |
+| 7 | Add CONDITION step | Branch logic added |
+| 8 | Configure condition: EMAIL_OPENED | Condition set |
+| 9 | Add branches for Yes/No | Workflow branches |
+| 10 | Save sequence | Sequence created |
+
+#### Test Case: Configure Sequence Settings
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open sequence settings | Settings panel |
+| 2 | Set send window (9 AM - 5 PM) | Hours configured |
+| 3 | Set send days (Mon-Fri) | Days configured |
+| 4 | Set timezone | Timezone saved |
+| 5 | Enable exit conditions | Conditions configured |
+
+#### Test Case: Activate/Deactivate Sequence
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | View inactive sequence | Status shows DRAFT |
+| 2 | Click "Activate" | Confirmation dialog |
+| 3 | Confirm activation | Status changes to ACTIVE |
+| 4 | Click "Pause" | Sequence paused |
+| 5 | Enrollments preserved | No data loss |
+
+#### Test Case: Enroll Lead in Sequence
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open lead detail page | Lead profile visible |
+| 2 | Click "Enroll in Sequence" | Sequence selector opens |
+| 3 | Select sequence | Sequence chosen |
+| 4 | Confirm enrollment | Lead enrolled |
+| 5 | View nurture status | Shows ACTIVE |
+| 6 | View current step | Step position shown |
+
+#### Test Case: Unenroll Lead from Sequence
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open enrolled lead | Enrollment visible |
+| 2 | Click "Unenroll" | Reason prompt |
+| 3 | Enter reason | Reason recorded |
+| 4 | Confirm | Lead unenrolled |
+| 5 | Status changes to EXITED | Status updated |
+
+### 13.6 Email Templates Testing
+
+#### Test Case: View Templates List
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /leads/templates | Templates page loads |
+| 2 | View existing templates | Templates listed |
+| 3 | See template categories | Categories displayed |
+| 4 | Filter by category | Filtering works |
+
+#### Test Case: Create Email Template
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "New Template" | Template editor opens |
+| 2 | Enter template name | Name saved |
+| 3 | Enter subject line | Subject saved |
+| 4 | Edit HTML content | WYSIWYG editor works |
+| 5 | Add variables: {{firstName}} | Variables inserted |
+| 6 | Add variable: {{companyName}} | Variable inserted |
+| 7 | Preview template | Preview renders |
+| 8 | Save template | Template created |
+
+#### Test Case: Preview Template with Data
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open template | Template visible |
+| 2 | Click "Preview" | Preview modal opens |
+| 3 | Select sample lead | Lead data loaded |
+| 4 | View rendered template | Variables replaced |
+| 5 | Check all variables resolved | No {{}} visible |
+
+#### Test Case: Send Test Email
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open template | Template visible |
+| 2 | Click "Send Test" | Test dialog opens |
+| 3 | Enter recipient email | Email entered |
+| 4 | Click "Send" | Email sent |
+| 5 | Check MailHog | Email received |
+| 6 | Verify content | Variables resolved |
+
+### 13.7 Lead Management API Testing
+
+```bash
+# Get auth token first
+TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "your@email.com", "password": "yourpassword"}' | jq -r '.data.accessToken')
+
+# === LEAD MANAGEMENT ===
+
+# List leads
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/{orgId}/leads?status=NEW&temperature=HOT"
+
+# Get lead stats
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/leads/stats
+
+# Create lead
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/leads \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "newlead@example.com",
+    "firstName": "John",
+    "lastName": "Doe",
+    "company": "Acme Corp",
+    "source": "FORM"
+  }'
+
+# Get lead details
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/leads/{leadId}
+
+# Update lead
+curl -X PUT http://localhost:8080/api/v1/organizations/{orgId}/leads/{leadId} \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "company": "Updated Company",
+    "jobTitle": "CTO"
+  }'
+
+# Add tag to lead
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/leads/{leadId}/tags \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"tag": "enterprise"}'
+
+# Update lead status
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/leads/{leadId}/status \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "CONTACTED"}'
+
+# Assign lead
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/leads/{leadId}/assign \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"userId": "user-uuid"}'
+
+# Get lead score breakdown
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/leads/{leadId}/score
+
+# Get lead activities
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/leads/{leadId}/activities
+
+# Add note to lead
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/leads/{leadId}/notes \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Had a great call with this lead."}'
+
+# Delete lead
+curl -X DELETE http://localhost:8080/api/v1/organizations/{orgId}/leads/{leadId} \
+  -H "Authorization: Bearer $TOKEN"
+
+# === SCORING RULES ===
+
+# List scoring rules
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/scoring-rules
+
+# Get active rules
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/scoring-rules/active
+
+# Create scoring rule
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/scoring-rules \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Email Opened",
+    "category": "ENGAGEMENT",
+    "condition": "EMAIL_OPENED",
+    "points": 10,
+    "isActive": true
+  }'
+
+# Toggle rule
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/scoring-rules/{ruleId}/toggle \
+  -H "Authorization: Bearer $TOKEN"
+
+# Recalculate all scores
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/scoring-rules/recalculate \
+  -H "Authorization: Bearer $TOKEN"
+
+# === CAPTURE FORMS ===
+
+# List forms
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/forms
+
+# Create form
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/forms \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Contact Form",
+    "type": "INLINE",
+    "fields": [
+      {"type": "EMAIL", "label": "Email", "required": true},
+      {"type": "TEXT", "label": "Name", "required": true}
+    ]
+  }'
+
+# Get embed code
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/forms/{formId}/embed
+
+# Toggle form active
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/forms/{formId}/toggle \
+  -H "Authorization: Bearer $TOKEN"
+
+# Public form submission (NO AUTH)
+curl -X POST http://localhost:8080/api/v1/leads/capture \
+  -H "Content-Type: application/json" \
+  -d '{
+    "formId": "form-uuid",
+    "data": {
+      "email": "captured@example.com",
+      "name": "Jane Doe"
+    }
+  }'
+
+# === NURTURE SEQUENCES ===
+
+# List sequences
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/sequences
+
+# Get active sequences
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/sequences/active
+
+# Create sequence
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/sequences \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Welcome Sequence",
+    "trigger": "FORM_SUBMISSION"
+  }'
+
+# Add step to sequence
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/sequences/{seqId}/steps \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "EMAIL",
+    "templateId": "template-uuid",
+    "order": 0
+  }'
+
+# Activate sequence
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/sequences/{seqId}/activate \
+  -H "Authorization: Bearer $TOKEN"
+
+# Enroll lead
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/sequences/{seqId}/enroll/{leadId} \
+  -H "Authorization: Bearer $TOKEN"
+
+# Unenroll lead
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/sequences/{seqId}/unenroll/{leadId} \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"reason": "Converted to customer"}'
+
+# === EMAIL TEMPLATES ===
+
+# List templates
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/email-templates
+
+# Create template
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/email-templates \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Welcome Email",
+    "subject": "Welcome {{firstName}}!",
+    "htmlContent": "<h1>Welcome!</h1><p>Hello {{firstName}}, thank you for signing up.</p>"
+  }'
+
+# Preview template
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/email-templates/{templateId}/preview \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"leadId": "lead-uuid"}'
+
+# Send test email
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/email-templates/{templateId}/test \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"email": "test@example.com"}'
+```
+
+---
+
+## 14. Lead Management Test Checklist
+
+### Lead Dashboard
+- [ ] Dashboard loads correctly
+- [ ] Total leads count accurate
+- [ ] Hot leads count (score >= 80) accurate
+- [ ] Warm leads count (score 50-79) accurate
+- [ ] Cold leads count (score < 50) accurate
+- [ ] New leads this week count accurate
+- [ ] Conversion rate displays
+- [ ] Recent leads list shows
+- [ ] Filter by status works
+- [ ] Filter by source works
+- [ ] Filter by temperature works
+- [ ] Search by name/email works
+- [ ] Pagination works
+
+### Lead Management
+- [ ] Can create new lead
+- [ ] Email validation works
+- [ ] Lead details page loads
+- [ ] Can edit lead information
+- [ ] Can add tags to lead
+- [ ] Can remove tags from lead
+- [ ] Can update lead status
+- [ ] Status history recorded
+- [ ] Can assign lead to user
+- [ ] Can add notes to lead
+- [ ] Notes display with timestamps
+- [ ] Activity timeline shows
+- [ ] Can delete lead
+- [ ] Bulk delete works
+- [ ] Score breakdown displays
+- [ ] Temperature badge shows correctly
+
+### Lead Scoring
+- [ ] Scoring rules page loads
+- [ ] Can view all rules
+- [ ] Can filter active rules
+- [ ] Can create new rule
+- [ ] Rule categories work (ENGAGEMENT, DEMOGRAPHIC, BEHAVIOR, etc.)
+- [ ] Rule conditions work
+- [ ] Points configuration works
+- [ ] Can edit existing rule
+- [ ] Can toggle rule active/inactive
+- [ ] Can delete rule
+- [ ] Recalculate all scores works
+- [ ] Lead temperatures update correctly
+- [ ] Score changes trigger temperature change
+
+### Capture Forms
+- [ ] Forms list page loads
+- [ ] Can view form submissions count
+- [ ] Can create new form
+- [ ] Form types work (INLINE, POPUP, SLIDE_IN, FULL_PAGE, EMBEDDED)
+- [ ] Drag-drop field builder works
+- [ ] Can add email field
+- [ ] Can add text field
+- [ ] Can add phone field
+- [ ] Can add textarea field
+- [ ] Can add select field
+- [ ] Field properties editable
+- [ ] Required field validation works
+- [ ] Form preview renders correctly
+- [ ] Can edit existing form
+- [ ] Can toggle form active/inactive
+- [ ] Can get embed code (HTML)
+- [ ] Can get embed code (JavaScript)
+- [ ] Can get embed code (iFrame)
+- [ ] Public form submission works (no auth)
+- [ ] Lead created from form submission
+- [ ] Success message displays
+- [ ] Redirect URL works
+- [ ] Auto-enrollment triggers
+- [ ] Tag assignment works
+
+### Nurture Sequences
+- [ ] Sequences list page loads
+- [ ] Can view enrollment counts
+- [ ] Can filter active sequences
+- [ ] Can create new sequence
+- [ ] Trigger types work (MANUAL, FORM_SUBMISSION, TAG_ADDED, etc.)
+- [ ] Can add EMAIL step
+- [ ] Can add WAIT step
+- [ ] Can add CONDITION step
+- [ ] Can add ACTION step
+- [ ] Step ordering works
+- [ ] Condition branching works
+- [ ] Can configure send window
+- [ ] Can configure send days
+- [ ] Timezone setting works
+- [ ] Can edit sequence
+- [ ] Can activate sequence
+- [ ] Can pause sequence
+- [ ] Can delete sequence
+- [ ] Can manually enroll lead
+- [ ] Can unenroll lead
+- [ ] Enrollment status shows
+- [ ] Current step position shows
+- [ ] Exit conditions work
+
+### Email Templates
+- [ ] Templates list page loads
+- [ ] Can filter by category
+- [ ] Can create new template
+- [ ] Subject line editable
+- [ ] HTML content editable
+- [ ] WYSIWYG editor works
+- [ ] Variables insertion works ({{firstName}}, etc.)
+- [ ] Template preview works
+- [ ] Preview with sample lead works
+- [ ] Variables resolve in preview
+- [ ] Send test email works
+- [ ] Test email received (check MailHog)
+- [ ] Can edit template
+- [ ] Can delete template
+
+### Email Tracking (if emails actually send)
+- [ ] Email sends recorded
+- [ ] Open tracking works
+- [ ] Click tracking works
+- [ ] Bounce handling works
+- [ ] Unsubscribe handling works
+
+### Data Persistence
+- [ ] Leads persist correctly
+- [ ] Scoring rules persist
+- [ ] Forms persist
+- [ ] Sequences persist
+- [ ] Templates persist
+- [ ] Enrollments persist
+- [ ] Activities logged correctly
+
+---
+
+## 15. Competitor Intelligence Story Testing
+
+**Prerequisites:** Complete onboarding first (business profile required for competitor tracking).
+
+### 15.1 Competitor Dashboard Testing
+
+**Test Objective:** Verify the competitor dashboard displays correctly with overview statistics.
+
+#### Steps:
+
+1. **Navigate to Competitor Dashboard**
+   - Open http://localhost:3000/competitors
+   - **Expected:** Dashboard loads with stats cards and competitor overview
+
+2. **Check Stats Cards**
+   - View statistics:
+     - Competitors Tracked
+     - Content Opportunities
+     - Pending Recommendations
+     - Unread Alerts
+   - **Expected:** All stats display with accurate counts
+
+3. **View Dashboard Tabs**
+   - Check tab navigation:
+     - Overview
+     - Content Gaps
+     - Recommendations
+     - Market Position
+     - Overtake Plans
+     - Alerts
+   - **Expected:** Each tab loads correct content
+
+4. **View Competitor Cards**
+   - Check competitor grid/list
+   - **Expected:** Shows competitor name, logo, metrics summary (traffic, DA, keywords, backlinks)
+
+### 15.2 Competitor Management Testing
+
+#### Test Case: Add New Competitor
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Add Competitor" | Add competitor modal opens |
+| 2 | Enter competitor domain | Domain validated |
+| 3 | Enter competitor name | Name saved |
+| 4 | Click "Add" | Competitor created |
+| 5 | Logo auto-fetched | Clearbit logo displayed |
+| 6 | Initial analysis starts | Metrics collection begins |
+
+#### Test Case: View Competitor Profile
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click on competitor card | Profile page opens |
+| 2 | View quick stats | Traffic, DA, keywords, backlinks |
+| 3 | View comparison banner | Shows AHEAD/BEHIND/TIED |
+| 4 | View Overview tab | Traffic trends, keyword distribution |
+| 5 | View Content tab | Discovered content list |
+| 6 | View Keywords tab | Ranking keywords |
+| 7 | View Backlinks tab | Backlink profile |
+
+#### Test Case: Edit Competitor
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open competitor profile | Profile visible |
+| 2 | Click "Edit" | Edit modal opens |
+| 3 | Update competitor name | Name editable |
+| 4 | Set as primary competitor | Primary flag set |
+| 5 | Save changes | Changes persisted |
+
+#### Test Case: Archive Competitor
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open competitor profile | Profile visible |
+| 2 | Click "Archive" | Confirmation dialog |
+| 3 | Confirm archive | Status changes to ARCHIVED |
+| 4 | Competitor hidden from main list | Not in active view |
+
+#### Test Case: Restore Competitor
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | View archived competitors | Archived list displayed |
+| 2 | Click "Restore" on competitor | Confirmation dialog |
+| 3 | Confirm restore | Status changes to ACTIVE |
+| 4 | Competitor returns to main list | Visible in active view |
+
+#### Test Case: Trigger Analysis
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open competitor profile | Profile visible |
+| 2 | Click "Analyze Now" | Analysis starts |
+| 3 | Progress indicator shows | Loading state |
+| 4 | Analysis completes | Metrics updated |
+
+### 15.3 Content Gaps Testing
+
+#### Test Case: View Content Gaps
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to Content Gaps tab | Content gaps table loads |
+| 2 | View gap details | Topic, competitors covering, opportunity score |
+| 3 | Sort by opportunity score | Sorting works |
+| 4 | Filter by status | Filtering works |
+
+#### Test Case: Take Action on Gap
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select a content gap | Gap row highlighted |
+| 2 | Click "Target" | Status changes to TARGETED |
+| 3 | Click "Dismiss" | Status changes to DISMISSED |
+| 4 | View status badge | Badge color updates |
+
+#### Test Case: View Top Opportunities
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | View top opportunities section | Highest scoring gaps |
+| 2 | Check opportunity scores | 0-100 score displayed |
+| 3 | View competitor coverage | Shows which competitors cover topic |
+
+### 15.4 Recommendations Testing
+
+#### Test Case: View Recommendations
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to Recommendations tab | Recommendations list loads |
+| 2 | View recommendation details | Type, title, impact, status |
+| 3 | Filter by type (CONTENT, SEO, BACKLINK, etc.) | Filtering works |
+| 4 | Filter by impact (HIGH, MEDIUM, LOW) | Filtering works |
+
+#### Test Case: Accept Recommendation
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open recommendation | Detail view |
+| 2 | Click "Accept" | Status changes to ACCEPTED |
+| 3 | Recommendation added to task list | Task created (if integrated) |
+
+#### Test Case: Start Recommendation
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open accepted recommendation | Detail view |
+| 2 | Click "Start Working" | Status changes to IN_PROGRESS |
+| 3 | Track progress | Progress noted |
+
+#### Test Case: Complete Recommendation
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open in-progress recommendation | Detail view |
+| 2 | Click "Complete" | Status changes to COMPLETED |
+| 3 | Completion timestamp set | Time recorded |
+
+#### Test Case: Dismiss Recommendation
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open recommendation | Detail view |
+| 2 | Click "Dismiss" | Reason prompt |
+| 3 | Enter reason | Reason saved |
+| 4 | Status changes to DISMISSED | Status updated |
+
+### 15.5 Overtake Plans Testing
+
+#### Test Case: Generate Overtake Plan
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open competitor profile | Profile visible |
+| 2 | Click "Generate Overtake Plan" | Plan generation starts |
+| 3 | Wait for AI generation | Progress indicator |
+| 4 | Plan created | Multi-phase plan displayed |
+
+#### Test Case: View Overtake Plan
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to Overtake Plans tab | Plans list |
+| 2 | Click on plan | Plan detail view |
+| 3 | View phases | Multiple phases displayed |
+| 4 | View milestones | Milestone list |
+| 5 | View progress percentage | Progress bar |
+
+#### Test Case: Activate Overtake Plan
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open draft plan | Plan in DRAFT status |
+| 2 | Click "Activate" | Confirmation dialog |
+| 3 | Confirm | Status changes to ACTIVE |
+| 4 | Start date set | Timestamp recorded |
+
+#### Test Case: Update Plan Progress
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open active plan | Plan details |
+| 2 | Mark milestone complete | Milestone checked |
+| 3 | Progress percentage updates | Bar fills |
+| 4 | Save progress | Changes persisted |
+
+#### Test Case: Pause/Complete Plan
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open active plan | Plan details |
+| 2 | Click "Pause" | Status changes to PAUSED |
+| 3 | Click "Resume" | Status back to ACTIVE |
+| 4 | Complete all milestones | 100% progress |
+| 5 | Click "Complete" | Status changes to COMPLETED |
+
+### 15.6 Alerts Testing
+
+#### Test Case: View Alert Configurations
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to Alerts tab | Alert configs list |
+| 2 | View existing alerts | Alert rules displayed |
+| 3 | See alert types | Type badges shown |
+
+#### Test Case: Create Alert
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Create Alert" | Alert form opens |
+| 2 | Select alert type: CONTENT_PUBLISHED | Type selected |
+| 3 | Select competitor(s) | Competitors assigned |
+| 4 | Configure threshold (if applicable) | Threshold set |
+| 5 | Select notification channels | Email, in-app, Slack |
+| 6 | Save alert | Alert created |
+
+#### Test Case: Edit Alert
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click on existing alert | Edit form opens |
+| 2 | Change threshold value | Value updated |
+| 3 | Change notification channel | Channel updated |
+| 4 | Save changes | Changes persisted |
+
+#### Test Case: Delete Alert
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click delete on alert | Confirmation dialog |
+| 2 | Confirm deletion | Alert removed |
+
+#### Test Case: View Alert History
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | View alert history section | Event list |
+| 2 | See triggered alerts | Events with timestamps |
+| 3 | See unread count | Badge count |
+
+#### Test Case: Mark Alerts as Read
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | View unread alert | Unread indicator |
+| 2 | Click alert | Alert details |
+| 3 | Auto-marked as read | Unread count decreases |
+| 4 | Click "Mark All Read" | All alerts marked read |
+
+### 15.7 Market Position Testing
+
+#### Test Case: View Market Position
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to Market Position tab | Market analysis loads |
+| 2 | View position chart | Visualization renders |
+| 3 | View share of voice | Percentage displayed |
+| 4 | View ranking position | Position vs competitors |
+
+#### Test Case: Compare Competitors
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select competitor for comparison | Competitor chosen |
+| 2 | View head-to-head comparison | Side-by-side metrics |
+| 3 | See traffic comparison | Traffic graph |
+| 4 | See keyword overlap | Overlap visualization |
+| 5 | See backlink comparison | Backlink chart |
+
+#### Test Case: View Position History
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select date range | Range picker |
+| 2 | View historical position | Trend line chart |
+| 3 | See position changes | Movement indicators |
+
+### 15.8 Competitor Intelligence API Testing
+
+```bash
+# Get auth token first
+TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "your@email.com", "password": "yourpassword"}' | jq -r '.data.accessToken')
+
+# === COMPETITOR MANAGEMENT ===
+
+# List competitors
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors
+
+# Get dashboard data
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/dashboard
+
+# Get competitor limits
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/limits
+
+# Create competitor
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "domain": "competitor.com",
+    "name": "Competitor Inc",
+    "isPrimary": false
+  }'
+
+# Get competitor details
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/{competitorId}
+
+# Update competitor
+curl -X PUT http://localhost:8080/api/v1/organizations/{orgId}/competitors/{competitorId} \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Updated Name",
+    "isPrimary": true
+  }'
+
+# Archive competitor
+curl -X DELETE http://localhost:8080/api/v1/organizations/{orgId}/competitors/{competitorId} \
+  -H "Authorization: Bearer $TOKEN"
+
+# Restore competitor
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/{competitorId}/restore \
+  -H "Authorization: Bearer $TOKEN"
+
+# === ANALYSIS ===
+
+# Trigger analysis for single competitor
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/{competitorId}/analyze \
+  -H "Authorization: Bearer $TOKEN"
+
+# Analyze all competitors
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/analyze-all \
+  -H "Authorization: Bearer $TOKEN"
+
+# Get competitor metrics
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/{competitorId}/metrics
+
+# Get competitor content
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/{competitorId}/content
+
+# Get competitor keywords
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/{competitorId}/keywords
+
+# Get competitor backlinks
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/{competitorId}/backlinks
+
+# === CONTENT GAPS ===
+
+# List content gaps
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/content-gaps
+
+# Get top opportunities
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/{orgId}/competitors/content-gaps/top-opportunities?limit=10"
+
+# Take action on gap
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/content-gaps/{gapId}/action \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"action": "TARGET"}'
+
+# Refresh content gaps
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/content-gaps/refresh \
+  -H "Authorization: Bearer $TOKEN"
+
+# === RECOMMENDATIONS ===
+
+# List recommendations
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/recommendations
+
+# Get high impact recommendations
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/{orgId}/competitors/recommendations/high-impact?limit=5"
+
+# Take action on recommendation
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/recommendations/{recId}/action \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"action": "ACCEPT"}'
+
+# === OVERTAKE PLANS ===
+
+# Generate overtake plan
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/{competitorId}/overtake-plan \
+  -H "Authorization: Bearer $TOKEN"
+
+# Get overtake plan for competitor
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/{competitorId}/overtake-plan
+
+# Get active overtake plans
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/overtake-plans/active
+
+# Activate plan
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/overtake-plans/{planId}/activate \
+  -H "Authorization: Bearer $TOKEN"
+
+# Pause plan
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/overtake-plans/{planId}/pause \
+  -H "Authorization: Bearer $TOKEN"
+
+# Update plan progress
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/overtake-plans/{planId}/progress \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"completedMilestones": ["milestone-1", "milestone-2"], "progressPercentage": 40}'
+
+# === ALERTS ===
+
+# Get alert configurations
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/alerts/config
+
+# Create alert
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/alerts/config \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "CONTENT_PUBLISHED",
+    "competitorIds": ["competitor-uuid"],
+    "notifyEmail": true,
+    "notifyInApp": true
+  }'
+
+# Update alert
+curl -X PUT http://localhost:8080/api/v1/organizations/{orgId}/competitors/alerts/config/{alertId} \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"notifySlack": true}'
+
+# Delete alert
+curl -X DELETE http://localhost:8080/api/v1/organizations/{orgId}/competitors/alerts/config/{alertId} \
+  -H "Authorization: Bearer $TOKEN"
+
+# Get alert history
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/alerts/history
+
+# Get recent alerts
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/{orgId}/competitors/alerts/recent?limit=10"
+
+# Get unread alerts
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/alerts/unread
+
+# Get unread count
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/alerts/unread/count
+
+# Mark alert as read
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/alerts/history/{historyId}/read \
+  -H "Authorization: Bearer $TOKEN"
+
+# Mark all as read
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/alerts/history/read-all \
+  -H "Authorization: Bearer $TOKEN"
+
+# === MARKET POSITION ===
+
+# Get current market position
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/market-position
+
+# Get market position history
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/{orgId}/competitors/market-position/history?startDate=2025-01-01&endDate=2025-01-31"
+
+# Refresh market position
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/market-position/refresh \
+  -H "Authorization: Bearer $TOKEN"
+
+# Compare with competitor
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/api/v1/organizations/{orgId}/competitors/compare/{competitorId}
+
+# Compare multiple competitors
+curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/compare \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"competitorIds": ["comp-uuid-1", "comp-uuid-2"]}'
+```
+
+---
+
+## 16. Competitor Intelligence Test Checklist
+
+### Competitor Dashboard
+- [ ] Dashboard loads correctly
+- [ ] Competitors tracked count accurate
+- [ ] Content opportunities count accurate
+- [ ] Pending recommendations count accurate
+- [ ] Unread alerts count accurate
+- [ ] Tab navigation works (Overview, Content Gaps, Recommendations, etc.)
+- [ ] Competitor cards display correctly
+- [ ] Competitor logos load (Clearbit)
+- [ ] Metrics summary shows (traffic, DA, keywords, backlinks)
+
+### Competitor Management
+- [ ] Can add new competitor
+- [ ] Domain validation works
+- [ ] Auto logo fetching works
+- [ ] Initial analysis triggers
+- [ ] Competitor profile page loads
+- [ ] Quick stats display
+- [ ] Comparison banner shows (AHEAD/BEHIND/TIED)
+- [ ] Can edit competitor
+- [ ] Can set primary competitor
+- [ ] Can archive competitor
+- [ ] Can restore archived competitor
+- [ ] Can trigger manual analysis
+- [ ] Analysis updates metrics
+- [ ] Competitor limits enforced (by subscription tier)
+
+### Content Tabs
+- [ ] Overview tab loads traffic trends
+- [ ] Overview tab loads keyword distribution
+- [ ] Content tab lists discovered content
+- [ ] Content tab filters by type work
+- [ ] Keywords tab shows ranking keywords
+- [ ] Keywords tab shows position changes
+- [ ] Backlinks tab shows backlink profile
+- [ ] Backlinks tab shows opportunity scores
+
+### Content Gaps
+- [ ] Content gaps table loads
+- [ ] Gap details display (topic, competitors, score)
+- [ ] Sort by opportunity score works
+- [ ] Filter by status works
+- [ ] Can target a gap
+- [ ] Can dismiss a gap
+- [ ] Status badges update
+- [ ] Top opportunities section shows highest scores
+- [ ] Refresh content gaps works
+
+### Recommendations
+- [ ] Recommendations list loads
+- [ ] Filter by type works (CONTENT, SEO, BACKLINK, TECHNICAL, STRATEGY)
+- [ ] Filter by impact works (HIGH, MEDIUM, LOW)
+- [ ] Can view recommendation details
+- [ ] Can accept recommendation
+- [ ] Can start working on recommendation
+- [ ] Can complete recommendation
+- [ ] Can dismiss recommendation with reason
+- [ ] Status transitions correct
+- [ ] High impact recommendations section shows top items
+- [ ] Refresh recommendations works
+
+### Overtake Plans
+- [ ] Generate overtake plan works
+- [ ] Plan generation shows progress
+- [ ] Plan displays phases
+- [ ] Plan displays milestones
+- [ ] Plan displays progress percentage
+- [ ] Can activate draft plan
+- [ ] Can pause active plan
+- [ ] Can resume paused plan
+- [ ] Can mark milestones complete
+- [ ] Progress percentage updates
+- [ ] Can complete plan when 100%
+- [ ] Active plans list displays
+
+### Alerts
+- [ ] Alert configurations list loads
+- [ ] Can create new alert
+- [ ] Alert types work:
+  - [ ] CONTENT_PUBLISHED
+  - [ ] RANKING_CHANGE
+  - [ ] TRAFFIC_CHANGE
+  - [ ] BACKLINK_ACQUIRED
+  - [ ] NEW_COMPETITOR
+- [ ] Can select competitors for alert
+- [ ] Threshold configuration works (where applicable)
+- [ ] Notification channels work:
+  - [ ] Email notifications
+  - [ ] In-app notifications
+  - [ ] Slack notifications
+- [ ] Can edit existing alert
+- [ ] Can delete alert
+- [ ] Alert history displays
+- [ ] Unread count badge shows
+- [ ] Mark single alert as read works
+- [ ] Mark all alerts as read works
+- [ ] Recent alerts section shows latest events
+
+### Market Position
+- [ ] Market position data loads
+- [ ] Position chart renders
+- [ ] Share of voice displays
+- [ ] Ranking position shows
+- [ ] Can compare with single competitor
+- [ ] Head-to-head comparison displays
+- [ ] Traffic comparison chart works
+- [ ] Keyword overlap visualization works
+- [ ] Backlink comparison chart works
+- [ ] Position history date range picker works
+- [ ] Historical trend line renders
+- [ ] Can compare multiple competitors
+- [ ] Refresh market position works
+
+### Error Handling
+- [ ] Shows error when competitor limit reached
+- [ ] Shows error when analysis fails
+- [ ] Shows error when API calls fail
+- [ ] Loading states display during operations
+- [ ] Retry options available
+
+### Data Persistence
+- [ ] Competitors persist correctly
+- [ ] Analysis data persists
+- [ ] Content gaps persist
+- [ ] Recommendations persist
+- [ ] Overtake plans persist
+- [ ] Alert configurations persist
+- [ ] Alert history persists
+- [ ] Market position data persists
+
+---
+
 ## Summary
 
 This testing guide covers:
@@ -2306,5 +3653,9 @@ This testing guide covers:
 10. **Content Engine Checklist** - Comprehensive checklist for all content features
 11. **SEO Engine Testing** - SEO health monitoring, audits, issue management, Core Web Vitals, index status, GSC/GA4 integrations
 12. **SEO Engine Checklist** - Comprehensive checklist for all SEO features
+13. **Lead Management Testing** - Lead dashboard, lead management, scoring rules, capture forms, nurture sequences, email templates
+14. **Lead Management Checklist** - Comprehensive checklist for all lead management features
+15. **Competitor Intelligence Testing** - Competitor tracking, content gaps, recommendations, overtake plans, alerts, market position
+16. **Competitor Intelligence Checklist** - Comprehensive checklist for all competitor intelligence features
 
 Follow the checklists to ensure comprehensive coverage of all functionality.

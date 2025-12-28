@@ -23,9 +23,11 @@ import {
   Clock,
   CheckCircle2,
 } from 'lucide-react';
-import { useLeadStats, useLeads } from '@/hooks/useLeads';
+import { useLeadStatsWithSeedData, useLeadsWithSeedData } from '@/hooks/useLeadsWithSeedData';
 import { formatNumber, formatDistanceToNow } from '@/lib/utils';
 import Link from 'next/link';
+import { AlertTriangle } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import type { LeadListItem, LeadTemperature } from '@/types/lead';
 
 const quickActions = [
@@ -148,12 +150,24 @@ function RecentLeadItem({ lead }: { lead: LeadListItem }) {
 }
 
 export default function LeadsDashboardPage() {
-  const { data: stats, isLoading: isLoadingStats } = useLeadStats();
-  const { data: recentLeadsData, isLoading: isLoadingLeads } = useLeads({ size: 5, sort: 'createdAt', direction: 'desc' });
-  const recentLeads = recentLeadsData?.content || [];
+  const { data: statsResult, isLoading: isLoadingStats } = useLeadStatsWithSeedData();
+  const { data: recentLeadsResult, isLoading: isLoadingLeads } = useLeadsWithSeedData({ size: 5, sort: 'createdAt', direction: 'desc' });
+  const stats = statsResult?.data;
+  const recentLeads = recentLeadsResult?.data?.content || [];
+  const isFromSeedData = statsResult?.isFromSeedData || recentLeadsResult?.isFromSeedData;
 
   return (
     <div className="space-y-8">
+      {/* Seed Data Indicator */}
+      {isFromSeedData && (
+        <Alert variant="default" className="border-amber-500/50 bg-amber-50 dark:bg-amber-950/20">
+          <AlertTriangle className="h-4 w-4 text-amber-600" />
+          <AlertDescription className="text-amber-700 dark:text-amber-400">
+            Showing sample data for visualization. Connect to backend for real lead data.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {/* Page Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}

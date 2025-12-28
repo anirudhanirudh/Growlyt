@@ -53,7 +53,7 @@ public interface CompetitorRepository extends JpaRepository<Competitor, UUID> {
     /**
      * Count competitors for an organization (excluding archived).
      */
-    @Query("SELECT COUNT(c) FROM Competitor c WHERE c.organization.id = :orgId AND c.status != 'ARCHIVED'")
+    @Query(value = "SELECT COUNT(*) FROM competitors WHERE organization_id = :orgId AND status != 'ARCHIVED'", nativeQuery = true)
     long countByOrganizationIdExcludingArchived(@Param("orgId") UUID organizationId);
 
     /**
@@ -64,28 +64,29 @@ public interface CompetitorRepository extends JpaRepository<Competitor, UUID> {
     /**
      * Find competitors due for analysis.
      */
-    @Query("SELECT c FROM Competitor c WHERE c.status = 'ACTIVE' AND " +
-           "(c.nextAnalysisAt IS NULL OR c.nextAnalysisAt <= :now)")
+    @Query(value = "SELECT * FROM competitors WHERE status = 'ACTIVE' AND (next_analysis_at IS NULL OR next_analysis_at <= :now)", nativeQuery = true)
     List<Competitor> findDueForAnalysis(@Param("now") Instant now);
 
     /**
      * Find competitors by organization due for analysis.
      */
-    @Query("SELECT c FROM Competitor c WHERE c.organization.id = :orgId AND c.status = 'ACTIVE' AND " +
-           "(c.nextAnalysisAt IS NULL OR c.nextAnalysisAt <= :now)")
+    @Query(value = "SELECT * FROM competitors WHERE organization_id = :orgId AND status = 'ACTIVE' AND (next_analysis_at IS NULL OR next_analysis_at <= :now)", nativeQuery = true)
     List<Competitor> findByOrganizationIdDueForAnalysis(@Param("orgId") UUID organizationId, @Param("now") Instant now);
 
     /**
      * Find all active competitors.
      */
-    @Query("SELECT c FROM Competitor c WHERE c.organization.id = :orgId AND c.status = 'ACTIVE' ORDER BY c.isPrimary DESC, c.name ASC")
+    @Query(value = "SELECT * FROM competitors WHERE organization_id = :orgId AND status = 'ACTIVE' ORDER BY is_primary DESC, name ASC", nativeQuery = true)
     List<Competitor> findActiveByOrganizationId(@Param("orgId") UUID organizationId);
 
     /**
      * Find competitors by organization with search.
      */
-    @Query("SELECT c FROM Competitor c WHERE c.organization.id = :orgId AND c.status != 'ARCHIVED' " +
-           "AND (LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(c.domain) LIKE LOWER(CONCAT('%', :search, '%')))")
+    @Query(value = "SELECT * FROM competitors WHERE organization_id = :orgId AND status != 'ARCHIVED' " +
+           "AND (LOWER(name) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(domain) LIKE LOWER(CONCAT('%', :search, '%')))",
+           countQuery = "SELECT COUNT(*) FROM competitors WHERE organization_id = :orgId AND status != 'ARCHIVED' " +
+           "AND (LOWER(name) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(domain) LIKE LOWER(CONCAT('%', :search, '%')))",
+           nativeQuery = true)
     Page<Competitor> searchByOrganizationId(@Param("orgId") UUID organizationId, @Param("search") String search, Pageable pageable);
 
     /**
@@ -96,7 +97,7 @@ public interface CompetitorRepository extends JpaRepository<Competitor, UUID> {
     /**
      * Get recently analyzed competitors.
      */
-    @Query("SELECT c FROM Competitor c WHERE c.organization.id = :orgId AND c.status = 'ACTIVE' " +
-           "AND c.lastAnalyzedAt IS NOT NULL ORDER BY c.lastAnalyzedAt DESC")
+    @Query(value = "SELECT * FROM competitors WHERE organization_id = :orgId AND status = 'ACTIVE' " +
+           "AND last_analyzed_at IS NOT NULL ORDER BY last_analyzed_at DESC", nativeQuery = true)
     List<Competitor> findRecentlyAnalyzed(@Param("orgId") UUID organizationId, Pageable pageable);
 }
