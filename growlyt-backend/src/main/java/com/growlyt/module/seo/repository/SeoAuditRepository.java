@@ -27,10 +27,10 @@ public interface SeoAuditRepository extends JpaRepository<SeoAudit, UUID> {
 
     List<SeoAudit> findByWebsiteIdAndStatusOrderByCreatedAtDesc(UUID websiteId, CrawlStatus status);
 
-    @Query("SELECT a FROM SeoAudit a WHERE a.website.id = :websiteId AND a.status = 'COMPLETED' ORDER BY a.createdAt DESC")
+    @Query("SELECT a FROM SeoAudit a WHERE a.website.id = :websiteId AND a.status = com.growlyt.module.seo.entity.CrawlStatus.COMPLETED ORDER BY a.createdAt DESC")
     List<SeoAudit> findRecentCompletedAudits(@Param("websiteId") UUID websiteId, Pageable pageable);
 
-    @Query("SELECT a FROM SeoAudit a WHERE a.organization.id = :orgId AND a.status = 'IN_PROGRESS'")
+    @Query("SELECT a FROM SeoAudit a WHERE a.organization.id = :orgId AND a.status = com.growlyt.module.seo.entity.CrawlStatus.IN_PROGRESS")
     List<SeoAudit> findInProgressAudits(@Param("orgId") UUID organizationId);
 
     @Query("SELECT a FROM SeoAudit a WHERE a.website.id = :websiteId AND a.createdAt >= :since ORDER BY a.createdAt DESC")
@@ -39,7 +39,7 @@ public interface SeoAuditRepository extends JpaRepository<SeoAudit, UUID> {
     @Query("SELECT COUNT(a) FROM SeoAudit a WHERE a.organization.id = :orgId")
     long countByOrganizationId(@Param("orgId") UUID organizationId);
 
-    @Query("SELECT AVG(a.overallScore) FROM SeoAudit a WHERE a.website.id = :websiteId AND a.status = 'COMPLETED'")
+    @Query("SELECT AVG(a.overallScore) FROM SeoAudit a WHERE a.website.id = :websiteId AND a.status = com.growlyt.module.seo.entity.CrawlStatus.COMPLETED")
     Double getAverageScore(@Param("websiteId") UUID websiteId);
 
     boolean existsByWebsiteIdAndStatus(UUID websiteId, CrawlStatus status);

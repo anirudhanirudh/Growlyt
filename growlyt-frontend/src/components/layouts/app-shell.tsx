@@ -25,6 +25,7 @@ import {
   User,
   Building,
   CreditCard,
+  Target,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
@@ -52,7 +53,8 @@ const navigation: NavGroup[] = [
       { title: 'Websites', href: '/websites', icon: Globe },
       { title: 'Content', href: '/content', icon: FileText },
       { title: 'SEO', href: '/seo', icon: Search },
-      { title: 'Leads', href: '/leads', icon: Users, badge: 5 },
+      { title: 'Leads', href: '/leads', icon: Users },
+      { title: 'Competitors', href: '/competitors', icon: Target },
       { title: 'Analytics', href: '/analytics', icon: BarChart3 },
     ],
   },

@@ -39,14 +39,14 @@ public interface PublishHistoryRepository extends JpaRepository<PublishHistory, 
      * Find the latest completed publish for a website.
      */
     @Query("SELECT ph FROM PublishHistory ph WHERE ph.website.id = :websiteId " +
-           "AND ph.status = 'COMPLETED' ORDER BY ph.completedAt DESC LIMIT 1")
+           "AND ph.status = com.growlyt.module.website.entity.PublishStatus.COMPLETED ORDER BY ph.completedAt DESC LIMIT 1")
     Optional<PublishHistory> findLatestCompletedByWebsiteId(@Param("websiteId") UUID websiteId);
 
     /**
      * Find in-progress publish for a website.
      */
     @Query("SELECT ph FROM PublishHistory ph WHERE ph.website.id = :websiteId " +
-           "AND ph.status IN ('PENDING', 'IN_PROGRESS') ORDER BY ph.createdAt DESC LIMIT 1")
+           "AND ph.status IN (com.growlyt.module.website.entity.PublishStatus.PENDING, com.growlyt.module.website.entity.PublishStatus.IN_PROGRESS) ORDER BY ph.createdAt DESC LIMIT 1")
     Optional<PublishHistory> findInProgressByWebsiteId(@Param("websiteId") UUID websiteId);
 
     /**
@@ -68,7 +68,7 @@ public interface PublishHistoryRepository extends JpaRepository<PublishHistory, 
     /**
      * Find stale in-progress publishes (for cleanup).
      */
-    @Query("SELECT ph FROM PublishHistory ph WHERE ph.status = 'IN_PROGRESS' " +
+    @Query("SELECT ph FROM PublishHistory ph WHERE ph.status = com.growlyt.module.website.entity.PublishStatus.IN_PROGRESS " +
            "AND ph.startedAt < :cutoff")
     List<PublishHistory> findStalePublishes(@Param("cutoff") Instant cutoff);
 

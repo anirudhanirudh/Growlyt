@@ -88,14 +88,14 @@ public interface LeadRepository extends JpaRepository<Lead, UUID>, JpaSpecificat
      * Find leads needing nurture processing.
      */
     @Query("SELECT l FROM Lead l WHERE l.organizationId = :orgId " +
-           "AND l.nurtureStatus = 'ACTIVE' " +
+           "AND l.nurtureStatus = com.growlyt.module.lead.entity.NurtureStatus.ACTIVE " +
            "AND l.nurtureNextStepAt <= :now")
     List<Lead> findLeadsForNurtureProcessing(@Param("orgId") UUID organizationId, @Param("now") Instant now);
 
     /**
      * Find all leads for nurture processing (across all orgs).
      */
-    @Query("SELECT l FROM Lead l WHERE l.nurtureStatus = 'ACTIVE' AND l.nurtureNextStepAt <= :now")
+    @Query("SELECT l FROM Lead l WHERE l.nurtureStatus = com.growlyt.module.lead.entity.NurtureStatus.ACTIVE AND l.nurtureNextStepAt <= :now")
     List<Lead> findAllLeadsForNurtureProcessing(@Param("now") Instant now);
 
     /**
