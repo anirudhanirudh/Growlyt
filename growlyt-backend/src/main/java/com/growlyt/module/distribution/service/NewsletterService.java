@@ -328,6 +328,167 @@ public class NewsletterService {
     }
 
     /**
+     * Get newsletters with pagination returning PageResponse.
+     */
+    @Transactional(readOnly = true)
+    public NewsletterDto.PageResponse getNewsletters(UUID organizationId, String status, org.springframework.data.domain.PageRequest pageRequest) {
+        NewsletterDto.ListResponse listResponse = getNewsletters(organizationId, status, (Pageable) pageRequest);
+        return NewsletterDto.PageResponse.builder()
+                .items(listResponse.getItems())
+                .page(listResponse.getPage())
+                .size(listResponse.getSize())
+                .total(listResponse.getTotal())
+                .totalPages(listResponse.getTotalPages())
+                .summary(listResponse.getSummary())
+                .build();
+    }
+
+    /**
+     * Send test email (alias for sendTest).
+     */
+    @Transactional
+    public void sendTestEmail(UUID organizationId, UUID newsletterId, NewsletterDto.TestEmailRequest request) {
+        NewsletterDto.SendTestRequest sendTestRequest = NewsletterDto.SendTestRequest.builder()
+                .recipients(request.getRecipients())
+                .build();
+        sendTest(organizationId, newsletterId, sendTestRequest);
+    }
+
+    /**
+     * Cancel a scheduled newsletter.
+     */
+    @Transactional
+    public NewsletterDto.Response cancelNewsletter(UUID organizationId, UUID newsletterId) {
+        return unscheduleNewsletter(organizationId, newsletterId);
+    }
+
+    /**
+     * Get newsletter analytics.
+     */
+    @Transactional(readOnly = true)
+    public NewsletterDto.AnalyticsResponse getNewsletterAnalytics(UUID organizationId, UUID newsletterId) {
+        Newsletter newsletter = newsletterRepository.findByOrganizationIdAndId(organizationId, newsletterId)
+                .orElseThrow(() -> new ResourceNotFoundException("Newsletter not found"));
+
+        List<NewsletterSend> sends = sendRepository.findByNewsletterId(newsletterId);
+        NewsletterSend latestSend = sends.isEmpty() ? null : sends.get(sends.size() - 1);
+
+        NewsletterDto.SendMetrics metrics = latestSend != null ? NewsletterDto.SendMetrics.builder()
+                .recipientCount(latestSend.getRecipientCount())
+                .delivered(latestSend.getDelivered())
+                .bounced(latestSend.getBounced())
+                .opened(latestSend.getOpened())
+                .uniqueOpens(latestSend.getUniqueOpens())
+                .clicked(latestSend.getClicked())
+                .uniqueClicks(latestSend.getUniqueClicks())
+                .unsubscribed(latestSend.getUnsubscribed())
+                .openRate(latestSend.getOpenRate())
+                .clickRate(latestSend.getClickRate())
+                .clickToOpenRate(latestSend.getClickToOpenRate())
+                .build() : null;
+
+        return NewsletterDto.AnalyticsResponse.builder()
+                .newsletterId(newsletter.getId())
+                .name(newsletter.getName())
+                .subject(newsletter.getSubject())
+                .sentAt(newsletter.getSentAt())
+                .metrics(metrics)
+                .topLinks(List.of())
+                .openTimeline(List.of())
+                .deviceBreakdown(Map.of())
+                .locationBreakdown(Map.of())
+                .build();
+    }
+
+    /**
+     * Preview newsletter.
+     */
+    @Transactional(readOnly = true)
+    public NewsletterDto.PreviewResponse previewNewsletter(UUID organizationId, UUID newsletterId) {
+        Newsletter newsletter = newsletterRepository.findByOrganizationIdAndId(organizationId, newsletterId)
+                .orElseThrow(() -> new ResourceNotFoundException("Newsletter not found"));
+
+        return NewsletterDto.PreviewResponse.builder()
+                .html(newsletter.getContentHtml())
+                .plainText(newsletter.getContentHtml() != null ?
+                        newsletter.getContentHtml().replaceAll("<[^>]*>", "") : "")
+                .subject(newsletter.getSubject())
+                .previewText(newsletter.getPreviewText())
+                .fromName(newsletter.getFromName())
+                .fromEmail(newsletter.getFromEmail())
+                .build();
+    }
+
+    /**
+     * Get newsletter templates.
+     */
+    @Transactional(readOnly = true)
+    public List<NewsletterDto.Template> getTemplates(UUID organizationId) {
+        return List.of(
+                NewsletterDto.Template.builder()
+                        .id("basic")
+                        .name("Basic Newsletter")
+                        .description("A simple, clean newsletter layout")
+                        .category("General")
+                        .thumbnailUrl("https://via.placeholder.com/300x200")
+                        .defaultBlocks(List.of(
+                                NewsletterDto.ContentBlock.builder()
+                                        .type("heading")
+                                        .content("Newsletter Title")
+                                        .build(),
+                                NewsletterDto.ContentBlock.builder()
+                                        .type("text")
+                                        .content("Add your content here...")
+                                        .build()
+                        ))
+                        .build(),
+                NewsletterDto.Template.builder()
+                        .id("article-digest")
+                        .name("Article Digest")
+                        .description("Showcase multiple articles")
+                        .category("Content")
+                        .thumbnailUrl("https://via.placeholder.com/300x200")
+                        .defaultBlocks(List.of())
+                        .build(),
+                NewsletterDto.Template.builder()
+                        .id("announcement")
+                        .name("Product Announcement")
+                        .description("Announce new features or products")
+                        .category("Marketing")
+                        .thumbnailUrl("https://via.placeholder.com/300x200")
+                        .defaultBlocks(List.of())
+                        .build()
+        );
+    }
+
+    /**
+     * Create newsletter from website page.
+     */
+    @Transactional
+    public NewsletterDto.Response createFromPage(UUID organizationId, NewsletterDto.CreateFromPageRequest request, UUID userId) {
+        // In production, would fetch page content and convert
+        NewsletterDto.CreateRequest createRequest = NewsletterDto.CreateRequest.builder()
+                .name(request.getName())
+                .subject(request.getSubject())
+                .previewText(request.getPreviewText())
+                .emailIntegrationId(request.getEmailIntegrationId())
+                .recipientListId(request.getRecipientListId())
+                .contentBlocks(List.of(
+                        NewsletterDto.ContentBlock.builder()
+                                .type("heading")
+                                .content(request.getName())
+                                .build(),
+                        NewsletterDto.ContentBlock.builder()
+                                .type("text")
+                                .content("Content imported from page " + request.getPageId())
+                                .build()
+                ))
+                .build();
+
+        return createNewsletter(organizationId, createRequest, userId);
+    }
+
+    /**
      * Get available articles for inclusion.
      */
     @Transactional(readOnly = true)
@@ -427,7 +588,7 @@ public class NewsletterService {
             newsletterRepository.save(newsletter);
 
             auditService.log("NEWSLETTER_SENT", "newsletters", newsletter.getId(),
-                    Map.of("recipientCount", recipientCount));
+                    Map.of("recipientCount", String.valueOf(recipientCount)));
 
             log.info("Sent newsletter {} to {} recipients", newsletter.getId(), recipientCount);
         } catch (Exception e) {

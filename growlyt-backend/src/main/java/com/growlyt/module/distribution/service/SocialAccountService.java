@@ -106,6 +106,88 @@ public class SocialAccountService {
     }
 
     /**
+     * Initiate OAuth flow from request.
+     */
+    public SocialAccountDto.OAuthInitResponse initiateOAuth(UUID organizationId, SocialAccountDto.OAuthInitRequest request) {
+        SocialAccountDto.OAuthInitiateResponse response = initiateOAuth(organizationId, request.getPlatform());
+        return SocialAccountDto.OAuthInitResponse.builder()
+                .authorizationUrl(response.getAuthorizationUrl())
+                .state(response.getState())
+                .build();
+    }
+
+    /**
+     * Complete OAuth flow (alias for handleOAuthCallback).
+     */
+    @Transactional
+    public SocialAccountDto.Response completeOAuth(UUID organizationId, SocialAccountDto.OAuthCallbackRequest request, UUID userId) {
+        return handleOAuthCallback(organizationId, request, userId);
+    }
+
+    /**
+     * Update account settings.
+     */
+    @Transactional
+    public SocialAccountDto.Response updateAccount(UUID organizationId, UUID accountId, SocialAccountDto.UpdateRequest request) {
+        SocialAccount account = socialAccountRepository.findByOrganizationIdAndId(organizationId, accountId)
+                .orElseThrow(() -> new ResourceNotFoundException("Social account not found"));
+
+        if (request.getIsActive() != null) {
+            account.setIsActive(request.getIsActive());
+        }
+        if (request.getAccountName() != null) {
+            account.setAccountName(request.getAccountName());
+        }
+
+        account = socialAccountRepository.save(account);
+        log.info("Updated social account {} for org {}", accountId, organizationId);
+        return mapToResponse(account);
+    }
+
+    /**
+     * Refresh token for an account with organization validation.
+     */
+    @Transactional
+    public SocialAccountDto.TokenRefreshResponse refreshToken(UUID organizationId, UUID accountId) {
+        // Validate account belongs to organization
+        socialAccountRepository.findByOrganizationIdAndId(organizationId, accountId)
+                .orElseThrow(() -> new ResourceNotFoundException("Social account not found"));
+        return refreshToken(accountId);
+    }
+
+    /**
+     * Check health of a specific account.
+     */
+    @Transactional(readOnly = true)
+    public SocialAccountDto.AccountHealth checkAccountHealth(UUID organizationId, UUID accountId) {
+        SocialAccount account = socialAccountRepository.findByOrganizationIdAndId(organizationId, accountId)
+                .orElseThrow(() -> new ResourceNotFoundException("Social account not found"));
+
+        String status = "healthy";
+        Long daysUntilExpiry = null;
+
+        if (account.getTokenExpiresAt() != null) {
+            daysUntilExpiry = ChronoUnit.DAYS.between(Instant.now(), account.getTokenExpiresAt());
+            if (daysUntilExpiry <= 0) {
+                status = "expired";
+            } else if (daysUntilExpiry <= 7) {
+                status = "expiring_soon";
+            }
+        }
+
+        return SocialAccountDto.AccountHealth.builder()
+                .accountId(account.getId())
+                .platform(account.getPlatform())
+                .accountName(account.getAccountName())
+                .status(status)
+                .tokenExpiresAt(account.getTokenExpiresAt())
+                .daysUntilExpiry(daysUntilExpiry)
+                .lastError(null)
+                .lastSyncAt(account.getLastSyncAt())
+                .build();
+    }
+
+    /**
      * Initiate OAuth flow for a platform.
      */
     public SocialAccountDto.OAuthInitiateResponse initiateOAuth(UUID organizationId, String platform) {

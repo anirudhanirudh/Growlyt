@@ -224,6 +224,12 @@ export default function ContentRepurposingPage() {
   const [selectedSuggestion, setSelectedSuggestion] = useState<RepurposedContent | null>(null);
   const [editContent, setEditContent] = useState('');
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isGenerateDialogOpen, setIsGenerateDialogOpen] = useState(false);
+  const [generateSourceType, setGenerateSourceType] = useState<'page' | 'article' | 'manual'>('manual');
+  const [generateManualContent, setGenerateManualContent] = useState('');
+  const [generateTargetTypes, setGenerateTargetTypes] = useState<ContentTypeForRepurpose[]>(['linkedin_post', 'twitter_thread']);
+  const [generateTargetPlatforms, setGenerateTargetPlatforms] = useState<(SocialPlatform | 'newsletter')[]>(['linkedin', 'twitter']);
+  const [generateTone, setGenerateTone] = useState('professional');
 
   const { data: suggestions, isLoading: isLoadingSuggestions } = useRepurposingSuggestions({
     status: statusFilter !== 'all' ? statusFilter : undefined,
@@ -234,6 +240,39 @@ export default function ContentRepurposingPage() {
   const approveSuggestion = useApproveSuggestion();
   const rejectSuggestion = useRejectSuggestion();
   const regenerateSuggestion = useRegenerateSuggestion();
+
+  const handleGenerateContent = async () => {
+    if (generateSourceType === 'manual' && !generateManualContent.trim()) {
+      return;
+    }
+
+    await generateContent.mutateAsync({
+      sourceType: generateSourceType,
+      manualContent: generateSourceType === 'manual' ? generateManualContent : undefined,
+      targetContentTypes: generateTargetTypes,
+      targetPlatforms: generateTargetPlatforms,
+      tone: generateTone,
+    });
+
+    setIsGenerateDialogOpen(false);
+    setGenerateManualContent('');
+  };
+
+  const toggleTargetType = (type: ContentTypeForRepurpose) => {
+    setGenerateTargetTypes(prev =>
+      prev.includes(type)
+        ? prev.filter(t => t !== type)
+        : [...prev, type]
+    );
+  };
+
+  const toggleTargetPlatform = (platform: SocialPlatform | 'newsletter') => {
+    setGenerateTargetPlatforms(prev =>
+      prev.includes(platform)
+        ? prev.filter(p => p !== platform)
+        : [...prev, platform]
+    );
+  };
 
   const handleApprove = async (suggestionId: string) => {
     await approveSuggestion.mutateAsync({ suggestionId, data: {} });
@@ -267,7 +306,7 @@ export default function ContentRepurposingPage() {
             Transform your content for multiple platforms with AI
           </p>
         </div>
-        <Button className="gap-2">
+        <Button className="gap-2" onClick={() => setIsGenerateDialogOpen(true)}>
           <Wand2 className="h-4 w-4" />
           Generate Content
         </Button>
@@ -412,7 +451,7 @@ export default function ContentRepurposingPage() {
                   : `No ${statusFilter} suggestions at the moment.`}
               </p>
               {statusFilter === 'suggested' && (
-                <Button className="gap-2">
+                <Button className="gap-2" onClick={() => setIsGenerateDialogOpen(true)}>
                   <Wand2 className="h-4 w-4" />
                   Generate Content
                 </Button>
@@ -457,6 +496,140 @@ export default function ContentRepurposingPage() {
           </CardContent>
         </Card>
       </motion.div>
+
+      {/* Generate Content Dialog */}
+      <Dialog open={isGenerateDialogOpen} onOpenChange={setIsGenerateDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Wand2 className="h-5 w-5" />
+              Generate Content
+            </DialogTitle>
+            <DialogDescription>
+              Transform your content into platform-specific posts with AI
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-6">
+            {/* Source Type */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Content Source</label>
+              <Tabs value={generateSourceType} onValueChange={(v) => setGenerateSourceType(v as 'page' | 'article' | 'manual')}>
+                <TabsList className="w-full">
+                  <TabsTrigger value="manual" className="flex-1">Manual Input</TabsTrigger>
+                  <TabsTrigger value="article" className="flex-1">From Article</TabsTrigger>
+                  <TabsTrigger value="page" className="flex-1">From Page</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+
+            {/* Manual Content Input */}
+            {generateSourceType === 'manual' && (
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Content to Repurpose</label>
+                <Textarea
+                  value={generateManualContent}
+                  onChange={(e) => setGenerateManualContent(e.target.value)}
+                  placeholder="Paste your blog post, article, or any content you want to repurpose for social media..."
+                  className="min-h-[150px]"
+                />
+              </div>
+            )}
+
+            {generateSourceType !== 'manual' && (
+              <div className="rounded-lg border border-dashed p-6 text-center">
+                <p className="text-sm text-muted-foreground">
+                  {generateSourceType === 'article'
+                    ? 'Article selection coming soon. Use manual input for now.'
+                    : 'Page selection coming soon. Use manual input for now.'}
+                </p>
+              </div>
+            )}
+
+            {/* Target Content Types */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Target Content Types</label>
+              <div className="flex flex-wrap gap-2">
+                {(Object.entries(contentTypeLabels) as [ContentTypeForRepurpose, string][]).map(([type, label]) => (
+                  <Badge
+                    key={type}
+                    variant={generateTargetTypes.includes(type) ? 'default' : 'outline'}
+                    className="cursor-pointer"
+                    onClick={() => toggleTargetType(type)}
+                  >
+                    {generateTargetTypes.includes(type) && <Check className="h-3 w-3 mr-1" />}
+                    {label}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            {/* Target Platforms */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Target Platforms</label>
+              <div className="flex flex-wrap gap-2">
+                {(['linkedin', 'twitter', 'facebook', 'instagram', 'newsletter'] as const).map((platform) => {
+                  const Icon = platformIcons[platform] || FileText;
+                  return (
+                    <Badge
+                      key={platform}
+                      variant={generateTargetPlatforms.includes(platform) ? 'default' : 'outline'}
+                      className="cursor-pointer"
+                      onClick={() => toggleTargetPlatform(platform)}
+                    >
+                      {generateTargetPlatforms.includes(platform) && <Check className="h-3 w-3 mr-1" />}
+                      <Icon className="h-3 w-3 mr-1" />
+                      {platform.charAt(0).toUpperCase() + platform.slice(1)}
+                    </Badge>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Tone */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Tone</label>
+              <Select value={generateTone} onValueChange={setGenerateTone}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select tone" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="professional">Professional</SelectItem>
+                  <SelectItem value="casual">Casual</SelectItem>
+                  <SelectItem value="friendly">Friendly</SelectItem>
+                  <SelectItem value="informative">Informative</SelectItem>
+                  <SelectItem value="humorous">Humorous</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsGenerateDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={handleGenerateContent}
+              disabled={
+                generateContent.isPending ||
+                (generateSourceType === 'manual' && !generateManualContent.trim()) ||
+                generateTargetTypes.length === 0 ||
+                generateTargetPlatforms.length === 0
+              }
+            >
+              {generateContent.isPending ? (
+                <>
+                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                  Generating...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4 mr-2" />
+                  Generate
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>

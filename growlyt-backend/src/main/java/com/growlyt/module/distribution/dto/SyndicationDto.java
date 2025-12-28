@@ -213,4 +213,133 @@ public class SyndicationDto {
         private long total;
         private int totalPages;
     }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Create channel request")
+    public static class CreateChannelRequest {
+        @NotNull(message = "Channel name is required")
+        private String name;
+
+        @NotNull(message = "Channel type is required")
+        private String channelType; // medium, linkedin, haro, custom
+
+        private String domain;
+        private String description;
+        private String requirements;
+        private String submissionMethod;
+        private Integer typicalResponseDays;
+        private Integer domainAuthority;
+        private Boolean supportsCanonical;
+        private String logoUrl;
+        private Boolean isActive;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Update channel request")
+    public static class UpdateChannelRequest {
+        private String name;
+        private String domain;
+        private String description;
+        private String requirements;
+        private String submissionMethod;
+        private Integer typicalResponseDays;
+        private Integer domainAuthority;
+        private Boolean supportsCanonical;
+        private String logoUrl;
+        private Boolean isActive;
+    }
+
+    /**
+     * Paginated submissions response.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Paginated submission response")
+    public static class SubmissionPageResponse {
+        private List<SubmissionResponse> items;
+        private int page;
+        private int size;
+        private long total;
+        private int totalPages;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Submit content request")
+    public static class SubmitRequest {
+        @NotNull(message = "Channel IDs are required")
+        private List<UUID> channelIds;
+
+        @NotNull(message = "Article ID is required")
+        private UUID articleId;
+
+        private String submissionType; // republish, pitch, response
+        private String title;
+        private String content;
+        private String pitchText;
+        private String canonicalUrl;
+        private String notes;
+    }
+
+    /**
+     * Alias for SyndicationSummary used by controller.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Syndication summary response")
+    public static class SummaryResponse {
+        private int totalChannels;
+        private int pendingSubmissions;
+        private int publishedSubmissions;
+        private int rejectedSubmissions;
+        private int totalTrafficGenerated;
+        private int totalBacklinksGained;
+        private List<ChannelStats> channelStats;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "HARO response result")
+    public static class HaroResponse {
+        private String queryId;
+        private boolean success;
+        private String responseId;
+        private String status;
+        private String message;
+        private Instant submittedAt;
+    }
+
+    /**
+     * Alias for LinkedInArticleRequest used by controller.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "LinkedIn publish request")
+    public static class LinkedInPublishRequest {
+        @NotNull(message = "Article ID is required")
+        private UUID articleId;
+
+        @NotNull(message = "Social account ID is required")
+        private UUID socialAccountId;
+
+        private String title;
+        private String content;
+        private String canonicalUrl;
+    }
 }

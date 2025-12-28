@@ -178,4 +178,116 @@ public class NewsletterDto {
         private String publishedDate;
         private String url;
     }
+
+    /**
+     * Paginated newsletters response.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Paginated newsletter response")
+    public static class PageResponse {
+        private List<Response> items;
+        private int page;
+        private int size;
+        private long total;
+        private int totalPages;
+        private Summary summary;
+    }
+
+    /**
+     * Alias for SendTestRequest used by controller.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Test email request")
+    public static class TestEmailRequest {
+        private List<String> recipients;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Newsletter analytics response")
+    public static class AnalyticsResponse {
+        private UUID newsletterId;
+        private String name;
+        private String subject;
+        private Instant sentAt;
+        private SendMetrics metrics;
+        private List<ClickDetail> topLinks;
+        private List<OpenTimeline> openTimeline;
+        private Map<String, Integer> deviceBreakdown;
+        private Map<String, Integer> locationBreakdown;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Click detail")
+    public static class ClickDetail {
+        private String url;
+        private int clicks;
+        private int uniqueClicks;
+        private BigDecimal clickRate;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Open timeline data point")
+    public static class OpenTimeline {
+        private Instant timestamp;
+        private int opens;
+        private int cumulativeOpens;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Newsletter preview response")
+    public static class PreviewResponse {
+        private String html;
+        private String plainText;
+        private String subject;
+        private String previewText;
+        private String fromName;
+        private String fromEmail;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Newsletter template")
+    public static class Template {
+        private String id;
+        private String name;
+        private String description;
+        private String category;
+        private String thumbnailUrl;
+        private List<ContentBlock> defaultBlocks;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Create newsletter from page request")
+    public static class CreateFromPageRequest {
+        private UUID pageId;
+        private String name;
+        private String subject;
+        private String previewText;
+        private UUID emailIntegrationId;
+        private String recipientListId;
+        private String templateId;
+    }
 }

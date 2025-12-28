@@ -301,7 +301,7 @@ class SocialAccountServiceTest {
 
             SocialAccountDto.TokenRefreshResponse result = socialAccountService.refreshToken(accountId);
 
-            assertThat(result.getSuccess()).isFalse();
+            assertThat(result.isSuccess()).isFalse();
             assertThat(result.getErrorMessage()).contains("No refresh token available");
         }
 

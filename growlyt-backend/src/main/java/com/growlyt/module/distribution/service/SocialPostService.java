@@ -149,7 +149,7 @@ public class SocialPostService {
 
         // Generate link preview if link is provided
         if (request.getLinkUrl() != null && !request.getLinkUrl().isBlank()) {
-            post.setLinkPreview(generateLinkPreview(request.getLinkUrl()));
+            post.setLinkPreview(generateLinkPreviewMap(request.getLinkUrl()));
         }
 
         post = socialPostRepository.save(post);
@@ -221,7 +221,7 @@ public class SocialPostService {
         }
         if (request.getLinkUrl() != null) {
             post.setLinkUrl(request.getLinkUrl());
-            post.setLinkPreview(generateLinkPreview(request.getLinkUrl()));
+            post.setLinkPreview(generateLinkPreviewMap(request.getLinkUrl()));
         }
         if (request.getHashtags() != null) {
             post.setHashtags(request.getHashtags());
@@ -318,6 +318,149 @@ public class SocialPostService {
     }
 
     /**
+     * Get calendar view with date range and platform filter.
+     */
+    @Transactional(readOnly = true)
+    public SocialPostDto.CalendarResponse getCalendarView(UUID organizationId, LocalDate startDate, LocalDate endDate, String platform) {
+        Instant start = startDate.atStartOfDay(ZoneOffset.UTC).toInstant();
+        Instant end = endDate.atTime(23, 59, 59).toInstant(ZoneOffset.UTC);
+
+        List<SocialPost> posts = socialPostRepository.findScheduledPostsInRange(organizationId, start, end);
+
+        // Filter by platform if specified
+        if (platform != null && !platform.isBlank()) {
+            posts = posts.stream().filter(p -> platform.equalsIgnoreCase(p.getPlatform())).toList();
+        }
+
+        // Group by day
+        Map<LocalDate, List<SocialPost>> postsByDay = posts.stream()
+                .collect(Collectors.groupingBy(post ->
+                        LocalDate.ofInstant(post.getScheduledAt(), ZoneOffset.UTC)));
+
+        List<SocialPostDto.CalendarDay> days = new ArrayList<>();
+        LocalDate current = startDate;
+        while (!current.isAfter(endDate)) {
+            List<SocialPost> dayPosts = postsByDay.getOrDefault(current, List.of());
+            days.add(SocialPostDto.CalendarDay.builder()
+                    .date(current.toString())
+                    .dayOfMonth(current.getDayOfMonth())
+                    .postCount(dayPosts.size())
+                    .posts(dayPosts.stream()
+                            .map(post -> mapToResponse(post, organizationId))
+                            .toList())
+                    .build());
+            current = current.plusDays(1);
+        }
+
+        return SocialPostDto.CalendarResponse.builder()
+                .startDate(startDate.toString())
+                .endDate(endDate.toString())
+                .days(days)
+                .build();
+    }
+
+    /**
+     * Get paginated posts as PageResponse.
+     */
+    @Transactional(readOnly = true)
+    public SocialPostDto.PageResponse getPosts(UUID organizationId, String status, String platform, PageRequest pageRequest) {
+        SocialPostDto.ListResponse listResponse = getPosts(organizationId, status, platform, (Pageable) pageRequest);
+        return SocialPostDto.PageResponse.builder()
+                .items(listResponse.getItems())
+                .pagination(listResponse.getPagination())
+                .summary(listResponse.getSummary())
+                .build();
+    }
+
+    /**
+     * Publish a post immediately.
+     */
+    @Transactional
+    public SocialPostDto.Response publishNow(UUID organizationId, UUID postId) {
+        SocialPost post = socialPostRepository.findByOrganizationIdAndId(organizationId, postId)
+                .orElseThrow(() -> new ResourceNotFoundException("Post not found"));
+
+        if ("published".equals(post.getStatus())) {
+            throw new BusinessException("Post is already published");
+        }
+
+        post.setStatus("publishing");
+        post = socialPostRepository.save(post);
+        publishPost(post);
+        post = socialPostRepository.findById(postId).orElse(post);
+
+        log.info("Published post {} immediately", postId);
+        return mapToResponse(post, organizationId);
+    }
+
+    /**
+     * Retry a failed post.
+     */
+    @Transactional
+    public SocialPostDto.Response retryPost(UUID organizationId, UUID postId) {
+        SocialPost post = socialPostRepository.findByOrganizationIdAndId(organizationId, postId)
+                .orElseThrow(() -> new ResourceNotFoundException("Post not found"));
+
+        if (!"failed".equals(post.getStatus())) {
+            throw new BusinessException("Only failed posts can be retried");
+        }
+
+        post.setStatus("publishing");
+        post.setFailureReason(null);
+        post = socialPostRepository.save(post);
+        publishPost(post);
+        post = socialPostRepository.findById(postId).orElse(post);
+
+        log.info("Retried failed post {}", postId);
+        return mapToResponse(post, organizationId);
+    }
+
+    /**
+     * Preview post on a platform.
+     */
+    @Transactional(readOnly = true)
+    public SocialPostDto.PreviewResponse previewPost(SocialPostDto.PreviewRequest request) {
+        SocialAccount account = socialAccountRepository.findById(request.getSocialAccountId())
+                .orElse(null);
+
+        int charLimit = getCharacterLimit(account != null ? account.getPlatform() : "twitter");
+        int charCount = request.getContent() != null ? request.getContent().length() : 0;
+        List<String> errors = new ArrayList<>();
+        if (charCount > charLimit) {
+            errors.add("Content exceeds character limit of " + charLimit);
+        }
+
+        SocialPostDto.LinkPreviewResponse linkPreview = null;
+        if (request.getLinkUrl() != null && !request.getLinkUrl().isBlank()) {
+            linkPreview = generateLinkPreview(request.getLinkUrl());
+        }
+
+        return SocialPostDto.PreviewResponse.builder()
+                .platform(account != null ? account.getPlatform() : "unknown")
+                .platformIcon(account != null ? account.getPlatform().toLowerCase() : "unknown")
+                .accountName(account != null ? account.getAccountName() : "Account")
+                .accountHandle(account != null ? account.getAccountHandle() : "@unknown")
+                .profileImageUrl(account != null ? account.getProfileImageUrl() : null)
+                .previewHtml("<div class='preview'>" + (request.getContent() != null ? request.getContent() : "") + "</div>")
+                .characterCount(charCount)
+                .characterLimit(charLimit)
+                .isValid(errors.isEmpty())
+                .validationErrors(errors)
+                .linkPreview(linkPreview)
+                .build();
+    }
+
+    private int getCharacterLimit(String platform) {
+        return switch (platform.toLowerCase()) {
+            case "twitter" -> 280;
+            case "linkedin" -> 3000;
+            case "facebook" -> 63206;
+            case "instagram" -> 2200;
+            default -> 500;
+        };
+    }
+
+    /**
      * Get upcoming posts.
      */
     @Transactional(readOnly = true)
@@ -399,7 +542,7 @@ public class SocialPostService {
     }
 
     /**
-     * Generate link preview.
+     * Generate link preview as DTO.
      */
     public SocialPostDto.LinkPreviewResponse generateLinkPreview(String url) {
         // In production, this would fetch actual metadata from the URL
@@ -410,6 +553,20 @@ public class SocialPostService {
                 .image("https://via.placeholder.com/1200x630")
                 .siteName(extractDomain(url))
                 .build();
+    }
+
+    /**
+     * Generate link preview as Map for entity storage.
+     */
+    private Map<String, String> generateLinkPreviewMap(String url) {
+        SocialPostDto.LinkPreviewResponse preview = generateLinkPreview(url);
+        Map<String, String> map = new HashMap<>();
+        if (preview.getUrl() != null) map.put("url", preview.getUrl());
+        if (preview.getTitle() != null) map.put("title", preview.getTitle());
+        if (preview.getDescription() != null) map.put("description", preview.getDescription());
+        if (preview.getImage() != null) map.put("image", preview.getImage());
+        if (preview.getSiteName() != null) map.put("siteName", preview.getSiteName());
+        return map;
     }
 
     /**
@@ -610,11 +767,4 @@ public class SocialPostService {
                 .build();
     }
 
-    private Map<String, String> generateLinkPreview(String url) {
-        return Map.of(
-                "title", "Link Preview",
-                "description", "Preview description",
-                "image", "https://via.placeholder.com/1200x630"
-        );
-    }
 }

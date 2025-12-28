@@ -264,6 +264,9 @@ export const citationApi = {
     fetchApi<NapAuditResult>(`/organizations/${orgId}/local-seo/citations/nap-audit`, {
       method: 'POST',
     }),
+
+  getLatestNapAudit: (orgId: string) =>
+    fetchApi<NapAuditResult>(`/organizations/${orgId}/local-seo/citations/nap-audit/latest`),
 };
 
 // ============================================

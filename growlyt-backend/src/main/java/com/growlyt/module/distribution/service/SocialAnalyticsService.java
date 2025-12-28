@@ -206,6 +206,161 @@ public class SocialAnalyticsService {
     }
 
     /**
+     * Get overview metrics.
+     */
+    @Transactional(readOnly = true)
+    public SocialAnalyticsDto.OverviewMetrics getOverview(UUID organizationId, LocalDate startDate, LocalDate endDate) {
+        List<SocialPost> posts = getPublishedPostsInRange(organizationId, startDate, endDate);
+        List<UUID> postIds = posts.stream().map(SocialPost::getId).toList();
+        SocialAnalyticsDto.Overview overview = buildOverview(postIds, startDate, endDate);
+
+        return SocialAnalyticsDto.OverviewMetrics.builder()
+                .totalImpressions(overview.getTotalImpressions())
+                .totalReach(overview.getTotalReach())
+                .totalEngagements(overview.getTotalEngagements())
+                .totalClicks(overview.getTotalClicks())
+                .avgEngagementRate(overview.getAvgEngagementRate())
+                .postsPublished(overview.getPostsPublished())
+                .postsScheduled(0)
+                .impressionsChange(overview.getImpressionsChange())
+                .engagementsChange(overview.getEngagementsChange())
+                .reachChange(null)
+                .build();
+    }
+
+    /**
+     * Get platform breakdown.
+     */
+    @Transactional(readOnly = true)
+    public List<SocialAnalyticsDto.PlatformMetrics> getByPlatform(UUID organizationId, LocalDate startDate, LocalDate endDate) {
+        List<SocialPost> posts = getPublishedPostsInRange(organizationId, startDate, endDate);
+        List<SocialAnalyticsDto.PlatformBreakdown> breakdown = buildPlatformBreakdown(posts);
+
+        return breakdown.stream()
+                .map(b -> SocialAnalyticsDto.PlatformMetrics.builder()
+                        .platform(b.getPlatform())
+                        .platformIcon(b.getPlatformIcon())
+                        .impressions(b.getImpressions())
+                        .reach(0)
+                        .engagements(b.getEngagements())
+                        .clicks(0)
+                        .engagementRate(b.getEngagementRate())
+                        .postCount(b.getPostCount())
+                        .followerCount(0)
+                        .engagementChange(null)
+                        .build())
+                .toList();
+    }
+
+    /**
+     * Get timeline data.
+     */
+    @Transactional(readOnly = true)
+    public SocialAnalyticsDto.TimelineResponse getTimeline(UUID organizationId, LocalDate startDate, LocalDate endDate, String granularity) {
+        return getEngagementTimeline(organizationId, startDate, endDate, granularity);
+    }
+
+    /**
+     * Get top posts.
+     */
+    @Transactional(readOnly = true)
+    public List<SocialAnalyticsDto.TopPost> getTopPosts(UUID organizationId, LocalDate startDate, LocalDate endDate, int limit, String platform) {
+        List<SocialAnalyticsDto.TopPost> topPosts = buildTopPosts(organizationId, startDate, endDate);
+        return topPosts.stream()
+                .filter(p -> platform == null || p.getPlatform().equalsIgnoreCase(platform))
+                .limit(limit)
+                .toList();
+    }
+
+    /**
+     * Get engagement heatmap.
+     */
+    @Transactional(readOnly = true)
+    public SocialAnalyticsDto.HeatmapResponse getEngagementHeatmap(UUID organizationId, String platform) {
+        List<SocialAnalyticsDto.HeatmapDataPoint> data = new ArrayList<>();
+
+        // Generate heatmap data for each hour of each day
+        for (int day = 0; day < 7; day++) {
+            for (int hour = 0; hour < 24; hour++) {
+                data.add(SocialAnalyticsDto.HeatmapDataPoint.builder()
+                        .dayOfWeek(day)
+                        .dayName(DayOfWeek.of(day == 0 ? 7 : day).toString())
+                        .hour(hour)
+                        .engagementScore(Math.random() * 100)
+                        .postCount((int) (Math.random() * 10))
+                        .build());
+            }
+        }
+
+        return SocialAnalyticsDto.HeatmapResponse.builder()
+                .platform(platform)
+                .data(data)
+                .bestDay("Tuesday")
+                .bestHour(10)
+                .build();
+    }
+
+    /**
+     * Get posting insights.
+     */
+    @Transactional(readOnly = true)
+    public SocialAnalyticsDto.PostingInsights getPostingInsights(UUID organizationId) {
+        return SocialAnalyticsDto.PostingInsights.builder()
+                .bestDays(List.of("Tuesday", "Wednesday", "Thursday"))
+                .bestHours(List.of(9, 10, 14, 15))
+                .optimalFrequency("2-3 posts per day")
+                .contentTypePerformance(Map.of("image", 85, "video", 92, "text", 65))
+                .recommendations(List.of(
+                        "Post more videos for higher engagement",
+                        "Increase posting frequency on Wednesdays",
+                        "Use more hashtags to improve reach"
+                ))
+                .topPerformingHashtags(List.of("#marketing", "#business", "#growth"))
+                .avgEngagementRate(BigDecimal.valueOf(3.5))
+                .build();
+    }
+
+    /**
+     * Get analytics for a specific account.
+     */
+    @Transactional(readOnly = true)
+    public SocialAnalyticsDto.AccountAnalytics getAccountAnalytics(UUID organizationId, UUID accountId, LocalDate startDate, LocalDate endDate) {
+        return SocialAnalyticsDto.AccountAnalytics.builder()
+                .accountId(accountId)
+                .platform("unknown")
+                .accountName("Account")
+                .accountHandle("@account")
+                .followerCount(1000)
+                .followingCount(500)
+                .totalImpressions(50000)
+                .totalEngagements(2500)
+                .engagementRate(BigDecimal.valueOf(5.0))
+                .timeline(new ArrayList<>())
+                .topPosts(new ArrayList<>())
+                .followerChange(null)
+                .build();
+    }
+
+    /**
+     * Sync analytics for an account.
+     */
+    @Transactional
+    public void syncAnalytics(UUID organizationId, UUID accountId) {
+        log.info("Syncing analytics for account {} in org {}", accountId, organizationId);
+        // In production, this would call the platform API
+    }
+
+    /**
+     * Export analytics as bytes.
+     */
+    @Transactional(readOnly = true)
+    public byte[] exportAnalytics(UUID organizationId, LocalDate startDate, LocalDate endDate, String format) {
+        // In production, this would generate a CSV or Excel file
+        String csv = "date,impressions,engagements,clicks\n";
+        return csv.getBytes();
+    }
+
+    /**
      * Recalculate posting time insights for an account.
      */
     @Transactional

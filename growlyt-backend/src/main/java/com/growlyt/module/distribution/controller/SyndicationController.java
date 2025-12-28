@@ -139,7 +139,7 @@ public class SyndicationController {
     @Operation(summary = "Get syndication summary", description = "Get summary of syndication activity")
     public ResponseEntity<SyndicationDto.SummaryResponse> getSummary(
             @PathVariable UUID organizationId) {
-        return ResponseEntity.ok(syndicationService.getSummary(organizationId));
+        return ResponseEntity.ok(syndicationService.getSyndicationSummary(organizationId));
     }
 
     @GetMapping("/haro")

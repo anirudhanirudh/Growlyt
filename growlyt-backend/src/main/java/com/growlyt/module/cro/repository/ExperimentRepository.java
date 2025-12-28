@@ -38,9 +38,9 @@ public interface ExperimentRepository extends JpaRepository<Experiment, UUID> {
     @Query("SELECT COUNT(e) FROM Experiment e WHERE e.organizationId = :orgId AND e.status = :status")
     long countByOrganizationIdAndStatus(@Param("orgId") UUID organizationId, @Param("status") ExperimentStatus status);
 
-    @Query("SELECT e FROM Experiment e WHERE e.websiteId = :websiteId AND e.status = 'RUNNING' " +
-           "AND (e.targetPages IS NULL OR e.targetPages = '[]' OR " +
-           "jsonb_exists(CAST(e.targetPages AS text)::jsonb, :pageUrl))")
+    @Query(value = "SELECT * FROM experiments e WHERE e.website_id = :websiteId AND e.status = 'RUNNING' " +
+           "AND (e.target_pages IS NULL OR e.target_pages::text = '[]' OR " +
+           "e.target_pages::jsonb @> to_jsonb(:pageUrl::text))", nativeQuery = true)
     List<Experiment> findActiveExperimentsForPage(@Param("websiteId") UUID websiteId, @Param("pageUrl") String pageUrl);
 
     boolean existsByWebsiteIdAndNameAndStatusNot(UUID websiteId, String name, ExperimentStatus status);

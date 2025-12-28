@@ -89,7 +89,7 @@ public class SocialAccountController {
     @PostMapping("/{accountId}/refresh-token")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'DISTRIBUTION_WRITE')")
     @Operation(summary = "Refresh access token", description = "Manually refresh the access token for an account")
-    public ResponseEntity<SocialAccountDto.Response> refreshToken(
+    public ResponseEntity<SocialAccountDto.TokenRefreshResponse> refreshToken(
             @PathVariable UUID organizationId,
             @PathVariable UUID accountId) {
         return ResponseEntity.ok(socialAccountService.refreshToken(organizationId, accountId));

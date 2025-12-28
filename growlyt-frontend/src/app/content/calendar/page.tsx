@@ -304,7 +304,7 @@ export default function ContentCalendarPage() {
                       </SelectItem>
                     ))}
                     {draftArticles.length === 0 && (
-                      <SelectItem value="" disabled>
+                      <SelectItem value="__empty__" disabled>
                         No draft articles available
                       </SelectItem>
                     )}
@@ -325,7 +325,7 @@ export default function ContentCalendarPage() {
                       </SelectItem>
                     ))}
                     {approvedBriefs.length === 0 && (
-                      <SelectItem value="" disabled>
+                      <SelectItem value="__empty__" disabled>
                         No approved briefs available
                       </SelectItem>
                     )}

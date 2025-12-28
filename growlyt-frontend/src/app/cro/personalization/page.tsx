@@ -78,7 +78,6 @@ import {
   useTogglePersonalizationRule,
   useDeletePersonalizationRule,
   useReorderPersonalizationRules,
-  usePersonalizationSegments,
 } from '@/hooks/useCro';
 import { cn, formatNumber, formatPercent, formatDate } from '@/lib/utils';
 import type { PersonalizationRule, RuleCondition, PersonalizationChange } from '@/types/cro';

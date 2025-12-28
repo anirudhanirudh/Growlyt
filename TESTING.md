@@ -1,6 +1,6 @@
 # Growlyt Manual Testing Guide
 
-This document provides comprehensive manual testing instructions for the completed Foundation (01), Onboarding (02), Website Engine (03), Content Engine (04), SEO Engine (05), Lead Management (06), and Competitor Intelligence (07) stories.
+This document provides comprehensive manual testing instructions for the completed Foundation (01), Onboarding (02), Website Engine (03), Content Engine (04), SEO Engine (05), Lead Management (06), Competitor Intelligence (07), CRO Engine (08), Local SEO (09), and Distribution (10) stories.
 
 ---
 
@@ -22,6 +22,12 @@ This document provides comprehensive manual testing instructions for the complet
 14. [Lead Management Test Checklist](#14-lead-management-test-checklist)
 15. [Competitor Intelligence Story Testing](#15-competitor-intelligence-story-testing)
 16. [Competitor Intelligence Test Checklist](#16-competitor-intelligence-test-checklist)
+17. [CRO Engine Story Testing](#17-cro-engine-story-testing)
+18. [CRO Engine Test Checklist](#18-cro-engine-test-checklist)
+19. [Local SEO Story Testing](#19-local-seo-story-testing)
+20. [Local SEO Test Checklist](#20-local-seo-test-checklist)
+21. [Distribution Story Testing](#21-distribution-story-testing)
+22. [Distribution Test Checklist](#22-distribution-test-checklist)
 
 ---
 
@@ -3637,6 +3643,1875 @@ curl -X POST http://localhost:8080/api/v1/organizations/{orgId}/competitors/comp
 
 ---
 
+## 17. CRO Engine Story Testing
+
+### 17.1 CRO Dashboard Testing
+
+**Test Objective:** Verify the CRO dashboard displays key metrics and provides access to all CRO features.
+
+#### Steps:
+
+1. **Navigate to CRO Dashboard**
+   - Open http://localhost:3000/cro
+   - **Expected:** Dashboard loads with overview metrics
+
+2. **Verify Dashboard Metrics**
+   - Check Active Experiments count
+   - Check Overall Conversion Rate
+   - Check Tests Running indicator
+   - Check Improvement metrics
+   - **Expected:** All metrics display with real or placeholder data
+
+3. **Verify Quick Actions**
+   - Click "Create Experiment" button
+   - **Expected:** Navigates to experiment creation page
+   - Return to dashboard
+   - Click "View Heatmaps" link
+   - **Expected:** Navigates to heatmap viewer
+
+### 17.2 A/B Experiment Testing
+
+**Test Objective:** Verify complete experiment lifecycle from creation to winner declaration.
+
+#### Steps:
+
+1. **Create New Experiment**
+   - Navigate to http://localhost:3000/cro/experiments/new
+   - Fill in experiment details:
+     ```
+     Name: Homepage CTA Test
+     Description: Testing button color variations
+     Page URL: /landing
+     Goal: Click on signup button
+     ```
+   - **Expected:** Form validates inputs
+
+2. **Add Variants**
+   - Control variant is pre-created
+   - Click "Add Variant"
+   - Configure variant:
+     ```
+     Name: Red Button
+     Traffic Allocation: 50%
+     Changes: {"selector": ".cta-button", "property": "backgroundColor", "value": "#ff0000"}
+     ```
+   - **Expected:** Variant added, traffic allocation adjusts
+
+3. **Save as Draft**
+   - Click "Save Draft"
+   - **Expected:** Experiment saved with DRAFT status
+
+4. **Start Experiment**
+   - Click "Start Experiment"
+   - **Expected:** Status changes to RUNNING, start date set
+
+5. **View Running Experiment**
+   - Navigate to experiment details
+   - **Expected:** Shows variant performance, visitor counts, conversion rates
+
+6. **Check Statistical Significance**
+   - View results section
+   - **Expected:** Shows significance percentage, confidence interval
+
+7. **Declare Winner**
+   - When significance reaches 95%+
+   - Click "Declare Winner"
+   - Select winning variant
+   - **Expected:** Experiment status changes to COMPLETED
+
+### 17.3 Heatmap Testing
+
+**Test Objective:** Verify heatmap data collection and visualization.
+
+#### Steps:
+
+1. **Navigate to Heatmaps**
+   - Open http://localhost:3000/cro/heatmaps
+   - **Expected:** Page list with heatmap availability
+
+2. **Select Page for Heatmap**
+   - Choose a tracked page
+   - **Expected:** Heatmap viewer loads
+
+3. **View Click Heatmap**
+   - Select "Click" heatmap type
+   - **Expected:** Click density overlay displays on page
+
+4. **View Scroll Heatmap**
+   - Select "Scroll" heatmap type
+   - **Expected:** Scroll depth gradient displays
+
+5. **View Attention Heatmap**
+   - Select "Attention" heatmap type
+   - **Expected:** Time-on-element overlay displays
+
+6. **Filter by Device**
+   - Select "Desktop" filter
+   - **Expected:** Heatmap updates for desktop visitors
+   - Select "Mobile" filter
+   - **Expected:** Heatmap updates for mobile visitors
+
+7. **Filter by Date Range**
+   - Select last 7 days
+   - **Expected:** Heatmap data filters to date range
+
+### 17.4 Session Recording Testing
+
+**Test Objective:** Verify session recording capture and playback.
+
+#### Steps:
+
+1. **Navigate to Recordings**
+   - Open http://localhost:3000/cro/recordings
+   - **Expected:** Session list displays
+
+2. **Filter Recordings**
+   - Filter by date range
+   - Filter by page
+   - Filter by device
+   - **Expected:** List filters correctly
+
+3. **View Recording Details**
+   - Click on a recording
+   - **Expected:** Recording metadata displays (duration, pages viewed, events)
+
+4. **Play Recording**
+   - Click "Play" button
+   - **Expected:** Session playback starts with DOM reconstruction
+
+5. **Playback Controls**
+   - Pause/Resume playback
+   - Adjust playback speed (1x, 2x, 4x)
+   - Skip to specific event
+   - **Expected:** Controls work correctly
+
+6. **View Frustration Events**
+   - Check frustration indicators
+   - **Expected:** Rage clicks, rapid navigation highlighted
+
+### 17.5 Personalization Rules Testing
+
+**Test Objective:** Verify personalization rule creation and evaluation.
+
+#### Steps:
+
+1. **Navigate to Personalization**
+   - Open http://localhost:3000/cro/personalization
+   - **Expected:** Rules list displays
+
+2. **Create New Rule**
+   - Click "Create Rule"
+   - Fill in details:
+     ```
+     Name: Returning Visitor Welcome
+     Segment: Returning Visitors
+     Condition: visit_count > 1
+     Action: Show personalized welcome message
+     Priority: 10
+     ```
+   - **Expected:** Rule created successfully
+
+3. **Configure Conditions**
+   - Add multiple conditions:
+     - Device type = Desktop
+     - Referrer contains "google"
+   - **Expected:** Conditions saved correctly
+
+4. **Set Schedule**
+   - Enable date-based scheduling
+   - Set start and end dates
+   - **Expected:** Schedule saved
+
+5. **Activate Rule**
+   - Toggle rule active
+   - **Expected:** Rule status changes to active
+
+6. **View Rule Performance**
+   - Check impressions and conversions
+   - **Expected:** Metrics display for active rules
+
+### 17.6 Form Analytics Testing
+
+**Test Objective:** Verify form performance tracking and analysis.
+
+#### Steps:
+
+1. **Navigate to Form Analytics**
+   - Open http://localhost:3000/cro/forms
+   - **Expected:** Forms list with metrics
+
+2. **View Form Performance**
+   - Select a form
+   - **Expected:** Overall completion rate displays
+
+3. **View Field Analysis**
+   - Check per-field metrics
+   - **Expected:** Shows:
+     - Time spent per field
+     - Drop-off rate per field
+     - Error rate per field
+
+4. **View Drop-off Funnel**
+   - Check funnel visualization
+   - **Expected:** Visual representation of form abandonment
+
+5. **Identify Problem Fields**
+   - View fields with high drop-off
+   - **Expected:** Problem fields highlighted
+
+### 17.7 CRO Recommendations Testing
+
+**Test Objective:** Verify AI-generated CRO recommendations.
+
+#### Steps:
+
+1. **Navigate to Recommendations**
+   - Open http://localhost:3000/cro/recommendations
+   - **Expected:** Recommendations list displays
+
+2. **Filter Recommendations**
+   - Filter by impact level
+   - Filter by type
+   - **Expected:** List filters correctly
+
+3. **View Recommendation Details**
+   - Click on a recommendation
+   - **Expected:** Shows:
+     - Description
+     - Evidence/data supporting it
+     - Suggested changes
+     - Expected impact
+
+4. **Accept Recommendation**
+   - Click "Accept"
+   - **Expected:** Status changes, may create experiment
+
+5. **Dismiss Recommendation**
+   - Click "Dismiss"
+   - Provide reason
+   - **Expected:** Recommendation dismissed with reason
+
+### 17.8 CRO API Testing Commands
+
+```bash
+# Set your auth token
+TOKEN="your-jwt-token"
+ORG_ID="your-org-id"
+WEBSITE_ID="your-website-id"
+
+# === EXPERIMENTS ===
+
+# List experiments
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/websites/$WEBSITE_ID/experiments"
+
+# Create experiment
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/websites/$WEBSITE_ID/experiments" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Homepage CTA Test",
+    "description": "Testing button color variations",
+    "pageUrl": "/landing",
+    "goalType": "CLICK",
+    "goalSelector": ".cta-button"
+  }'
+
+# Add variant
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/experiments/{expId}/variants" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Red Button",
+    "trafficAllocation": 50,
+    "changes": [{"selector": ".cta-button", "property": "backgroundColor", "value": "#ff0000"}]
+  }'
+
+# Start experiment
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/experiments/{expId}/start" \
+  -H "Authorization: Bearer $TOKEN"
+
+# Get experiment results
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/experiments/{expId}/results"
+
+# Declare winner
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/experiments/{expId}/winner" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"winningVariantId": "variant-uuid"}'
+
+# Pause experiment
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/experiments/{expId}/pause" \
+  -H "Authorization: Bearer $TOKEN"
+
+# === HEATMAPS ===
+
+# Get heatmap data for page
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/websites/$WEBSITE_ID/heatmaps?pageUrl=/landing&type=CLICK"
+
+# Get heatmap with filters
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/websites/$WEBSITE_ID/heatmaps?pageUrl=/landing&type=SCROLL&device=MOBILE&startDate=2024-01-01&endDate=2024-01-31"
+
+# === SESSION RECORDINGS ===
+
+# List recordings
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/websites/$WEBSITE_ID/recordings"
+
+# Get recording details
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/recordings/{recordingId}"
+
+# Get recording events
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/recordings/{recordingId}/events"
+
+# === PERSONALIZATION ===
+
+# List personalization rules
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/websites/$WEBSITE_ID/personalization/rules"
+
+# Create rule
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/websites/$WEBSITE_ID/personalization/rules" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Returning Visitor Welcome",
+    "segmentType": "RETURNING_VISITOR",
+    "conditions": [{"field": "visit_count", "operator": "GREATER_THAN", "value": "1"}],
+    "action": {"type": "SHOW_ELEMENT", "selector": ".welcome-back"},
+    "priority": 10,
+    "isActive": true
+  }'
+
+# Toggle rule
+curl -X PATCH "http://localhost:8080/api/v1/organizations/$ORG_ID/personalization/rules/{ruleId}/toggle" \
+  -H "Authorization: Bearer $TOKEN"
+
+# === FORM ANALYTICS ===
+
+# Get form analytics
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/websites/$WEBSITE_ID/forms/analytics"
+
+# Get specific form analytics
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/forms/{formId}/analytics"
+
+# Get field-level analytics
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/forms/{formId}/fields/analytics"
+
+# === CRO RECOMMENDATIONS ===
+
+# List recommendations
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/cro/recommendations"
+
+# Get recommendation details
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/cro/recommendations/{recId}"
+
+# Accept recommendation
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/cro/recommendations/{recId}/accept" \
+  -H "Authorization: Bearer $TOKEN"
+
+# Dismiss recommendation
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/cro/recommendations/{recId}/dismiss" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"reason": "Not applicable to our use case"}'
+
+# === CRO DASHBOARD ===
+
+# Get CRO dashboard overview
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/websites/$WEBSITE_ID/cro/dashboard"
+```
+
+---
+
+## 18. CRO Engine Test Checklist
+
+### Dashboard
+- [ ] Dashboard loads correctly
+- [ ] Active experiments count accurate
+- [ ] Overall conversion rate displays
+- [ ] Tests running indicator works
+- [ ] Improvement percentage shows
+- [ ] Quick action buttons work
+- [ ] Recent experiments list displays
+- [ ] Key metrics cards render
+
+### Experiments
+- [ ] Experiments list loads
+- [ ] Can filter by status (DRAFT, RUNNING, PAUSED, COMPLETED)
+- [ ] Can search experiments
+- [ ] Can create new experiment
+- [ ] Experiment name validation works
+- [ ] Page URL selection works
+- [ ] Goal type configuration works
+- [ ] Can save as draft
+- [ ] Can edit draft experiment
+- [ ] Can delete draft experiment
+- [ ] Can start experiment
+- [ ] Start date recorded correctly
+- [ ] Can pause running experiment
+- [ ] Can resume paused experiment
+- [ ] Can view experiment details
+- [ ] Can view experiment results
+
+### Variants
+- [ ] Control variant created by default
+- [ ] Can add new variant
+- [ ] Can edit variant
+- [ ] Can delete variant (not control)
+- [ ] Traffic allocation configurable
+- [ ] Traffic allocation sums to 100%
+- [ ] Variant changes configurable
+- [ ] CSS/JS changes work
+- [ ] Element modifications work
+- [ ] Can preview variant
+
+### Experiment Results
+- [ ] Visitor count per variant accurate
+- [ ] Conversion count per variant accurate
+- [ ] Conversion rate calculated correctly
+- [ ] Statistical significance calculated
+- [ ] Confidence interval displays
+- [ ] Winner indicator shows at 95%+ significance
+- [ ] Can declare winner manually
+- [ ] Results chart renders
+- [ ] Can export results
+
+### Heatmaps
+- [ ] Heatmap page loads
+- [ ] Page list displays
+- [ ] Click heatmap renders
+- [ ] Scroll heatmap renders
+- [ ] Move heatmap renders
+- [ ] Attention heatmap renders
+- [ ] Device filter works (Desktop/Mobile/Tablet)
+- [ ] Date range filter works
+- [ ] Heatmap legend displays
+- [ ] Can toggle heatmap visibility
+- [ ] Heatmap data aggregates correctly
+
+### Session Recordings
+- [ ] Recordings list loads
+- [ ] Can filter by date
+- [ ] Can filter by page
+- [ ] Can filter by device
+- [ ] Can filter by duration
+- [ ] Recording metadata displays
+- [ ] Player loads correctly
+- [ ] Play/Pause works
+- [ ] Playback speed adjustment works
+- [ ] Timeline scrubbing works
+- [ ] Event markers display
+- [ ] Frustration events highlighted
+- [ ] Rage clicks detected
+- [ ] Dead clicks detected
+- [ ] Can skip to event
+- [ ] DOM reconstruction accurate
+
+### Personalization Rules
+- [ ] Rules list loads
+- [ ] Can create new rule
+- [ ] Rule name validation works
+- [ ] Segment selection works
+- [ ] Condition builder works
+- [ ] Multiple conditions supported
+- [ ] AND/OR logic works
+- [ ] Action configuration works
+- [ ] Priority setting works
+- [ ] Schedule configuration works
+- [ ] Can activate/deactivate rule
+- [ ] Can edit existing rule
+- [ ] Can delete rule
+- [ ] Rule performance metrics display
+- [ ] Impressions tracked
+- [ ] Conversions tracked
+
+### Form Analytics
+- [ ] Forms list loads
+- [ ] Overall completion rate displays
+- [ ] Field-level metrics display
+- [ ] Time per field tracked
+- [ ] Drop-off rate per field calculated
+- [ ] Error rate per field tracked
+- [ ] Funnel visualization renders
+- [ ] Problem fields highlighted
+- [ ] Can filter by date range
+- [ ] Can export form analytics
+
+### CRO Recommendations
+- [ ] Recommendations list loads
+- [ ] Can filter by impact (HIGH/MEDIUM/LOW)
+- [ ] Can filter by type
+- [ ] Can filter by status
+- [ ] Recommendation details display
+- [ ] Evidence/data shown
+- [ ] Suggested changes displayed
+- [ ] Expected impact shown
+- [ ] Can accept recommendation
+- [ ] Can dismiss recommendation
+- [ ] Dismiss requires reason
+- [ ] Can implement recommendation
+
+### Error Handling
+- [ ] Shows error when experiment creation fails
+- [ ] Shows error when variant invalid
+- [ ] Shows error when heatmap data unavailable
+- [ ] Shows error when recording playback fails
+- [ ] Loading states display during operations
+- [ ] Retry options available
+
+### Data Persistence
+- [ ] Experiments persist correctly
+- [ ] Variants persist correctly
+- [ ] Experiment results persist
+- [ ] Heatmap data aggregates persist
+- [ ] Recordings persist
+- [ ] Personalization rules persist
+- [ ] Form analytics persist
+- [ ] Recommendations persist
+
+---
+
+## 19. Local SEO Story Testing
+
+### 19.1 Local SEO Dashboard Testing
+
+**Test Objective:** Verify the Local SEO dashboard displays key metrics and optimization score.
+
+#### Steps:
+
+1. **Navigate to Local SEO Dashboard**
+   - Open http://localhost:3000/local-seo
+   - **Expected:** Dashboard loads with overview metrics
+
+2. **Verify Dashboard Metrics**
+   - Check GBP Optimization Score
+   - Check Total Reviews count
+   - Check Average Rating
+   - Check Citations count
+   - Check NAP Consistency score
+   - **Expected:** All metrics display correctly
+
+3. **Verify Quick Actions**
+   - Check GBP connection status
+   - Check pending review responses
+   - Check citation opportunities
+   - **Expected:** Action items display with counts
+
+### 19.2 Google Business Profile Testing
+
+**Test Objective:** Verify GBP connection and profile management.
+
+#### Steps:
+
+1. **Connect GBP Account**
+   - Navigate to http://localhost:3000/local-seo/gbp
+   - Click "Connect Google Business Profile"
+   - **Expected:** OAuth flow initiates
+
+2. **Complete OAuth Flow**
+   - Authorize Google account access
+   - Select business location
+   - **Expected:** Profile syncs successfully
+
+3. **View Profile Information**
+   - Check business name, address, phone
+   - Check business hours
+   - Check categories
+   - Check description
+   - **Expected:** All GBP data displays
+
+4. **Update Profile**
+   - Edit business description
+   - Update business hours
+   - Add/remove categories
+   - Click "Save & Sync"
+   - **Expected:** Changes sync to Google
+
+5. **Manage Photos**
+   - View existing photos
+   - Upload new photo
+   - Set cover photo
+   - Delete photo
+   - **Expected:** Photo operations work
+
+6. **View Optimization Score**
+   - Check profile completeness
+   - View optimization suggestions
+   - **Expected:** Score and suggestions display
+
+### 19.3 GBP Posts Testing
+
+**Test Objective:** Verify GBP post creation and publishing.
+
+#### Steps:
+
+1. **Navigate to GBP Posts**
+   - Click "Posts" tab in GBP section
+   - **Expected:** Posts list displays
+
+2. **Create Update Post**
+   - Click "Create Post"
+   - Select type: "Update"
+   - Add content and image
+   - Click "Publish"
+   - **Expected:** Post publishes to GBP
+
+3. **Create Offer Post**
+   - Click "Create Post"
+   - Select type: "Offer"
+   - Add offer details, dates, terms
+   - Click "Publish"
+   - **Expected:** Offer post publishes
+
+4. **Create Event Post**
+   - Click "Create Post"
+   - Select type: "Event"
+   - Add event name, dates, description
+   - Click "Publish"
+   - **Expected:** Event post publishes
+
+5. **Schedule Post**
+   - Create post
+   - Set future publish date
+   - Click "Schedule"
+   - **Expected:** Post scheduled for future
+
+6. **View Post Analytics**
+   - Click on published post
+   - View impressions, clicks
+   - **Expected:** Analytics display
+
+### 19.4 Q&A Management Testing
+
+**Test Objective:** Verify Q&A monitoring and response.
+
+#### Steps:
+
+1. **View Questions**
+   - Navigate to Q&A section
+   - **Expected:** Questions list displays
+
+2. **Filter Questions**
+   - Filter by answered/unanswered
+   - **Expected:** List filters correctly
+
+3. **Answer Question**
+   - Select unanswered question
+   - Write answer
+   - Click "Post Answer"
+   - **Expected:** Answer posts to GBP
+
+### 19.5 Review Management Testing
+
+**Test Objective:** Verify multi-platform review aggregation and response.
+
+#### Steps:
+
+1. **Navigate to Reviews**
+   - Open http://localhost:3000/local-seo/reviews
+   - **Expected:** Reviews dashboard loads
+
+2. **View Aggregated Reviews**
+   - Check reviews from multiple platforms
+   - **Expected:** Google, Yelp, Facebook reviews display
+
+3. **Filter Reviews**
+   - Filter by platform
+   - Filter by rating (1-5 stars)
+   - Filter by response status
+   - Filter by date range
+   - **Expected:** Filters work correctly
+
+4. **View Sentiment Analysis**
+   - Check sentiment indicator on reviews
+   - **Expected:** Positive/Negative/Neutral labels
+
+5. **Generate AI Response**
+   - Select a review
+   - Click "Generate Response"
+   - **Expected:** AI suggests response based on review
+
+6. **Edit AI Response**
+   - Modify suggested response
+   - **Expected:** Can edit before posting
+
+7. **Post Response**
+   - Click "Post Response"
+   - **Expected:** Response posts to platform
+
+8. **View Review Analytics**
+   - Check average rating trend
+   - Check review volume by platform
+   - Check sentiment breakdown
+   - **Expected:** Analytics display correctly
+
+### 19.6 Citation Management Testing
+
+**Test Objective:** Verify citation directory management and NAP audit.
+
+#### Steps:
+
+1. **Navigate to Citations**
+   - Open http://localhost:3000/local-seo/citations
+   - **Expected:** Citations dashboard loads
+
+2. **View Citation Directories**
+   - Check available directories list
+   - **Expected:** 50+ directories display with authority scores
+
+3. **View Existing Citations**
+   - Check submitted citations
+   - View citation status (Pending/Live/Error)
+   - **Expected:** Citations list with status
+
+4. **Run NAP Audit**
+   - Click "Run NAP Audit"
+   - **Expected:** Audit initiates
+
+5. **View Audit Results**
+   - Check NAP consistency score
+   - View inconsistencies found
+   - **Expected:** Issues listed with details
+
+6. **Fix Inconsistency**
+   - Select an inconsistency
+   - Click "Fix"
+   - **Expected:** Correction submitted or guidance provided
+
+7. **Submit to New Directory**
+   - Click "Submit to Directory"
+   - Select directory
+   - Verify NAP information
+   - Click "Submit"
+   - **Expected:** Submission queued
+
+8. **View Submission Status**
+   - Check pending submissions
+   - Check completion status
+   - **Expected:** Status updates correctly
+
+### 19.7 Location Pages Testing
+
+**Test Objective:** Verify local landing page creation.
+
+#### Steps:
+
+1. **Navigate to Location Pages**
+   - Open http://localhost:3000/local-seo/locations
+   - **Expected:** Location pages list
+
+2. **Create Location Page**
+   - Click "Create Location Page"
+   - Fill in location details:
+     ```
+     City: San Francisco
+     Neighborhood: Financial District
+     Service Area: Downtown SF
+     ```
+   - **Expected:** Page created with local schema
+
+3. **Add Local Content**
+   - Add location-specific content
+   - Add local keywords
+   - Add local images
+   - **Expected:** Content saves correctly
+
+4. **Preview Schema**
+   - View LocalBusiness schema
+   - **Expected:** Valid JSON-LD schema displays
+
+5. **Publish Location Page**
+   - Click "Publish"
+   - **Expected:** Page publishes to website
+
+### 19.8 Local SEO API Testing Commands
+
+```bash
+# Set your auth token
+TOKEN="your-jwt-token"
+ORG_ID="your-org-id"
+
+# === LOCAL SEO DASHBOARD ===
+
+# Get dashboard overview
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/local-seo/dashboard"
+
+# === GBP PROFILE ===
+
+# Initiate GBP OAuth
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/gbp/connect" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"redirectUri": "http://localhost:3000/local-seo/gbp/callback"}'
+
+# Get GBP profile
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/gbp/profile"
+
+# Update GBP profile
+curl -X PUT "http://localhost:8080/api/v1/organizations/$ORG_ID/gbp/profile" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "description": "Updated business description",
+    "businessHours": {"monday": {"open": "09:00", "close": "17:00"}}
+  }'
+
+# Sync GBP profile
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/gbp/sync" \
+  -H "Authorization: Bearer $TOKEN"
+
+# === GBP POSTS ===
+
+# List GBP posts
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/gbp/posts"
+
+# Create GBP post
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/gbp/posts" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "UPDATE",
+    "content": "Check out our new services!",
+    "callToAction": {"type": "LEARN_MORE", "url": "https://example.com"}
+  }'
+
+# Create offer post
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/gbp/posts" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "OFFER",
+    "content": "20% off this week!",
+    "offerDetails": {"couponCode": "SAVE20", "redeemOnlineUrl": "https://example.com/offer"},
+    "startDate": "2024-01-01",
+    "endDate": "2024-01-31"
+  }'
+
+# === GBP Q&A ===
+
+# List questions
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/gbp/qa"
+
+# Answer question
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/gbp/qa/{questionId}/answer" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"answer": "Yes, we offer that service!"}'
+
+# === REVIEWS ===
+
+# List reviews
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/reviews"
+
+# Get reviews with filters
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/reviews?platform=GOOGLE&rating=5&responded=false"
+
+# Generate AI response
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/reviews/{reviewId}/generate-response" \
+  -H "Authorization: Bearer $TOKEN"
+
+# Post response
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/reviews/{reviewId}/respond" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"response": "Thank you for your wonderful review!"}'
+
+# Get review analytics
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/reviews/analytics"
+
+# === CITATIONS ===
+
+# List citation directories
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/citations/directories"
+
+# List citations
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/citations"
+
+# Run NAP audit
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/citations/audit" \
+  -H "Authorization: Bearer $TOKEN"
+
+# Get audit results
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/citations/audit/results"
+
+# Submit to directory
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/citations/submit" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "directoryId": "yelp",
+    "businessName": "My Business",
+    "address": "123 Main St",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip": "94105",
+    "phone": "415-555-0123"
+  }'
+
+# === LOCATION PAGES ===
+
+# List location pages
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/local-content/locations"
+
+# Create location page
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/local-content/locations" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "city": "San Francisco",
+    "neighborhood": "Financial District",
+    "title": "Services in Financial District SF",
+    "content": "We provide excellent services in the Financial District...",
+    "localKeywords": ["financial district", "downtown sf", "fidi"]
+  }'
+
+# Get location page
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/local-content/locations/{pageId}"
+
+# Publish location page
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/local-content/locations/{pageId}/publish" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+---
+
+## 20. Local SEO Test Checklist
+
+### Dashboard
+- [ ] Dashboard loads correctly
+- [ ] GBP optimization score displays
+- [ ] Total reviews count accurate
+- [ ] Average rating displays
+- [ ] Citations count accurate
+- [ ] NAP consistency score displays
+- [ ] Quick actions list pending items
+- [ ] GBP connection status shows
+
+### GBP Profile
+- [ ] Can initiate OAuth connection
+- [ ] OAuth flow completes
+- [ ] Business location selection works
+- [ ] Profile syncs from Google
+- [ ] Business name displays
+- [ ] Address displays correctly
+- [ ] Phone number displays
+- [ ] Business hours display
+- [ ] Categories display
+- [ ] Description displays
+- [ ] Can edit description
+- [ ] Can edit business hours
+- [ ] Can add/remove categories
+- [ ] Changes sync to Google
+- [ ] Sync status indicator works
+- [ ] Last sync time displays
+
+### GBP Photos
+- [ ] Photos list loads
+- [ ] Can upload new photo
+- [ ] Photo upload validates format
+- [ ] Photo upload validates size
+- [ ] Can set cover photo
+- [ ] Can delete photo
+- [ ] Photos sync to Google
+
+### GBP Posts
+- [ ] Posts list loads
+- [ ] Can create Update post
+- [ ] Can create Offer post
+- [ ] Can create Event post
+- [ ] Post content validation works
+- [ ] Image upload works
+- [ ] Can add call-to-action
+- [ ] Can publish immediately
+- [ ] Can schedule for later
+- [ ] Scheduled posts display
+- [ ] Post analytics display
+- [ ] Can delete post
+
+### GBP Q&A
+- [ ] Questions list loads
+- [ ] Can filter answered/unanswered
+- [ ] Question details display
+- [ ] Can write answer
+- [ ] Answer posts successfully
+- [ ] Answer displays after posting
+
+### Reviews
+- [ ] Reviews list loads
+- [ ] Multi-platform aggregation works
+- [ ] Google reviews display
+- [ ] Yelp reviews display
+- [ ] Facebook reviews display
+- [ ] Can filter by platform
+- [ ] Can filter by rating
+- [ ] Can filter by response status
+- [ ] Can filter by date range
+- [ ] Sentiment analysis displays
+- [ ] Positive sentiment labeled
+- [ ] Negative sentiment labeled
+- [ ] Neutral sentiment labeled
+- [ ] Can generate AI response
+- [ ] AI response quality acceptable
+- [ ] Can edit AI response
+- [ ] Can post response
+- [ ] Response posts to correct platform
+- [ ] Response history displays
+
+### Review Analytics
+- [ ] Analytics page loads
+- [ ] Average rating trend chart works
+- [ ] Review volume by platform displays
+- [ ] Sentiment breakdown displays
+- [ ] Response rate displays
+- [ ] Date range filter works
+
+### Citations
+- [ ] Citations dashboard loads
+- [ ] Directory list displays
+- [ ] 50+ directories available
+- [ ] Directory authority scores show
+- [ ] Existing citations list
+- [ ] Citation status displays (Pending/Live/Error)
+- [ ] Can run NAP audit
+- [ ] Audit progress displays
+- [ ] Audit results display
+- [ ] Inconsistencies listed
+- [ ] Inconsistency severity shows
+- [ ] Can view inconsistency details
+- [ ] Fix suggestions provided
+- [ ] Can submit to new directory
+- [ ] Directory selection works
+- [ ] NAP prefill works
+- [ ] Submission confirmation displays
+- [ ] Submission status updates
+
+### NAP Audit
+- [ ] Audit initiates correctly
+- [ ] Progress indicator displays
+- [ ] Consistency score calculates
+- [ ] Score breakdown displays
+- [ ] Inconsistencies categorized
+- [ ] Name inconsistencies listed
+- [ ] Address inconsistencies listed
+- [ ] Phone inconsistencies listed
+- [ ] Can mark as false positive
+- [ ] Historical audit results available
+
+### Location Pages
+- [ ] Location pages list loads
+- [ ] Can create new location page
+- [ ] City field works
+- [ ] Neighborhood field works
+- [ ] Service area field works
+- [ ] Title field works
+- [ ] Content editor works
+- [ ] Local keywords field works
+- [ ] Local images upload works
+- [ ] LocalBusiness schema generates
+- [ ] Schema preview displays
+- [ ] Schema validates correctly
+- [ ] Can save draft
+- [ ] Can publish page
+- [ ] Published page accessible
+- [ ] Can edit published page
+- [ ] Can unpublish page
+
+### Error Handling
+- [ ] Shows error when OAuth fails
+- [ ] Shows error when sync fails
+- [ ] Shows error when post fails
+- [ ] Shows error when response fails
+- [ ] Shows error when audit fails
+- [ ] Shows error when submission fails
+- [ ] Loading states display
+- [ ] Retry options available
+
+### Data Persistence
+- [ ] GBP connection persists
+- [ ] Profile data syncs correctly
+- [ ] Posts persist locally
+- [ ] Reviews aggregate correctly
+- [ ] Responses persist
+- [ ] Citations persist
+- [ ] Audit results persist
+- [ ] Location pages persist
+
+---
+
+## 21. Distribution Story Testing
+
+### 21.1 Distribution Dashboard Testing
+
+**Test Objective:** Verify the distribution dashboard displays key metrics and scheduled content.
+
+#### Steps:
+
+1. **Navigate to Distribution Dashboard**
+   - Open http://localhost:3000/distribution
+   - **Expected:** Dashboard loads with overview metrics
+
+2. **Verify Dashboard Metrics**
+   - Check Scheduled Posts count
+   - Check Sent Newsletters count
+   - Check Total Reach
+   - Check Engagement Rate
+   - **Expected:** All metrics display correctly
+
+3. **Verify Upcoming Posts**
+   - Check scheduled posts preview
+   - **Expected:** Next scheduled posts display
+
+4. **Verify Recent Activity**
+   - Check recent publications
+   - Check newsletter sends
+   - **Expected:** Activity list displays
+
+### 21.2 Social Account Connection Testing
+
+**Test Objective:** Verify OAuth connection for social platforms.
+
+#### Steps:
+
+1. **Navigate to Social Accounts**
+   - Open http://localhost:3000/distribution/social
+   - **Expected:** Accounts page loads
+
+2. **Connect LinkedIn**
+   - Click "Connect LinkedIn"
+   - Complete OAuth flow
+   - **Expected:** LinkedIn account connected
+
+3. **Connect Twitter/X**
+   - Click "Connect Twitter"
+   - Complete OAuth PKCE flow
+   - **Expected:** Twitter account connected
+
+4. **Connect Facebook**
+   - Click "Connect Facebook"
+   - Complete OAuth flow
+   - Select Facebook Page
+   - **Expected:** Facebook Page connected
+
+5. **Connect Instagram**
+   - Via Facebook Business connection
+   - Select Instagram account
+   - **Expected:** Instagram connected
+
+6. **View Connected Accounts**
+   - Check all connected accounts
+   - **Expected:** Account list with status
+
+7. **Disconnect Account**
+   - Click "Disconnect" on an account
+   - Confirm disconnection
+   - **Expected:** Account removed
+
+### 21.3 Social Post Creation Testing
+
+**Test Objective:** Verify post creation and scheduling.
+
+#### Steps:
+
+1. **Navigate to Post Composer**
+   - Open http://localhost:3000/distribution/posts
+   - **Expected:** Composer loads
+
+2. **Create New Post**
+   - Click "Create Post"
+   - Select platforms (LinkedIn, Twitter)
+   - Write post content
+   - **Expected:** Character counters show per platform
+
+3. **Add Media**
+   - Upload image
+   - **Expected:** Image preview displays
+
+4. **Add Link**
+   - Add URL
+   - **Expected:** Link preview generates
+
+5. **Get Hashtag Suggestions**
+   - Click "Suggest Hashtags"
+   - **Expected:** AI suggests relevant hashtags
+
+6. **View Optimal Times**
+   - Check optimal posting times
+   - **Expected:** Suggested times per platform
+
+7. **Publish Now**
+   - Click "Publish Now"
+   - **Expected:** Post publishes to selected platforms
+
+8. **Schedule Post**
+   - Create new post
+   - Select future date/time
+   - Click "Schedule"
+   - **Expected:** Post scheduled
+
+### 21.4 Social Calendar Testing
+
+**Test Objective:** Verify calendar view of scheduled content.
+
+#### Steps:
+
+1. **Navigate to Calendar**
+   - Open http://localhost:3000/distribution/calendar
+   - **Expected:** Calendar view loads
+
+2. **View Monthly Calendar**
+   - Check scheduled posts on dates
+   - **Expected:** Posts show on scheduled dates
+
+3. **View Weekly Calendar**
+   - Switch to week view
+   - **Expected:** Detailed time slots show
+
+4. **Filter by Platform**
+   - Select LinkedIn filter
+   - **Expected:** Only LinkedIn posts show
+
+5. **Click on Post**
+   - Click scheduled post
+   - **Expected:** Post details modal opens
+
+6. **Reschedule Post**
+   - Drag post to new date
+   - **Expected:** Post reschedules
+
+7. **Edit Scheduled Post**
+   - Open post details
+   - Edit content
+   - Save changes
+   - **Expected:** Post updates
+
+### 21.5 Content Repurposing Testing
+
+**Test Objective:** Verify AI content repurposing from blog to social.
+
+#### Steps:
+
+1. **Navigate to Repurposing**
+   - Open http://localhost:3000/distribution/repurpose
+   - **Expected:** Repurposing page loads
+
+2. **Select Source Content**
+   - Choose a blog article
+   - **Expected:** Article content loads
+
+3. **Generate Social Posts**
+   - Click "Generate Social Posts"
+   - **Expected:** AI generates platform-specific posts:
+     - LinkedIn post
+     - Twitter thread
+     - Instagram caption
+     - Quote graphics suggestions
+
+4. **Review Generated Content**
+   - Review each generated post
+   - **Expected:** Platform-appropriate formatting
+
+5. **Edit Generated Post**
+   - Modify AI-generated content
+   - **Expected:** Editing works
+
+6. **Approve and Schedule**
+   - Approve posts
+   - Set schedule
+   - **Expected:** Posts scheduled for publishing
+
+### 21.6 Email Marketing Integration Testing
+
+**Test Objective:** Verify email platform connections and list sync.
+
+#### Steps:
+
+1. **Navigate to Email Integration**
+   - Click on Email Marketing section
+   - **Expected:** Integration options display
+
+2. **Connect Mailchimp**
+   - Click "Connect Mailchimp"
+   - Enter API key
+   - **Expected:** Mailchimp connected
+
+3. **Sync Subscriber Lists**
+   - View available lists
+   - Sync selected list
+   - **Expected:** Subscribers sync
+
+4. **Connect ConvertKit**
+   - Click "Connect ConvertKit"
+   - Enter API credentials
+   - **Expected:** ConvertKit connected
+
+5. **View Integrated Platforms**
+   - Check connected platforms
+   - View sync status
+   - **Expected:** All platforms display
+
+### 21.7 Newsletter Testing
+
+**Test Objective:** Verify newsletter creation and sending.
+
+#### Steps:
+
+1. **Navigate to Newsletters**
+   - Open http://localhost:3000/distribution/newsletters
+   - **Expected:** Newsletter list displays
+
+2. **Create New Newsletter**
+   - Click "Create Newsletter"
+   - Enter subject line
+   - **Expected:** Newsletter builder opens
+
+3. **Build Newsletter Content**
+   - Use block-based builder
+   - Add text blocks
+   - Add image blocks
+   - Add button blocks
+   - **Expected:** Blocks add correctly
+
+4. **Add Dynamic Content**
+   - Insert subscriber name variable
+   - **Expected:** {{firstName}} inserted
+
+5. **Preview Newsletter**
+   - Click "Preview"
+   - **Expected:** Rendered preview displays
+
+6. **Send Test Email**
+   - Click "Send Test"
+   - Enter test email
+   - **Expected:** Test email received
+
+7. **Select Recipients**
+   - Choose subscriber list
+   - **Expected:** Recipient count shows
+
+8. **Send Newsletter**
+   - Click "Send"
+   - Confirm sending
+   - **Expected:** Newsletter sends to list
+
+9. **View Send Analytics**
+   - Check delivery rate
+   - Check open rate
+   - Check click rate
+   - **Expected:** Analytics display
+
+### 21.8 Syndication Testing
+
+**Test Objective:** Verify content syndication to external platforms.
+
+#### Steps:
+
+1. **Navigate to Syndication**
+   - Open http://localhost:3000/distribution/syndication
+   - **Expected:** Syndication page loads
+
+2. **View Available Channels**
+   - Check syndication channels
+   - **Expected:** Medium, LinkedIn Articles, etc. display
+
+3. **Connect Medium**
+   - Click "Connect Medium"
+   - Complete authorization
+   - **Expected:** Medium connected
+
+4. **Submit to Medium**
+   - Select article
+   - Click "Syndicate to Medium"
+   - Configure canonical URL
+   - **Expected:** Submission initiated
+
+5. **Track Submission Status**
+   - View pending submissions
+   - Check status updates
+   - **Expected:** Status shows (Pending/Published/Failed)
+
+6. **View Published URL**
+   - For completed syndication
+   - **Expected:** External URL displays
+
+### 21.9 Distribution Analytics Testing
+
+**Test Objective:** Verify cross-platform analytics.
+
+#### Steps:
+
+1. **Navigate to Analytics**
+   - Open http://localhost:3000/distribution/analytics
+   - **Expected:** Analytics dashboard loads
+
+2. **View Overall Metrics**
+   - Check total impressions
+   - Check total engagement
+   - Check total reach
+   - **Expected:** Aggregated metrics display
+
+3. **View Per-Platform Metrics**
+   - Check LinkedIn performance
+   - Check Twitter performance
+   - Check Facebook performance
+   - **Expected:** Platform breakdown displays
+
+4. **View Post Performance**
+   - Select individual post
+   - **Expected:** Detailed post metrics show
+
+5. **View Growth Metrics**
+   - Check follower growth
+   - Check engagement trends
+   - **Expected:** Trend charts render
+
+6. **Export Analytics**
+   - Click "Export"
+   - **Expected:** CSV/PDF downloads
+
+### 21.10 Distribution API Testing Commands
+
+```bash
+# Set your auth token
+TOKEN="your-jwt-token"
+ORG_ID="your-org-id"
+
+# === DISTRIBUTION DASHBOARD ===
+
+# Get dashboard overview
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/distribution/dashboard"
+
+# === SOCIAL ACCOUNTS ===
+
+# List connected accounts
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/social/accounts"
+
+# Initiate OAuth connection
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/social/accounts/connect" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "platform": "LINKEDIN",
+    "redirectUri": "http://localhost:3000/distribution/callback/linkedin"
+  }'
+
+# Complete OAuth callback
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/social/accounts/callback" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "platform": "LINKEDIN",
+    "code": "oauth-code",
+    "state": "state-value"
+  }'
+
+# Disconnect account
+curl -X DELETE "http://localhost:8080/api/v1/organizations/$ORG_ID/social/accounts/{accountId}" \
+  -H "Authorization: Bearer $TOKEN"
+
+# === SOCIAL POSTS ===
+
+# List posts
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/social/posts"
+
+# Create and publish post
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/social/posts" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "platforms": ["LINKEDIN", "TWITTER"],
+    "content": "Exciting news! Check out our latest blog post.",
+    "link": "https://example.com/blog/post",
+    "publishNow": true
+  }'
+
+# Schedule post
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/social/posts" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "platforms": ["LINKEDIN"],
+    "content": "Scheduled post content",
+    "scheduledAt": "2024-01-15T10:00:00Z"
+  }'
+
+# Get hashtag suggestions
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/social/hashtags/suggest" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Digital marketing trends for 2024"}'
+
+# Get optimal posting times
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/social/accounts/{accountId}/optimal-times"
+
+# Update post
+curl -X PUT "http://localhost:8080/api/v1/organizations/$ORG_ID/social/posts/{postId}" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Updated post content"}'
+
+# Delete post
+curl -X DELETE "http://localhost:8080/api/v1/organizations/$ORG_ID/social/posts/{postId}" \
+  -H "Authorization: Bearer $TOKEN"
+
+# === CONTENT REPURPOSING ===
+
+# Repurpose content
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/social/repurpose" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sourceContentId": "article-uuid",
+    "platforms": ["LINKEDIN", "TWITTER", "INSTAGRAM"]
+  }'
+
+# Get repurposed suggestions
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/social/repurpose/{contentId}/suggestions"
+
+# Approve repurposed content
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/social/repurpose/{suggestionId}/approve" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"scheduledAt": "2024-01-15T10:00:00Z"}'
+
+# === SOCIAL ANALYTICS ===
+
+# Get overall analytics
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/social/analytics"
+
+# Get platform-specific analytics
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/social/analytics?platform=LINKEDIN"
+
+# Get post analytics
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/social/posts/{postId}/analytics"
+
+# === EMAIL INTEGRATION ===
+
+# List integrations
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/email-marketing/integrations"
+
+# Connect Mailchimp
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/email-marketing/integrations" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "platform": "MAILCHIMP",
+    "apiKey": "your-mailchimp-api-key"
+  }'
+
+# Sync subscriber lists
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/email-marketing/integrations/{intId}/sync" \
+  -H "Authorization: Bearer $TOKEN"
+
+# Get subscriber lists
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/email-marketing/integrations/{intId}/lists"
+
+# === NEWSLETTERS ===
+
+# List newsletters
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/newsletters"
+
+# Create newsletter
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/newsletters" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "subject": "Weekly Newsletter",
+    "preheader": "This weeks top stories",
+    "content": [
+      {"type": "text", "content": "Hello {{firstName}}!"},
+      {"type": "image", "url": "https://example.com/image.jpg"},
+      {"type": "button", "text": "Read More", "url": "https://example.com"}
+    ]
+  }'
+
+# Preview newsletter
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/newsletters/{newsletterId}/preview"
+
+# Send test email
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/newsletters/{newsletterId}/test" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"email": "test@example.com"}'
+
+# Send newsletter
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/newsletters/{newsletterId}/send" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"listId": "subscriber-list-id"}'
+
+# Get newsletter analytics
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/newsletters/{newsletterId}/analytics"
+
+# === SYNDICATION ===
+
+# List syndication channels
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/syndication/channels"
+
+# Connect syndication channel
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/syndication/channels/connect" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "channel": "MEDIUM",
+    "credentials": {"integrationToken": "medium-token"}
+  }'
+
+# Submit for syndication
+curl -X POST "http://localhost:8080/api/v1/organizations/$ORG_ID/syndication/submit" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contentId": "article-uuid",
+    "channel": "MEDIUM",
+    "canonicalUrl": "https://example.com/blog/article"
+  }'
+
+# Get syndication status
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/syndication/submissions"
+
+# Get submission details
+curl -H "Authorization: Bearer $TOKEN" \
+  "http://localhost:8080/api/v1/organizations/$ORG_ID/syndication/submissions/{submissionId}"
+```
+
+---
+
+## 22. Distribution Test Checklist
+
+### Dashboard
+- [ ] Dashboard loads correctly
+- [ ] Scheduled posts count accurate
+- [ ] Sent newsletters count accurate
+- [ ] Total reach displays
+- [ ] Engagement rate displays
+- [ ] Upcoming posts preview works
+- [ ] Recent activity list displays
+- [ ] Quick action buttons work
+
+### Social Accounts
+- [ ] Accounts page loads
+- [ ] Can initiate LinkedIn OAuth
+- [ ] LinkedIn OAuth completes
+- [ ] Can initiate Twitter OAuth
+- [ ] Twitter PKCE OAuth completes
+- [ ] Can initiate Facebook OAuth
+- [ ] Facebook OAuth completes
+- [ ] Can select Facebook Page
+- [ ] Can connect Instagram via Facebook
+- [ ] Connected accounts list displays
+- [ ] Account status shows correctly
+- [ ] Can disconnect account
+- [ ] Disconnect confirmation works
+- [ ] Token refresh works automatically
+- [ ] Token expiry warning shows
+
+### Social Posts
+- [ ] Post composer loads
+- [ ] Can select multiple platforms
+- [ ] Character counter works per platform
+- [ ] Twitter 280 char limit enforced
+- [ ] LinkedIn 3000 char limit enforced
+- [ ] Can upload image
+- [ ] Image preview displays
+- [ ] Can add link
+- [ ] Link preview generates
+- [ ] Hashtag suggestions work
+- [ ] Can add suggested hashtags
+- [ ] Optimal times display
+- [ ] Can publish immediately
+- [ ] Post publishes to all platforms
+- [ ] Can schedule post
+- [ ] Scheduled time saves correctly
+- [ ] Can edit scheduled post
+- [ ] Can delete scheduled post
+- [ ] Post status updates correctly
+
+### Social Calendar
+- [ ] Calendar loads correctly
+- [ ] Monthly view works
+- [ ] Weekly view works
+- [ ] Daily view works
+- [ ] Scheduled posts appear on dates
+- [ ] Post preview on hover/click
+- [ ] Can filter by platform
+- [ ] Platform colors distinguish posts
+- [ ] Can drag to reschedule
+- [ ] Reschedule confirms
+- [ ] Can click to edit post
+- [ ] Today indicator shows
+
+### Content Repurposing
+- [ ] Repurposing page loads
+- [ ] Can select source content
+- [ ] Blog articles list displays
+- [ ] Generate button works
+- [ ] AI generates LinkedIn post
+- [ ] AI generates Twitter thread
+- [ ] AI generates Instagram caption
+- [ ] Quote graphics suggested
+- [ ] Platform formatting correct
+- [ ] Can edit generated content
+- [ ] Can reject suggestion
+- [ ] Can approve suggestion
+- [ ] Can schedule approved content
+- [ ] Multiple platforms work together
+
+### Hashtags & Optimal Times
+- [ ] Hashtag suggestions load
+- [ ] Suggestions relevant to content
+- [ ] Can select/deselect hashtags
+- [ ] Hashtags added to post
+- [ ] Optimal times load per account
+- [ ] Time suggestions based on engagement
+- [ ] Can apply suggested time
+- [ ] Historical data used
+
+### Email Integration
+- [ ] Integration options display
+- [ ] Can connect Mailchimp
+- [ ] Mailchimp API key validates
+- [ ] Can connect ConvertKit
+- [ ] ConvertKit connects
+- [ ] Can connect ActiveCampaign
+- [ ] ActiveCampaign connects
+- [ ] Can connect Klaviyo
+- [ ] Klaviyo connects
+- [ ] Subscriber lists sync
+- [ ] List subscriber counts accurate
+- [ ] Can disconnect integration
+- [ ] Sync status displays
+
+### Newsletters
+- [ ] Newsletter list loads
+- [ ] Can create new newsletter
+- [ ] Subject line field works
+- [ ] Preheader field works
+- [ ] Block builder loads
+- [ ] Can add text block
+- [ ] Can add image block
+- [ ] Can add button block
+- [ ] Can add divider block
+- [ ] Can reorder blocks
+- [ ] Can delete blocks
+- [ ] Dynamic variables work
+- [ ] {{firstName}} inserts correctly
+- [ ] Preview renders correctly
+- [ ] Mobile preview works
+- [ ] Can send test email
+- [ ] Test email received
+- [ ] Can select recipient list
+- [ ] Recipient count shows
+- [ ] Can send newsletter
+- [ ] Send confirmation displays
+- [ ] Delivery status updates
+- [ ] Open rate tracks
+- [ ] Click rate tracks
+- [ ] Unsubscribe rate tracks
+
+### Syndication
+- [ ] Syndication page loads
+- [ ] Available channels display
+- [ ] Medium channel shows
+- [ ] LinkedIn Articles channel shows
+- [ ] Can connect Medium
+- [ ] Medium authorization works
+- [ ] Can connect LinkedIn Articles
+- [ ] Can select content for syndication
+- [ ] Canonical URL configurable
+- [ ] Can submit to channel
+- [ ] Submission status tracks
+- [ ] Pending status shows
+- [ ] Published status shows
+- [ ] Failed status shows with error
+- [ ] Published URL displays
+- [ ] Can retry failed submission
+- [ ] Submission history displays
+
+### Distribution Analytics
+- [ ] Analytics page loads
+- [ ] Overall impressions display
+- [ ] Overall engagement displays
+- [ ] Overall reach displays
+- [ ] Platform breakdown works
+- [ ] LinkedIn metrics accurate
+- [ ] Twitter metrics accurate
+- [ ] Facebook metrics accurate
+- [ ] Instagram metrics accurate
+- [ ] Per-post analytics available
+- [ ] Post impressions show
+- [ ] Post engagement shows
+- [ ] Post clicks show
+- [ ] Follower growth chart works
+- [ ] Engagement trend chart works
+- [ ] Date range filter works
+- [ ] Can export analytics
+- [ ] CSV export works
+- [ ] PDF export works
+
+### Error Handling
+- [ ] Shows error when OAuth fails
+- [ ] Shows error when post fails
+- [ ] Shows error when scheduling fails
+- [ ] Shows error when repurposing fails
+- [ ] Shows error when newsletter send fails
+- [ ] Shows error when syndication fails
+- [ ] Rate limit errors handled
+- [ ] Token expiry errors handled
+- [ ] Loading states display
+- [ ] Retry options available
+
+### Data Persistence
+- [ ] Connected accounts persist
+- [ ] Tokens stored securely
+- [ ] Scheduled posts persist
+- [ ] Post history persists
+- [ ] Repurposed content persists
+- [ ] Newsletter drafts persist
+- [ ] Send history persists
+- [ ] Syndication submissions persist
+- [ ] Analytics data persists
+
+---
+
 ## Summary
 
 This testing guide covers:
@@ -3657,5 +5532,11 @@ This testing guide covers:
 14. **Lead Management Checklist** - Comprehensive checklist for all lead management features
 15. **Competitor Intelligence Testing** - Competitor tracking, content gaps, recommendations, overtake plans, alerts, market position
 16. **Competitor Intelligence Checklist** - Comprehensive checklist for all competitor intelligence features
+17. **CRO Engine Testing** - A/B experiments, heatmaps, session recordings, personalization rules, form analytics, AI recommendations
+18. **CRO Engine Checklist** - Comprehensive checklist for all CRO features
+19. **Local SEO Testing** - Google Business Profile, review management, citation management, NAP audit, location pages
+20. **Local SEO Checklist** - Comprehensive checklist for all Local SEO features
+21. **Distribution Testing** - Social media automation, post scheduling, content repurposing, newsletters, syndication, analytics
+22. **Distribution Checklist** - Comprehensive checklist for all Distribution features
 
 Follow the checklists to ensure comprehensive coverage of all functionality.
