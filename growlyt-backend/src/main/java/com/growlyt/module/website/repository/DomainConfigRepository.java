@@ -64,27 +64,27 @@ public interface DomainConfigRepository extends JpaRepository<DomainConfig, UUID
      * Find domains needing DNS verification.
      */
     @Query("SELECT d FROM DomainConfig d WHERE d.dnsConfigured = false " +
-           "AND d.domainType = 'CUSTOM' AND d.isActive = true")
+           "AND d.domainType = com.growlyt.module.website.entity.DomainType.CUSTOM AND d.isActive = true")
     List<DomainConfig> findDomainsNeedingDnsVerification();
 
     /**
      * Find domains needing SSL provisioning.
      */
     @Query("SELECT d FROM DomainConfig d WHERE d.dnsConfigured = true " +
-           "AND d.sslStatus = 'PENDING' AND d.isActive = true")
+           "AND d.sslStatus = com.growlyt.module.website.entity.SslStatus.PENDING AND d.isActive = true")
     List<DomainConfig> findDomainsNeedingSsl();
 
     /**
      * Find domains with expiring SSL.
      */
-    @Query("SELECT d FROM DomainConfig d WHERE d.sslStatus = 'ACTIVE' " +
+    @Query("SELECT d FROM DomainConfig d WHERE d.sslStatus = com.growlyt.module.website.entity.SslStatus.ACTIVE " +
            "AND d.sslExpiresAt < :expiryThreshold AND d.sslAutoRenew = true")
     List<DomainConfig> findDomainsWithExpiringSsl(@Param("expiryThreshold") Instant expiryThreshold);
 
     /**
      * Find domains with expired SSL.
      */
-    @Query("SELECT d FROM DomainConfig d WHERE d.sslStatus = 'ACTIVE' " +
+    @Query("SELECT d FROM DomainConfig d WHERE d.sslStatus = com.growlyt.module.website.entity.SslStatus.ACTIVE " +
            "AND d.sslExpiresAt < :now")
     List<DomainConfig> findDomainsWithExpiredSsl(@Param("now") Instant now);
 

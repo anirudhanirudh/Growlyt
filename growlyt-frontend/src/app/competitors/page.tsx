@@ -47,15 +47,18 @@ import {
 } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
 import {
-  useCompetitors,
-  useCompetitorDashboard,
-  useCompetitorLimits,
-  useTopContentOpportunities,
-  useHighImpactRecommendations,
-  useUnreadAlertCount,
   useArchiveCompetitor,
   useAnalyzeAllCompetitors,
 } from '@/hooks/useCompetitor';
+import {
+  useCompetitorsWithSeedData,
+  useCompetitorDashboardWithSeedData,
+  useCompetitorLimitsWithSeedData,
+  useTopContentOpportunitiesWithSeedData,
+  useHighImpactRecommendationsWithSeedData,
+  useUnreadAlertCountWithSeedData,
+} from '@/hooks/useCompetitorWithSeedData';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useCompetitorStore } from '@/stores/competitorStore';
 import { AddCompetitorModal } from '@/components/competitor/AddCompetitorModal';
 import { ContentGapsTable } from '@/components/competitor/ContentGapsTable';
@@ -79,16 +82,27 @@ export default function CompetitorsPage() {
     setActiveTab,
   } = useCompetitorStore();
 
-  // Queries
-  const { data: competitors, isLoading: competitorsLoading } = useCompetitors({
+  // Queries with seed data fallback
+  const { data: competitorsResult, isLoading: competitorsLoading } = useCompetitorsWithSeedData({
     status: statusFilter === 'all' ? undefined : statusFilter,
     search: searchQuery || undefined,
   });
-  const { data: dashboard, isLoading: dashboardLoading } = useCompetitorDashboard();
-  const { data: limits } = useCompetitorLimits();
-  const { data: topOpportunities } = useTopContentOpportunities(5);
-  const { data: recommendations } = useHighImpactRecommendations(5);
-  const { data: unreadCount } = useUnreadAlertCount();
+  const { data: dashboardResult, isLoading: dashboardLoading } = useCompetitorDashboardWithSeedData();
+  const { data: limitsResult } = useCompetitorLimitsWithSeedData();
+  const { data: topOpportunitiesResult } = useTopContentOpportunitiesWithSeedData(5);
+  const { data: recommendationsResult } = useHighImpactRecommendationsWithSeedData(5);
+  const { data: unreadCountResult } = useUnreadAlertCountWithSeedData();
+
+  // Extract data from results
+  const competitors = competitorsResult?.data;
+  const dashboard = dashboardResult?.data;
+  const limits = limitsResult?.data;
+  const topOpportunities = topOpportunitiesResult?.data;
+  const recommendations = recommendationsResult?.data;
+  const unreadCount = unreadCountResult?.data;
+
+  // Check if using seed data
+  const isFromSeedData = competitorsResult?.isFromSeedData || dashboardResult?.isFromSeedData;
 
   // Mutations
   const archiveCompetitor = useArchiveCompetitor();
@@ -108,6 +122,16 @@ export default function CompetitorsPage() {
 
   return (
     <div className="flex-1 space-y-6 p-6">
+      {/* Seed Data Indicator */}
+      {isFromSeedData && (
+        <Alert variant="default" className="border-amber-500/50 bg-amber-50 dark:bg-amber-950/20">
+          <AlertCircle className="h-4 w-4 text-amber-600" />
+          <AlertDescription className="text-amber-700 dark:text-amber-400">
+            Showing sample data for visualization. Connect to backend for real competitor data.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -161,12 +185,12 @@ export default function CompetitorsPage() {
         />
         <StatsCard
           title="Unread Alerts"
-          value={unreadCount?.count ?? 0}
+          value={unreadCount ?? 0}
           subtitle="Click to view"
           icon={Bell}
           loading={dashboardLoading}
           onClick={() => setActiveTab('alerts')}
-          highlight={unreadCount?.count ? unreadCount.count > 0 : false}
+          highlight={unreadCount ? unreadCount > 0 : false}
         />
       </div>
 
@@ -196,9 +220,9 @@ export default function CompetitorsPage() {
           <TabsTrigger value="alerts" className="flex items-center gap-2 relative">
             <Bell className="h-4 w-4" />
             <span className="hidden sm:inline">Alerts</span>
-            {(unreadCount?.count ?? 0) > 0 && (
+            {(unreadCount ?? 0) > 0 && (
               <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-red-500 text-[10px] text-white flex items-center justify-center">
-                {unreadCount?.count}
+                {unreadCount}
               </span>
             )}
           </TabsTrigger>

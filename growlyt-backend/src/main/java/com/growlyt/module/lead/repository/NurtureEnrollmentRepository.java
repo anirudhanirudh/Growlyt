@@ -36,7 +36,7 @@ public interface NurtureEnrollmentRepository extends JpaRepository<NurtureEnroll
     /**
      * Find enrollments ready for processing.
      */
-    @Query("SELECT e FROM NurtureEnrollment e WHERE e.status = 'ACTIVE' AND e.nextStepAt <= :now")
+    @Query("SELECT e FROM NurtureEnrollment e WHERE e.status = com.growlyt.module.lead.entity.NurtureStatus.ACTIVE AND e.nextStepAt <= :now")
     List<NurtureEnrollment> findReadyForProcessing(@Param("now") Instant now);
 
     /**

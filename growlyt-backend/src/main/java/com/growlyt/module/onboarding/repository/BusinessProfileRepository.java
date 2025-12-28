@@ -20,7 +20,7 @@ public interface BusinessProfileRepository extends JpaRepository<BusinessProfile
     /**
      * Find the active profile for an organization.
      */
-    @Query("SELECT bp FROM BusinessProfile bp WHERE bp.organization.id = :organizationId AND bp.status = 'ACTIVE'")
+    @Query("SELECT bp FROM BusinessProfile bp WHERE bp.organization.id = :organizationId AND bp.status = com.growlyt.module.onboarding.entity.ProfileStatus.ACTIVE")
     Optional<BusinessProfile> findActiveByOrganizationId(@Param("organizationId") UUID organizationId);
 
     /**
@@ -38,7 +38,7 @@ public interface BusinessProfileRepository extends JpaRepository<BusinessProfile
     /**
      * Check if an active profile exists for an organization.
      */
-    @Query("SELECT COUNT(bp) > 0 FROM BusinessProfile bp WHERE bp.organization.id = :organizationId AND bp.status = 'ACTIVE'")
+    @Query("SELECT COUNT(bp) > 0 FROM BusinessProfile bp WHERE bp.organization.id = :organizationId AND bp.status = com.growlyt.module.onboarding.entity.ProfileStatus.ACTIVE")
     boolean existsActiveByOrganizationId(@Param("organizationId") UUID organizationId);
 
     /**
@@ -75,13 +75,13 @@ public interface BusinessProfileRepository extends JpaRepository<BusinessProfile
            "LEFT JOIN FETCH bp.personas " +
            "LEFT JOIN FETCH bp.competitors " +
            "LEFT JOIN FETCH bp.industry " +
-           "WHERE bp.organization.id = :organizationId AND bp.status = 'ACTIVE'")
+           "WHERE bp.organization.id = :organizationId AND bp.status = com.growlyt.module.onboarding.entity.ProfileStatus.ACTIVE")
     Optional<BusinessProfile> findActiveByOrganizationIdWithRelationships(@Param("organizationId") UUID organizationId);
 
     /**
      * Count profiles by industry.
      */
-    @Query("SELECT COUNT(bp) FROM BusinessProfile bp WHERE bp.industry.id = :industryId AND bp.status = 'ACTIVE'")
+    @Query("SELECT COUNT(bp) FROM BusinessProfile bp WHERE bp.industry.id = :industryId AND bp.status = com.growlyt.module.onboarding.entity.ProfileStatus.ACTIVE")
     long countByIndustryId(@Param("industryId") UUID industryId);
 
     /**

@@ -232,7 +232,7 @@ public class StrategyRecommendationService {
         for (ContentGap gap : gaps) {
             // Check for duplicate recommendations
             List<StrategyRecommendation> similar = recommendationRepository.findSimilarRecommendations(
-                    org.getId(), RecommendationType.CONTENT,
+                    org.getId(), RecommendationType.CONTENT.name(),
                     gap.getTopCompetitor() != null ? gap.getTopCompetitor().getId() : null,
                     Instant.now().minusSeconds(7 * 24 * 3600)); // 7 days
 
@@ -275,7 +275,7 @@ public class StrategyRecommendationService {
             if (betterKeywords.size() >= 5) {
                 // Check for duplicate
                 List<StrategyRecommendation> similar = recommendationRepository.findSimilarRecommendations(
-                        org.getId(), RecommendationType.SEO, competitor.getId(),
+                        org.getId(), RecommendationType.SEO.name(), competitor.getId(),
                         Instant.now().minusSeconds(14 * 24 * 3600)); // 14 days
 
                 if (similar.isEmpty()) {
@@ -325,7 +325,7 @@ public class StrategyRecommendationService {
 
             if (opportunities.size() >= 5) {
                 List<StrategyRecommendation> similar = recommendationRepository.findSimilarRecommendations(
-                        org.getId(), RecommendationType.BACKLINK, competitor.getId(),
+                        org.getId(), RecommendationType.BACKLINK.name(), competitor.getId(),
                         Instant.now().minusSeconds(14 * 24 * 3600));
 
                 if (similar.isEmpty()) {

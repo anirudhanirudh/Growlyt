@@ -37,9 +37,9 @@ public interface ContentGapRepository extends JpaRepository<ContentGap, UUID> {
     /**
      * Find high opportunity gaps.
      */
-    @Query("SELECT g FROM ContentGap g WHERE g.organization.id = :orgId " +
-           "AND g.opportunityScore >= :minScore AND g.status = 'IDENTIFIED' " +
-           "ORDER BY g.opportunityScore DESC")
+    @Query(value = "SELECT * FROM content_gaps WHERE organization_id = :orgId " +
+           "AND opportunity_score >= :minScore AND status = 'IDENTIFIED' " +
+           "ORDER BY opportunity_score DESC", nativeQuery = true)
     List<ContentGap> findHighOpportunityGaps(
         @Param("orgId") UUID organizationId,
         @Param("minScore") int minScore,
@@ -49,16 +49,21 @@ public interface ContentGapRepository extends JpaRepository<ContentGap, UUID> {
     /**
      * Find gaps by volume range.
      */
-    @Query("SELECT g FROM ContentGap g WHERE g.organization.id = :orgId " +
-           "AND g.searchVolume >= :minVolume " +
-           "AND (:maxDifficulty IS NULL OR g.keywordDifficulty <= :maxDifficulty) " +
-           "AND g.status IN :statuses " +
-           "ORDER BY g.opportunityScore DESC")
+    @Query(value = "SELECT * FROM content_gaps WHERE organization_id = :orgId " +
+           "AND search_volume >= :minVolume " +
+           "AND (:maxDifficulty IS NULL OR keyword_difficulty <= :maxDifficulty) " +
+           "AND status IN (:statuses) " +
+           "ORDER BY opportunity_score DESC",
+           countQuery = "SELECT COUNT(*) FROM content_gaps WHERE organization_id = :orgId " +
+           "AND search_volume >= :minVolume " +
+           "AND (:maxDifficulty IS NULL OR keyword_difficulty <= :maxDifficulty) " +
+           "AND status IN (:statuses)",
+           nativeQuery = true)
     Page<ContentGap> findFilteredGaps(
         @Param("orgId") UUID organizationId,
         @Param("minVolume") int minVolume,
         @Param("maxDifficulty") Integer maxDifficulty,
-        @Param("statuses") List<ContentGapStatus> statuses,
+        @Param("statuses") List<String> statuses,
         Pageable pageable
     );
 
@@ -70,16 +75,16 @@ public interface ContentGapRepository extends JpaRepository<ContentGap, UUID> {
     /**
      * Count high opportunity gaps.
      */
-    @Query("SELECT COUNT(g) FROM ContentGap g WHERE g.organization.id = :orgId " +
-           "AND g.opportunityScore >= :minScore AND g.status = 'IDENTIFIED'")
+    @Query(value = "SELECT COUNT(*) FROM content_gaps WHERE organization_id = :orgId " +
+           "AND opportunity_score >= :minScore AND status = 'IDENTIFIED'", nativeQuery = true)
     long countHighOpportunityGaps(@Param("orgId") UUID organizationId, @Param("minScore") int minScore);
 
     /**
      * Find top opportunity gaps.
      */
-    @Query("SELECT g FROM ContentGap g WHERE g.organization.id = :orgId " +
-           "AND g.status = 'IDENTIFIED' " +
-           "ORDER BY g.opportunityScore DESC")
+    @Query(value = "SELECT * FROM content_gaps WHERE organization_id = :orgId " +
+           "AND status = 'IDENTIFIED' " +
+           "ORDER BY opportunity_score DESC", nativeQuery = true)
     List<ContentGap> findTopOpportunities(@Param("orgId") UUID organizationId, Pageable pageable);
 
     /**
@@ -92,8 +97,8 @@ public interface ContentGapRepository extends JpaRepository<ContentGap, UUID> {
     /**
      * Find gaps for a specific competitor.
      */
-    @Query("SELECT g FROM ContentGap g WHERE g.organization.id = :orgId " +
-           "AND g.topCompetitor.id = :competitorId ORDER BY g.opportunityScore DESC")
+    @Query(value = "SELECT * FROM content_gaps WHERE organization_id = :orgId " +
+           "AND top_competitor_id = :competitorId ORDER BY opportunity_score DESC", nativeQuery = true)
     List<ContentGap> findByOrganizationIdAndTopCompetitorId(
         @Param("orgId") UUID organizationId,
         @Param("competitorId") UUID competitorId
@@ -107,14 +112,14 @@ public interface ContentGapRepository extends JpaRepository<ContentGap, UUID> {
     /**
      * Get search intent distribution.
      */
-    @Query("SELECT g.searchIntent, COUNT(g) FROM ContentGap g WHERE g.organization.id = :orgId " +
-           "AND g.status = 'IDENTIFIED' GROUP BY g.searchIntent")
+    @Query(value = "SELECT search_intent, COUNT(*) FROM content_gaps WHERE organization_id = :orgId " +
+           "AND status = 'IDENTIFIED' GROUP BY search_intent", nativeQuery = true)
     List<Object[]> getSearchIntentDistribution(@Param("orgId") UUID organizationId);
 
     /**
      * Get total estimated traffic potential.
      */
-    @Query("SELECT SUM(g.estimatedTrafficPotential) FROM ContentGap g WHERE g.organization.id = :orgId " +
-           "AND g.status = 'IDENTIFIED'")
+    @Query(value = "SELECT SUM(estimated_traffic_potential) FROM content_gaps WHERE organization_id = :orgId " +
+           "AND status = 'IDENTIFIED'", nativeQuery = true)
     Long getTotalTrafficPotential(@Param("orgId") UUID organizationId);
 }

@@ -55,14 +55,14 @@ public interface OvertakePlanRepository extends JpaRepository<OvertakePlan, UUID
     /**
      * Find plans needing progress update.
      */
-    @Query("SELECT p FROM OvertakePlan p WHERE p.status = 'ACTIVE' " +
-           "AND (p.lastProgressUpdate IS NULL OR p.lastProgressUpdate < :threshold)")
+    @Query(value = "SELECT * FROM overtake_plans WHERE status = 'ACTIVE' " +
+           "AND (last_progress_update IS NULL OR last_progress_update < :threshold)", nativeQuery = true)
     List<OvertakePlan> findPlansNeedingUpdate(@Param("threshold") java.time.Instant threshold);
 
     /**
      * Find overdue plans (past target date but not completed).
      */
-    @Query("SELECT p FROM OvertakePlan p WHERE p.status = 'ACTIVE' " +
-           "AND p.targetDate < :today AND p.progressPercentage < 100")
+    @Query(value = "SELECT * FROM overtake_plans WHERE status = 'ACTIVE' " +
+           "AND target_date < :today AND progress_percentage < 100", nativeQuery = true)
     List<OvertakePlan> findOverduePlans(@Param("today") java.time.LocalDate today);
 }

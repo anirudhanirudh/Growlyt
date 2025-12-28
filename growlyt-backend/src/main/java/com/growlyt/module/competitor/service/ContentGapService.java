@@ -46,11 +46,16 @@ public class ContentGapService {
             statuses = Arrays.asList(ContentGapStatus.IDENTIFIED, ContentGapStatus.PLANNED);
         }
 
+        // Convert enum list to string list for native query
+        List<String> statusStrings = statuses.stream()
+                .map(Enum::name)
+                .collect(Collectors.toList());
+
         Page<ContentGap> gaps = contentGapRepository.findFilteredGaps(
                 organizationId,
                 minVolume != null ? minVolume : 0,
                 maxDifficulty,
-                statuses,
+                statusStrings,
                 pageable);
 
         return gaps.map(ContentGapResponse::fromEntity);
@@ -70,13 +75,18 @@ public class ContentGapService {
                 List.of(status) :
                 Arrays.asList(ContentGapStatus.IDENTIFIED, ContentGapStatus.PLANNED);
 
+        // Convert enum list to string list for native query
+        List<String> statusStrings = statuses.stream()
+                .map(Enum::name)
+                .collect(Collectors.toList());
+
         int minScore = minOpportunityScore != null ? minOpportunityScore : 0;
 
         Page<ContentGap> gaps = contentGapRepository.findFilteredGaps(
                 organizationId,
                 0,
                 null,
-                statuses,
+                statusStrings,
                 pageable);
 
         // Filter by opportunity score in memory if needed

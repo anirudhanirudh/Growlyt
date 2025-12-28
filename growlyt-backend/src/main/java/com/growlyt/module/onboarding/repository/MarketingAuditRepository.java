@@ -41,13 +41,13 @@ public interface MarketingAuditRepository extends JpaRepository<MarketingAudit, 
     /**
      * Find cached audit for a URL.
      */
-    @Query("SELECT ma FROM MarketingAudit ma WHERE ma.auditUrl = :url AND ma.cachedUntil > :now AND ma.status = 'COMPLETED' ORDER BY ma.createdAt DESC LIMIT 1")
+    @Query("SELECT ma FROM MarketingAudit ma WHERE ma.auditUrl = :url AND ma.cachedUntil > :now AND ma.status = com.growlyt.module.onboarding.entity.AuditStatus.COMPLETED ORDER BY ma.createdAt DESC LIMIT 1")
     Optional<MarketingAudit> findCachedByUrl(@Param("url") String url, @Param("now") Instant now);
 
     /**
      * Find cached audit for organization and URL.
      */
-    @Query("SELECT ma FROM MarketingAudit ma WHERE ma.organization.id = :organizationId AND ma.auditUrl = :url AND ma.cachedUntil > :now AND ma.status = 'COMPLETED' ORDER BY ma.createdAt DESC LIMIT 1")
+    @Query("SELECT ma FROM MarketingAudit ma WHERE ma.organization.id = :organizationId AND ma.auditUrl = :url AND ma.cachedUntil > :now AND ma.status = com.growlyt.module.onboarding.entity.AuditStatus.COMPLETED ORDER BY ma.createdAt DESC LIMIT 1")
     Optional<MarketingAudit> findCachedByOrganizationIdAndUrl(@Param("organizationId") UUID organizationId, @Param("url") String url, @Param("now") Instant now);
 
     /**
@@ -58,13 +58,13 @@ public interface MarketingAuditRepository extends JpaRepository<MarketingAudit, 
     /**
      * Find audits in progress for an organization.
      */
-    @Query("SELECT ma FROM MarketingAudit ma WHERE ma.organization.id = :organizationId AND ma.status = 'IN_PROGRESS'")
+    @Query("SELECT ma FROM MarketingAudit ma WHERE ma.organization.id = :organizationId AND ma.status = com.growlyt.module.onboarding.entity.AuditStatus.IN_PROGRESS")
     List<MarketingAudit> findInProgressByOrganizationId(@Param("organizationId") UUID organizationId);
 
     /**
      * Find completed audits for a business profile.
      */
-    @Query("SELECT ma FROM MarketingAudit ma WHERE ma.businessProfile.id = :profileId AND ma.status = 'COMPLETED' ORDER BY ma.createdAt DESC")
+    @Query("SELECT ma FROM MarketingAudit ma WHERE ma.businessProfile.id = :profileId AND ma.status = com.growlyt.module.onboarding.entity.AuditStatus.COMPLETED ORDER BY ma.createdAt DESC")
     List<MarketingAudit> findCompletedByProfileId(@Param("profileId") UUID profileId);
 
     /**
@@ -75,7 +75,7 @@ public interface MarketingAuditRepository extends JpaRepository<MarketingAudit, 
     /**
      * Count completed audits by organization.
      */
-    @Query("SELECT COUNT(ma) FROM MarketingAudit ma WHERE ma.organization.id = :organizationId AND ma.status = 'COMPLETED'")
+    @Query("SELECT COUNT(ma) FROM MarketingAudit ma WHERE ma.organization.id = :organizationId AND ma.status = com.growlyt.module.onboarding.entity.AuditStatus.COMPLETED")
     long countCompletedByOrganizationId(@Param("organizationId") UUID organizationId);
 
     /**
@@ -87,6 +87,6 @@ public interface MarketingAuditRepository extends JpaRepository<MarketingAudit, 
     /**
      * Delete old completed audits (for cleanup).
      */
-    @Query("DELETE FROM MarketingAudit ma WHERE ma.cachedUntil < :before AND ma.status = 'COMPLETED'")
+    @Query("DELETE FROM MarketingAudit ma WHERE ma.cachedUntil < :before AND ma.status = com.growlyt.module.onboarding.entity.AuditStatus.COMPLETED")
     void deleteExpiredAudits(@Param("before") Instant before);
 }

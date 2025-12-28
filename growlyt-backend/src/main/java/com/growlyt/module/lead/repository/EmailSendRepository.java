@@ -48,7 +48,7 @@ public interface EmailSendRepository extends JpaRepository<EmailSend, UUID> {
     /**
      * Find sends ready to send.
      */
-    @Query("SELECT e FROM EmailSend e WHERE e.status = 'PENDING' AND (e.scheduledAt IS NULL OR e.scheduledAt <= :now)")
+    @Query("SELECT e FROM EmailSend e WHERE e.status = com.growlyt.module.lead.entity.EmailSendStatus.PENDING AND (e.scheduledAt IS NULL OR e.scheduledAt <= :now)")
     List<EmailSend> findReadyToSend(@Param("now") Instant now);
 
     /**
