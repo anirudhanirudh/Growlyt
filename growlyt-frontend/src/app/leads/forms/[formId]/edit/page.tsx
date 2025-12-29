@@ -57,11 +57,12 @@ import {
 import type { FormField, FormType, CaptureForm } from '@/types/lead';
 
 const formTypes: { value: FormType; label: string; description: string }[] = [
-  { value: 'INLINE', label: 'Inline Form', description: 'Displays inline within your page content' },
-  { value: 'POPUP', label: 'Popup Modal', description: 'Opens as a centered modal overlay' },
-  { value: 'SLIDE_IN', label: 'Slide-in Panel', description: 'Slides in from the side of the screen' },
-  { value: 'FULL_PAGE', label: 'Full Page', description: 'Takes over the entire viewport' },
-  { value: 'EMBEDDED', label: 'Embedded', description: 'Embeds seamlessly in your page' },
+  { value: 'CONTACT', label: 'Contact Form', description: 'General contact or inquiry form' },
+  { value: 'NEWSLETTER', label: 'Newsletter', description: 'Email newsletter signup form' },
+  { value: 'LEAD_MAGNET', label: 'Lead Magnet', description: 'Download or resource access form' },
+  { value: 'BOOKING', label: 'Booking', description: 'Appointment or demo booking form' },
+  { value: 'SURVEY', label: 'Survey', description: 'Feedback or survey form' },
+  { value: 'CUSTOM', label: 'Custom', description: 'Custom purpose form' },
 ];
 
 export default function EditFormPage() {
@@ -181,16 +182,26 @@ export default function EditFormPage() {
     }
 
     try {
+      // Transform fields to backend format (remove sortOrder, ensure proper structure)
+      const formattedFields = fields.map(({ sortOrder, ...field }) => field);
+
       await updateForm.mutateAsync({
         formId,
         data: {
           name,
           description,
           formType,
-          fields,
-          settings,
+          fields: formattedFields,
+          submitButtonText: settings.submitButtonText || 'Submit',
+          settings: {
+            successMessage: settings.successMessage,
+            redirectUrl: settings.redirectUrl,
+            doubleOptIn: settings.doubleOptIn,
+          },
+          tagsToAdd: settings.addTags,
+          nurtureSequenceId: settings.enrollSequence,
+          autoAssignTo: settings.assignTo,
           styling: form?.styling || {},
-          isActive: form?.isActive ?? true,
         },
       });
       router.push('/leads/forms');
