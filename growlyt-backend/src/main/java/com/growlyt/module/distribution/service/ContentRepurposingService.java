@@ -253,6 +253,141 @@ public class ContentRepurposingService {
         return new ArrayList<>(CONTENT_TYPES.values());
     }
 
+    /**
+     * Generate content - alias for generateSuggestions with userId.
+     */
+    @Transactional
+    public List<RepurposedContentDto.Response> generateContent(
+            UUID organizationId,
+            RepurposedContentDto.GenerateRequest request,
+            UUID userId) {
+        return generateSuggestions(organizationId, request);
+    }
+
+    /**
+     * Generate content from a website page.
+     */
+    @Transactional
+    public List<RepurposedContentDto.Response> generateFromPage(
+            UUID organizationId,
+            RepurposedContentDto.GenerateFromPageRequest request,
+            UUID userId) {
+        // Convert to GenerateRequest and delegate
+        RepurposedContentDto.GenerateRequest generateRequest = RepurposedContentDto.GenerateRequest.builder()
+                .articleId(request.getPageId()) // Use pageId as articleId
+                .contentTypes(request.getContentTypes())
+                .platforms(request.getPlatforms())
+                .instructions(request.getInstructions())
+                .build();
+        return generateSuggestions(organizationId, generateRequest);
+    }
+
+    /**
+     * Approve suggestion with userId parameter.
+     */
+    @Transactional
+    public RepurposedContentDto.Response approveSuggestion(
+            UUID organizationId,
+            UUID suggestionId,
+            RepurposedContentDto.ApproveRequest request,
+            UUID userId) {
+        // Delegate to existing method
+        return approveSuggestion(organizationId, suggestionId, request);
+    }
+
+    /**
+     * Reject a suggestion.
+     */
+    @Transactional
+    public RepurposedContentDto.Response rejectSuggestion(
+            UUID organizationId,
+            UUID suggestionId,
+            RepurposedContentDto.RejectRequest request,
+            UUID userId) {
+        RepurposedContent content = repurposedContentRepository.findByOrganizationIdAndId(organizationId, suggestionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Repurposed content not found"));
+
+        content.dismiss(request != null ? request.getReason() : null);
+        content = repurposedContentRepository.save(content);
+
+        return mapToResponse(content);
+    }
+
+    /**
+     * Update a suggestion.
+     */
+    @Transactional
+    public RepurposedContentDto.Response updateSuggestion(
+            UUID organizationId,
+            UUID suggestionId,
+            RepurposedContentDto.UpdateRequest request) {
+        RepurposedContent content = repurposedContentRepository.findByOrganizationIdAndId(organizationId, suggestionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Repurposed content not found"));
+
+        if (request.getContent() != null) {
+            content.setContent(request.getContent());
+        }
+        if (request.getThreadParts() != null) {
+            content.setThreadParts(request.getThreadParts());
+        }
+        if (request.getHashtags() != null) {
+            content.setHashtagSuggestions(request.getHashtags());
+        }
+
+        content = repurposedContentRepository.save(content);
+        return mapToResponse(content);
+    }
+
+    /**
+     * Delete a suggestion.
+     */
+    @Transactional
+    public void deleteSuggestion(UUID organizationId, UUID suggestionId) {
+        RepurposedContent content = repurposedContentRepository.findByOrganizationIdAndId(organizationId, suggestionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Repurposed content not found"));
+
+        repurposedContentRepository.delete(content);
+        log.info("Deleted repurposed content {}", suggestionId);
+    }
+
+    /**
+     * Regenerate suggestion content using AI.
+     */
+    @Transactional
+    public RepurposedContentDto.Response regenerateSuggestion(
+            UUID organizationId,
+            UUID suggestionId,
+            RepurposedContentDto.RegenerateRequest request) {
+        RepurposedContent content = repurposedContentRepository.findByOrganizationIdAndId(organizationId, suggestionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Repurposed content not found"));
+
+        // Get content type info
+        RepurposedContentDto.ContentTypeInfo typeInfo = CONTENT_TYPES.get(content.getContentType());
+        if (typeInfo == null) {
+            throw new BusinessException("Unknown content type: " + content.getContentType());
+        }
+
+        // In production, would use AI to regenerate based on instructions
+        // For now, regenerate with the existing method
+        RepurposedContent regenerated = generateContentForType(
+                organizationId,
+                content.getSourceArticleId(),
+                content.getContentType(),
+                typeInfo);
+
+        // Update existing content
+        content.setContent(regenerated.getContent());
+        content.setThreadParts(regenerated.getThreadParts());
+        content.setHashtagSuggestions(regenerated.getHashtagSuggestions());
+        content.setGeneratedAt(Instant.now());
+        content.setStatus("suggested"); // Reset status
+
+        content = repurposedContentRepository.save(content);
+        log.info("Regenerated content for suggestion {}", suggestionId);
+
+        return mapToResponse(content);
+    }
+
     // ==================== Private Helper Methods ====================
 
     private RepurposedContent generateContentForType(

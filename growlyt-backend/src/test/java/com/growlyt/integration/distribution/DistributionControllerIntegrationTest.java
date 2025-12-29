@@ -138,10 +138,8 @@ class DistributionControllerIntegrationTest {
                 .organizationId(testOrg.getId())
                 .platform("mailchimp")
                 .accountName("Test Mailchimp")
-                .accessToken("encrypted_token")
-                .tokenExpiresAt(Instant.now().plus(30, ChronoUnit.DAYS))
+                .apiKey("encrypted_token")
                 .isActive(true)
-                .subscriberCount(1000)
                 .build();
         testEmailIntegration = emailIntegrationRepository.save(testEmailIntegration);
 
@@ -165,11 +163,9 @@ class DistributionControllerIntegrationTest {
 
         // Create test syndication channel
         testSyndicationChannel = SyndicationChannel.builder()
-                .organizationId(testOrg.getId())
-                .platform("medium")
-                .channelName("Test Medium Publication")
-                .channelType("publication")
-                .accessToken("encrypted_token")
+                .name("Test Medium Publication")
+                .channelType("medium")
+                .domain("medium.com")
                 .isActive(true)
                 .build();
         testSyndicationChannel = syndicationChannelRepository.save(testSyndicationChannel);

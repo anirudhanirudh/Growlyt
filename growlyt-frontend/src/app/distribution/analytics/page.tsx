@@ -145,7 +145,7 @@ function PlatformCard({ metrics }: { metrics: PlatformMetrics }) {
             className="flex h-10 w-10 items-center justify-center rounded-lg"
             style={{ backgroundColor: `${color}20` }}
           >
-            <Icon className="h-5 w-5" style={{ color }} />
+            <span style={{ color }}><Icon className="h-5 w-5" /></span>
           </div>
           <div>
             <h3 className="font-semibold capitalize">{metrics.platform}</h3>
@@ -185,7 +185,7 @@ function TopPostCard({ post }: { post: TopPost }) {
         className="flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0"
         style={{ backgroundColor: `${color}20` }}
       >
-        <Icon className="h-4 w-4" style={{ color }} />
+        <span style={{ color }}><Icon className="h-4 w-4" /></span>
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium line-clamp-2">{post.content}</p>
@@ -265,7 +265,7 @@ export default function DistributionAnalyticsPage() {
           </Select>
           <Button
             variant="outline"
-            onClick={() => syncAnalytics.mutate()}
+            onClick={() => syncAnalytics.mutate(undefined)}
             disabled={syncAnalytics.isPending}
           >
             <RefreshCw className={cn('mr-2 h-4 w-4', syncAnalytics.isPending && 'animate-spin')} />
@@ -535,7 +535,7 @@ export default function DistributionAnalyticsPage() {
                           className="flex items-center justify-between p-2 rounded-lg bg-background"
                         >
                           <div className="flex items-center gap-2">
-                            <Icon className="h-4 w-4" style={{ color: platformColors[time.platform] }} />
+                            <span style={{ color: platformColors[time.platform] }}><Icon className="h-4 w-4" /></span>
                             <span className="text-sm capitalize">{time.platform}</span>
                           </div>
                           <div className="text-right">
@@ -563,13 +563,13 @@ export default function DistributionAnalyticsPage() {
                           className="flex items-center justify-between p-2 rounded-lg bg-background"
                         >
                           <div className="flex items-center gap-2">
-                            <Icon className="h-4 w-4" style={{ color: platformColors[rec.platform] }} />
+                            <span style={{ color: platformColors[rec.platform] }}><Icon className="h-4 w-4" /></span>
                             <span className="text-sm capitalize">{rec.platform}</span>
                           </div>
                           <div className="text-right">
                             <p className="text-sm">
                               <span className="text-muted-foreground">{rec.currentFrequency}</span>
-                              <span className="mx-1">-></span>
+                              <span className="mx-1">&rarr;</span>
                               <span className="font-medium">{rec.recommendedFrequency}/week</span>
                             </p>
                           </div>

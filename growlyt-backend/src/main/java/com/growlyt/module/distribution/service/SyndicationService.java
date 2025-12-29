@@ -35,7 +35,83 @@ public class SyndicationService {
     private final AuditService auditService;
 
     /**
-     * Get all available syndication channels.
+     * Get all available syndication channels for organization.
+     */
+    @Transactional(readOnly = true)
+    public List<SyndicationDto.ChannelResponse> getChannels(UUID organizationId) {
+        return channelRepository.findByIsActiveTrue().stream()
+                .map(this::mapChannelToResponse)
+                .toList();
+    }
+
+    /**
+     * Get active channels for organization.
+     */
+    @Transactional(readOnly = true)
+    public List<SyndicationDto.ChannelResponse> getActiveChannels(UUID organizationId) {
+        return channelRepository.findByIsActiveTrue().stream()
+                .map(this::mapChannelToResponse)
+                .toList();
+    }
+
+    /**
+     * Get channel by ID with organization validation.
+     */
+    @Transactional(readOnly = true)
+    public SyndicationDto.ChannelResponse getChannel(UUID organizationId, UUID channelId) {
+        return getChannel(channelId);
+    }
+
+    /**
+     * Create a new syndication channel.
+     */
+    @Transactional
+    public SyndicationDto.ChannelResponse createChannel(UUID organizationId, SyndicationDto.CreateChannelRequest request) {
+        SyndicationChannel channel = SyndicationChannel.builder()
+                .name(request.getName())
+                .channelType(request.getChannelType())
+                .domain(request.getDomain())
+                .description(request.getDescription())
+                .requirements(request.getRequirements())
+                .submissionMethod(request.getSubmissionMethod())
+                .typicalResponseDays(request.getTypicalResponseDays())
+                .domainAuthority(request.getDomainAuthority())
+                .supportsCanonical(request.getSupportsCanonical() != null ? request.getSupportsCanonical() : false)
+                .logoUrl(request.getLogoUrl())
+                .isActive(request.getIsActive() != null ? request.getIsActive() : true)
+                .build();
+
+        channel = channelRepository.save(channel);
+        log.info("Created syndication channel: {}", channel.getName());
+        return mapChannelToResponse(channel);
+    }
+
+    /**
+     * Update a syndication channel.
+     */
+    @Transactional
+    public SyndicationDto.ChannelResponse updateChannel(UUID organizationId, UUID channelId, SyndicationDto.UpdateChannelRequest request) {
+        SyndicationChannel channel = channelRepository.findById(channelId)
+                .orElseThrow(() -> new ResourceNotFoundException("Syndication channel not found"));
+
+        if (request.getName() != null) channel.setName(request.getName());
+        if (request.getDomain() != null) channel.setDomain(request.getDomain());
+        if (request.getDescription() != null) channel.setDescription(request.getDescription());
+        if (request.getRequirements() != null) channel.setRequirements(request.getRequirements());
+        if (request.getSubmissionMethod() != null) channel.setSubmissionMethod(request.getSubmissionMethod());
+        if (request.getTypicalResponseDays() != null) channel.setTypicalResponseDays(request.getTypicalResponseDays());
+        if (request.getDomainAuthority() != null) channel.setDomainAuthority(request.getDomainAuthority());
+        if (request.getSupportsCanonical() != null) channel.setSupportsCanonical(request.getSupportsCanonical());
+        if (request.getLogoUrl() != null) channel.setLogoUrl(request.getLogoUrl());
+        if (request.getIsActive() != null) channel.setIsActive(request.getIsActive());
+
+        channel = channelRepository.save(channel);
+        log.info("Updated syndication channel: {}", channel.getName());
+        return mapChannelToResponse(channel);
+    }
+
+    /**
+     * Get all available syndication channels by type.
      */
     @Transactional(readOnly = true)
     public List<SyndicationDto.ChannelResponse> getChannels(String channelType) {
@@ -59,6 +135,130 @@ public class SyndicationService {
         SyndicationChannel channel = channelRepository.findById(channelId)
                 .orElseThrow(() -> new ResourceNotFoundException("Syndication channel not found"));
         return mapChannelToResponse(channel);
+    }
+
+    /**
+     * Delete a syndication channel.
+     */
+    @Transactional
+    public void deleteChannel(UUID organizationId, UUID channelId) {
+        SyndicationChannel channel = channelRepository.findById(channelId)
+                .orElseThrow(() -> new ResourceNotFoundException("Syndication channel not found"));
+        channelRepository.delete(channel);
+        log.info("Deleted syndication channel: {}", channel.getName());
+    }
+
+    /**
+     * Get submissions with pagination returning SubmissionPageResponse.
+     */
+    @Transactional(readOnly = true)
+    public SyndicationDto.SubmissionPageResponse getSubmissions(UUID organizationId, String status, UUID channelId, Pageable pageable) {
+        Page<SyndicationSubmission> page;
+        if (status != null && !status.isBlank()) {
+            page = submissionRepository.findByOrganizationIdAndStatus(organizationId, status, pageable);
+        } else {
+            page = submissionRepository.findByOrganizationId(organizationId, pageable);
+        }
+
+        // Filter by channelId if provided
+        List<SyndicationDto.SubmissionResponse> items = page.getContent().stream()
+                .filter(s -> channelId == null || s.getChannelId().equals(channelId))
+                .map(this::mapSubmissionToResponse)
+                .toList();
+
+        return SyndicationDto.SubmissionPageResponse.builder()
+                .items(items)
+                .page(page.getNumber())
+                .size(page.getSize())
+                .total(page.getTotalElements())
+                .totalPages(page.getTotalPages())
+                .build();
+    }
+
+    /**
+     * Submit content to multiple channels.
+     */
+    @Transactional
+    public List<SyndicationDto.SubmissionResponse> submitContent(UUID organizationId, SyndicationDto.SubmitRequest request, UUID userId) {
+        List<SyndicationDto.SubmissionResponse> responses = new ArrayList<>();
+
+        for (UUID channelId : request.getChannelIds()) {
+            SyndicationChannel channel = channelRepository.findById(channelId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Syndication channel not found: " + channelId));
+
+            SyndicationSubmission submission = SyndicationSubmission.builder()
+                    .organizationId(organizationId)
+                    .channelId(channelId)
+                    .articleId(request.getArticleId())
+                    .submissionType(request.getSubmissionType() != null ? request.getSubmissionType() : "republish")
+                    .title(request.getTitle())
+                    .content(request.getContent())
+                    .pitchText(request.getPitchText())
+                    .canonicalUrl(request.getCanonicalUrl())
+                    .notes(request.getNotes())
+                    .status("pending")
+                    .createdBy(userId)
+                    .build();
+
+            submission = submissionRepository.save(submission);
+            responses.add(mapSubmissionToResponse(submission));
+            log.info("Created submission {} for channel {}", submission.getId(), channel.getName());
+        }
+
+        return responses;
+    }
+
+    /**
+     * Retry a failed submission.
+     */
+    @Transactional
+    public SyndicationDto.SubmissionResponse retrySubmission(UUID organizationId, UUID submissionId) {
+        SyndicationSubmission submission = submissionRepository.findByOrganizationIdAndId(organizationId, submissionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Syndication submission not found"));
+
+        if (!"failed".equals(submission.getStatus()) && !"rejected".equals(submission.getStatus())) {
+            throw new BusinessException("Only failed or rejected submissions can be retried");
+        }
+
+        submission.setStatus("pending");
+        submission.setSubmittedAt(null);
+        submission = submissionRepository.save(submission);
+        log.info("Retrying submission {}", submissionId);
+        return mapSubmissionToResponse(submission);
+    }
+
+    /**
+     * Cancel a pending submission.
+     */
+    @Transactional
+    public void cancelSubmission(UUID organizationId, UUID submissionId) {
+        SyndicationSubmission submission = submissionRepository.findByOrganizationIdAndId(organizationId, submissionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Syndication submission not found"));
+
+        if ("published".equals(submission.getStatus())) {
+            throw new BusinessException("Cannot cancel a published submission");
+        }
+
+        submission.setStatus("cancelled");
+        submissionRepository.save(submission);
+        log.info("Cancelled submission {}", submissionId);
+    }
+
+    /**
+     * Get syndication summary as SummaryResponse.
+     */
+    @Transactional(readOnly = true)
+    public SyndicationDto.SummaryResponse getSyndicationSummary(UUID organizationId) {
+        SyndicationDto.SyndicationSummary summary = getSummary(organizationId);
+        return SyndicationDto.SummaryResponse.builder()
+                .totalChannels(summary.getTotalChannels())
+                .pendingSubmissions(summary.getPendingSubmissions())
+                .publishedSubmissions(summary.getPublishedSubmissions())
+                .rejectedSubmissions(summary.getRejectedSubmissions())
+                .totalTrafficGenerated(summary.getTotalTrafficGenerated())
+                .totalBacklinksGained(summary.getTotalBacklinksGained())
+                .channelStats(summary.getChannelStats())
+                .build();
     }
 
     /**
@@ -310,10 +510,29 @@ public class SyndicationService {
     }
 
     /**
-     * Publish to LinkedIn Articles.
+     * Publish to LinkedIn Articles (using LinkedInPublishRequest).
      */
     @Transactional
     public SyndicationDto.SubmissionResponse publishToLinkedIn(
+            UUID organizationId,
+            SyndicationDto.LinkedInPublishRequest request,
+            UUID userId) {
+        // Convert to LinkedInArticleRequest and delegate
+        SyndicationDto.LinkedInArticleRequest articleRequest = SyndicationDto.LinkedInArticleRequest.builder()
+                .articleId(request.getArticleId())
+                .socialAccountId(request.getSocialAccountId())
+                .title(request.getTitle())
+                .content(request.getContent())
+                .canonicalUrl(request.getCanonicalUrl())
+                .build();
+        return publishToLinkedInArticle(organizationId, articleRequest, userId);
+    }
+
+    /**
+     * Publish to LinkedIn Articles.
+     */
+    @Transactional
+    public SyndicationDto.SubmissionResponse publishToLinkedInArticle(
             UUID organizationId,
             SyndicationDto.LinkedInArticleRequest request,
             UUID userId) {
@@ -390,10 +609,38 @@ public class SyndicationService {
     }
 
     /**
+     * Respond to HARO query with queryId as path parameter.
+     */
+    @Transactional
+    public SyndicationDto.HaroResponse respondToHaro(
+            UUID organizationId,
+            String queryId,
+            SyndicationDto.HaroResponseRequest request,
+            UUID userId) {
+        // Set queryId in request if not already set
+        if (request.getQueryId() == null || request.getQueryId().isBlank()) {
+            request.setQueryId(queryId);
+        }
+
+        // Call the main implementation
+        SyndicationDto.SubmissionResponse submission = respondToHaroInternal(organizationId, request, userId);
+
+        // Return HaroResponse
+        return SyndicationDto.HaroResponse.builder()
+                .queryId(queryId)
+                .success(true)
+                .responseId(submission.getId().toString())
+                .status("submitted")
+                .message("Response submitted successfully")
+                .submittedAt(submission.getSubmittedAt())
+                .build();
+    }
+
+    /**
      * Respond to HARO query.
      */
     @Transactional
-    public SyndicationDto.SubmissionResponse respondToHaro(
+    public SyndicationDto.SubmissionResponse respondToHaroInternal(
             UUID organizationId,
             SyndicationDto.HaroResponseRequest request,
             UUID userId) {

@@ -268,3 +268,22 @@ export const isServer = typeof window === 'undefined';
 export function formatDistanceToNow(date: Date | string): string {
   return formatRelativeTime(date);
 }
+
+/**
+ * Format duration in seconds to human readable format (e.g., "2m 30s", "1h 5m")
+ */
+export function formatDuration(seconds: number): string {
+  if (seconds < 0) return '0s';
+
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+
+  if (hours > 0) {
+    return `${hours}h ${minutes}m`;
+  }
+  if (minutes > 0) {
+    return `${minutes}m ${secs}s`;
+  }
+  return `${secs}s`;
+}

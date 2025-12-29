@@ -451,7 +451,7 @@ class SessionRecordingServiceTest {
 
             when(recordingRepository.avgDurationSince(websiteId, since)).thenReturn(180.5);
             when(recordingRepository.countConvertedSince(websiteId, since)).thenReturn(50L);
-            when(recordingRepository.countFrustratedSince(websiteId, since, 50)).thenReturn(10L);
+            when(recordingRepository.countFrustratedSince(websiteId, 50, since)).thenReturn(10L);
 
             Map<String, Object> result = sessionRecordingService.getSessionStats(websiteId, since);
 
@@ -468,7 +468,7 @@ class SessionRecordingServiceTest {
 
             when(recordingRepository.avgDurationSince(websiteId, since)).thenReturn(null);
             when(recordingRepository.countConvertedSince(websiteId, since)).thenReturn(0L);
-            when(recordingRepository.countFrustratedSince(websiteId, since, 50)).thenReturn(0L);
+            when(recordingRepository.countFrustratedSince(websiteId, 50, since)).thenReturn(0L);
 
             Map<String, Object> result = sessionRecordingService.getSessionStats(websiteId, since);
 

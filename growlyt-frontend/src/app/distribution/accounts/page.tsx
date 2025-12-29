@@ -403,7 +403,7 @@ export default function SocialAccountsPage() {
                     <p className="text-xs text-muted-foreground">{stat.label}</p>
                     <p className="text-2xl font-bold">
                       {formatNumber(stat.value)}
-                      {'total' in stat && stat.total > 0 && (
+                      {'total' in stat && (stat.total ?? 0) > 0 && (
                         <span className="text-sm font-normal text-muted-foreground">
                           /{stat.total}
                         </span>

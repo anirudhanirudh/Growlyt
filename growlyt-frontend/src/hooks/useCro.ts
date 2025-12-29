@@ -25,8 +25,6 @@ import type {
   TrackHeatmapEventRequest,
   SessionRecordingFilters,
   CreatePersonalizationRuleRequest,
-  SegmentType,
-  EvaluateRulesRequest,
   TrackFormEventRequest,
   RecommendationStatus,
 } from '@/types/cro';
@@ -41,12 +39,12 @@ export const croQueryKeys = {
     all: (orgId: string) => ['experiments', orgId] as const,
     list: (orgId: string, filters?: Record<string, unknown>) =>
       ['experiments', orgId, 'list', filters] as const,
+    running: (orgId: string, websiteId: string) =>
+      ['experiments', orgId, websiteId, 'running'] as const,
     detail: (orgId: string, experimentId: string) =>
       ['experiments', orgId, experimentId] as const,
     results: (orgId: string, experimentId: string) =>
       ['experiments', orgId, experimentId, 'results'] as const,
-    running: (orgId: string, websiteId: string) =>
-      ['experiments', orgId, 'running', websiteId] as const,
   },
   // Heatmaps
   heatmaps: {
@@ -61,14 +59,14 @@ export const croQueryKeys = {
     all: (orgId: string) => ['sessions', orgId] as const,
     list: (orgId: string, websiteId: string, filters?: Record<string, unknown>) =>
       ['sessions', orgId, websiteId, 'list', filters] as const,
+    frustrated: (orgId: string, websiteId: string) =>
+      ['sessions', orgId, websiteId, 'frustrated'] as const,
+    starred: (orgId: string, websiteId: string) =>
+      ['sessions', orgId, websiteId, 'starred'] as const,
     detail: (orgId: string, sessionId: string) =>
       ['sessions', orgId, sessionId] as const,
     events: (orgId: string, sessionId: string) =>
       ['sessions', orgId, sessionId, 'events'] as const,
-    starred: (orgId: string, websiteId: string) =>
-      ['sessions', orgId, websiteId, 'starred'] as const,
-    frustrated: (orgId: string, websiteId: string) =>
-      ['sessions', orgId, websiteId, 'frustrated'] as const,
   },
   // Personalization
   personalization: {
@@ -87,8 +85,6 @@ export const croQueryKeys = {
       ['forms', orgId, websiteId, 'list', filters] as const,
     detail: (orgId: string, websiteId: string, formId: string) =>
       ['forms', orgId, websiteId, formId] as const,
-    summary: (orgId: string, websiteId: string, filters?: Record<string, unknown>) =>
-      ['forms', orgId, websiteId, 'summary', filters] as const,
     available: (orgId: string, websiteId: string) =>
       ['forms', orgId, websiteId, 'available'] as const,
   },
@@ -97,12 +93,12 @@ export const croQueryKeys = {
     all: (orgId: string) => ['cro-recommendations', orgId] as const,
     list: (orgId: string, websiteId: string, filters?: Record<string, unknown>) =>
       ['cro-recommendations', orgId, websiteId, 'list', filters] as const,
+    top: (orgId: string, websiteId: string, limit?: number) =>
+      ['cro-recommendations', orgId, websiteId, 'top', limit] as const,
     detail: (orgId: string, recommendationId: string) =>
       ['cro-recommendations', orgId, recommendationId] as const,
     stats: (orgId: string, websiteId: string) =>
       ['cro-recommendations', orgId, websiteId, 'stats'] as const,
-    top: (orgId: string, websiteId: string) =>
-      ['cro-recommendations', orgId, websiteId, 'top'] as const,
   },
   // Dashboard
   dashboard: {
@@ -153,15 +149,9 @@ export function useExperimentResults(experimentId: string) {
   });
 }
 
-export function useRunningExperiments(websiteId: string) {
-  const organization = useAuthStore((s) => s.organization);
-  const orgId = organization?.id || '';
-
-  return useQuery({
-    queryKey: croQueryKeys.experiments.running(orgId, websiteId),
-    queryFn: () => experimentApi.getRunning(orgId, websiteId),
-    enabled: !!orgId && !!websiteId,
-  });
+// Get running experiments by filtering on status
+export function useRunningExperiments(websiteId?: string) {
+  return useExperiments({ websiteId, status: 'RUNNING' as ExperimentStatus });
 }
 
 export function useCreateExperiment() {
@@ -343,14 +333,14 @@ export function useTrackExperimentEventsBatch() {
   });
 }
 
-export function useGetVariantAssignment(experimentId: string, visitorId: string) {
+export function useGetVariantAssignment(websiteId: string, visitorId: string) {
   const organization = useAuthStore((s) => s.organization);
   const orgId = organization?.id || '';
 
   return useQuery({
-    queryKey: ['variant-assignment', orgId, experimentId, visitorId],
-    queryFn: () => experimentEventApi.getAssignment(orgId, { experimentId, visitorId }),
-    enabled: !!orgId && !!experimentId && !!visitorId,
+    queryKey: ['variant-assignment', orgId, websiteId, visitorId],
+    queryFn: () => experimentEventApi.getAssignment(orgId, websiteId, visitorId),
+    enabled: !!orgId && !!websiteId && !!visitorId,
     staleTime: Infinity,
   });
 }
@@ -420,7 +410,7 @@ export function useSessionRecordings(
   const orgId = organization?.id || '';
 
   return useQuery({
-    queryKey: croQueryKeys.sessions.list(orgId, websiteId, params),
+    queryKey: croQueryKeys.sessions.list(orgId, websiteId, params as Record<string, unknown>),
     queryFn: () => sessionRecordingApi.list(orgId, websiteId, params),
     enabled: !!orgId && !!websiteId,
   });
@@ -448,31 +438,6 @@ export function useSessionEvents(sessionId: string) {
   });
 }
 
-export function useStarredSessions(websiteId: string) {
-  const organization = useAuthStore((s) => s.organization);
-  const orgId = organization?.id || '';
-
-  return useQuery({
-    queryKey: croQueryKeys.sessions.starred(orgId, websiteId),
-    queryFn: () => sessionRecordingApi.getStarred(orgId, websiteId),
-    enabled: !!orgId && !!websiteId,
-  });
-}
-
-export function useFrustratedSessions(
-  websiteId: string,
-  params?: { minFrustration?: number; limit?: number }
-) {
-  const organization = useAuthStore((s) => s.organization);
-  const orgId = organization?.id || '';
-
-  return useQuery({
-    queryKey: croQueryKeys.sessions.frustrated(orgId, websiteId),
-    queryFn: () => sessionRecordingApi.getFrustrated(orgId, websiteId, params),
-    enabled: !!orgId && !!websiteId,
-  });
-}
-
 export function useToggleSessionStar() {
   const organization = useAuthStore((s) => s.organization);
   const orgId = organization?.id || '';
@@ -486,18 +451,51 @@ export function useToggleSessionStar() {
   });
 }
 
-export function useUpdateSessionTags() {
+export function useAddSessionTag() {
   const organization = useAuthStore((s) => s.organization);
   const orgId = organization?.id || '';
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ sessionId, tags }: { sessionId: string; tags: string[] }) =>
-      sessionRecordingApi.updateTags(orgId, sessionId, tags),
+    mutationFn: ({ sessionId, tag }: { sessionId: string; tag: string }) =>
+      sessionRecordingApi.addTag(orgId, sessionId, tag),
     onSuccess: (_, { sessionId }) => {
       queryClient.invalidateQueries({
         queryKey: croQueryKeys.sessions.detail(orgId, sessionId),
       });
+    },
+  });
+}
+
+export function useRemoveSessionTag() {
+  const organization = useAuthStore((s) => s.organization);
+  const orgId = organization?.id || '';
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ sessionId, tag }: { sessionId: string; tag: string }) =>
+      sessionRecordingApi.removeTag(orgId, sessionId, tag),
+    onSuccess: (_, { sessionId }) => {
+      queryClient.invalidateQueries({
+        queryKey: croQueryKeys.sessions.detail(orgId, sessionId),
+      });
+    },
+  });
+}
+
+export function useDeleteSession() {
+  const organization = useAuthStore((s) => s.organization);
+  const orgId = organization?.id || '';
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (sessionId: string) => sessionRecordingApi.delete(orgId, sessionId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: croQueryKeys.sessions.all(orgId) });
+      toast.success('Session deleted');
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || 'Failed to delete session');
     },
   });
 }
@@ -619,53 +617,8 @@ export function useEvaluatePersonalizationRules() {
   const orgId = organization?.id || '';
 
   return useMutation({
-    mutationFn: (data: EvaluateRulesRequest) => personalizationApi.evaluate(orgId, data),
-  });
-}
-
-export function usePersonalizationSegments(params?: { page?: number; size?: number }) {
-  const organization = useAuthStore((s) => s.organization);
-  const orgId = organization?.id || '';
-
-  return useQuery({
-    queryKey: croQueryKeys.personalization.segments(orgId, params),
-    queryFn: () => personalizationApi.listSegments(orgId, params),
-    enabled: !!orgId,
-  });
-}
-
-export function useCreatePersonalizationSegment() {
-  const organization = useAuthStore((s) => s.organization);
-  const orgId = organization?.id || '';
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (data: { name: string; description?: string; type: SegmentType; conditions: unknown[] }) =>
-      personalizationApi.createSegment(orgId, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: croQueryKeys.personalization.all(orgId) });
-      toast.success('Segment created');
-    },
-    onError: (error: Error) => {
-      toast.error(error.message || 'Failed to create segment');
-    },
-  });
-}
-
-export function useDeletePersonalizationSegment() {
-  const organization = useAuthStore((s) => s.organization);
-  const orgId = organization?.id || '';
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (segmentId: string) => personalizationApi.deleteSegment(orgId, segmentId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: croQueryKeys.personalization.all(orgId) });
-      toast.success('Segment deleted');
-    },
-    onError: (error: Error) => {
-      toast.error(error.message || 'Failed to delete segment');
-    },
+    mutationFn: (data: { websiteId: string; pageUrl: string; visitorContext: Record<string, unknown> }) =>
+      personalizationApi.evaluate(orgId, data.websiteId, data.pageUrl, data.visitorContext),
   });
 }
 
@@ -675,7 +628,7 @@ export function useDeletePersonalizationSegment() {
 
 export function useFormAnalytics(
   websiteId: string,
-  params?: { startDate?: string; endDate?: string }
+  params: { startDate: string; endDate: string }
 ) {
   const organization = useAuthStore((s) => s.organization);
   const orgId = organization?.id || '';
@@ -683,14 +636,14 @@ export function useFormAnalytics(
   return useQuery({
     queryKey: croQueryKeys.forms.list(orgId, websiteId, params),
     queryFn: () => formAnalyticsApi.list(orgId, websiteId, params),
-    enabled: !!orgId && !!websiteId,
+    enabled: !!orgId && !!websiteId && !!params.startDate && !!params.endDate,
   });
 }
 
 export function useFormAnalyticsDetail(
   websiteId: string,
   formId: string,
-  params?: { startDate?: string; endDate?: string }
+  params: { startDate: string; endDate: string }
 ) {
   const organization = useAuthStore((s) => s.organization);
   const orgId = organization?.id || '';
@@ -698,21 +651,7 @@ export function useFormAnalyticsDetail(
   return useQuery({
     queryKey: croQueryKeys.forms.detail(orgId, websiteId, formId),
     queryFn: () => formAnalyticsApi.get(orgId, websiteId, formId, params),
-    enabled: !!orgId && !!websiteId && !!formId,
-  });
-}
-
-export function useFormPerformanceSummary(
-  websiteId: string,
-  params?: { startDate?: string; endDate?: string }
-) {
-  const organization = useAuthStore((s) => s.organization);
-  const orgId = organization?.id || '';
-
-  return useQuery({
-    queryKey: croQueryKeys.forms.summary(orgId, websiteId, params),
-    queryFn: () => formAnalyticsApi.getSummary(orgId, websiteId, params),
-    enabled: !!orgId && !!websiteId,
+    enabled: !!orgId && !!websiteId && !!formId && !!params.startDate && !!params.endDate,
   });
 }
 
@@ -771,17 +710,6 @@ export function useCroRecommendation(recommendationId: string) {
     queryKey: croQueryKeys.recommendations.detail(orgId, recommendationId),
     queryFn: () => recommendationsApi.get(orgId, recommendationId),
     enabled: !!orgId && !!recommendationId,
-  });
-}
-
-export function useTopCroRecommendations(websiteId: string, limit = 5) {
-  const organization = useAuthStore((s) => s.organization);
-  const orgId = organization?.id || '';
-
-  return useQuery({
-    queryKey: croQueryKeys.recommendations.top(orgId, websiteId),
-    queryFn: () => recommendationsApi.getTop(orgId, websiteId, limit),
-    enabled: !!orgId && !!websiteId,
   });
 }
 

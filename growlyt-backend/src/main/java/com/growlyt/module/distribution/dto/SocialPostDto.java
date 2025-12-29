@@ -172,6 +172,8 @@ public class SocialPostDto {
     @Schema(description = "Calendar view response")
     public static class CalendarResponse {
         private String month; // YYYY-MM
+        private String startDate;
+        private String endDate;
         private List<CalendarDay> days;
     }
 
@@ -218,5 +220,51 @@ public class SocialPostDto {
         private int published;
         private int drafts;
         private int failed;
+    }
+
+    /**
+     * Alias for ListResponse used by controller.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Paginated posts response")
+    public static class PageResponse {
+        private List<Response> items;
+        private Pagination pagination;
+        private Summary summary;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Preview request")
+    public static class PreviewRequest {
+        private UUID socialAccountId;
+        private String content;
+        private List<String> mediaUrls;
+        private String linkUrl;
+        private List<String> hashtags;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Preview response")
+    public static class PreviewResponse {
+        private String platform;
+        private String platformIcon;
+        private String accountName;
+        private String accountHandle;
+        private String profileImageUrl;
+        private String previewHtml;
+        private int characterCount;
+        private int characterLimit;
+        private boolean isValid;
+        private List<String> validationErrors;
+        private LinkPreviewResponse linkPreview;
     }
 }

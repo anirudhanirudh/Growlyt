@@ -52,7 +52,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { useSessionRecording, useSessionEvents, useToggleSessionStar, useUpdateSessionTags } from '@/hooks/useCro';
+import { useSessionRecording, useSessionEvents, useToggleSessionStar, useAddSessionTag, useRemoveSessionTag } from '@/hooks/useCro';
 import { cn, formatDuration, formatDate } from '@/lib/utils';
 import type { SessionEvent, SessionEventType, DeviceType } from '@/types/cro';
 
@@ -124,7 +124,8 @@ export default function SessionPlayerPage() {
 
   // Mutations
   const toggleStar = useToggleSessionStar();
-  const updateTags = useUpdateSessionTags();
+  const addTag = useAddSessionTag();
+  const removeTag = useRemoveSessionTag();
 
   // Calculate current event based on playback time
   const currentEventIndex = events.findIndex((event, index) => {
@@ -155,16 +156,14 @@ export default function SessionPlayerPage() {
 
   const handleAddTag = () => {
     if (tagInput.trim() && session) {
-      const newTags = [...(session.tags || []), tagInput.trim()];
-      updateTags.mutate({ sessionId, tags: newTags });
+      addTag.mutate({ sessionId, tag: tagInput.trim() });
       setTagInput('');
     }
   };
 
   const handleRemoveTag = (tag: string) => {
     if (session) {
-      const newTags = (session.tags || []).filter(t => t !== tag);
-      updateTags.mutate({ sessionId, tags: newTags });
+      removeTag.mutate({ sessionId, tag });
     }
   };
 
@@ -353,13 +352,13 @@ export default function SessionPlayerPage() {
                 {/* Page content simulation */}
                 <div className="flex-1 bg-gray-50 relative">
                   {/* Cursor indicator */}
-                  {events[currentEventIndex]?.x && events[currentEventIndex]?.y && (
+                  {events[currentEventIndex]?.x !== undefined && events[currentEventIndex]?.y !== undefined && (
                     <motion.div
                       className="absolute z-10"
                       initial={false}
                       animate={{
-                        left: events[currentEventIndex].x,
-                        top: events[currentEventIndex].y - 32, // offset for browser chrome
+                        left: events[currentEventIndex]?.x ?? 0,
+                        top: (events[currentEventIndex]?.y ?? 0) - 32, // offset for browser chrome
                       }}
                       transition={{ type: 'spring', stiffness: 200, damping: 30 }}
                     >

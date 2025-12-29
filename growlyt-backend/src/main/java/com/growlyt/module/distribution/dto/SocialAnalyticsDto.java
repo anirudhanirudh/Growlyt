@@ -133,4 +133,100 @@ public class SocialAnalyticsDto {
         private LocalDate endDate;
         private String granularity; // daily, weekly, monthly
     }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Overview metrics response")
+    public static class OverviewMetrics {
+        private long totalImpressions;
+        private long totalReach;
+        private long totalEngagements;
+        private long totalClicks;
+        private BigDecimal avgEngagementRate;
+        private int postsPublished;
+        private int postsScheduled;
+        private ChangeMetric impressionsChange;
+        private ChangeMetric engagementsChange;
+        private ChangeMetric reachChange;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Platform-specific metrics")
+    public static class PlatformMetrics {
+        private String platform;
+        private String platformIcon;
+        private long impressions;
+        private long reach;
+        private long engagements;
+        private long clicks;
+        private BigDecimal engagementRate;
+        private int postCount;
+        private int followerCount;
+        private ChangeMetric engagementChange;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Engagement heatmap response")
+    public static class HeatmapResponse {
+        private String platform;
+        private List<HeatmapDataPoint> data;
+        private String bestDay;
+        private int bestHour;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Heatmap data point")
+    public static class HeatmapDataPoint {
+        private int dayOfWeek;
+        private String dayName;
+        private int hour;
+        private double engagementScore;
+        private int postCount;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Posting insights response")
+    public static class PostingInsights {
+        private List<String> bestDays;
+        private List<Integer> bestHours;
+        private String optimalFrequency;
+        private Map<String, Object> contentTypePerformance;
+        private List<String> recommendations;
+        private List<String> topPerformingHashtags;
+        private BigDecimal avgEngagementRate;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Account-specific analytics")
+    public static class AccountAnalytics {
+        private UUID accountId;
+        private String platform;
+        private String accountName;
+        private String accountHandle;
+        private int followerCount;
+        private int followingCount;
+        private long totalImpressions;
+        private long totalEngagements;
+        private BigDecimal engagementRate;
+        private List<DailyMetric> timeline;
+        private List<TopPost> topPosts;
+        private ChangeMetric followerChange;
+    }
 }

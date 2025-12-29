@@ -202,12 +202,12 @@ export function GenerateArticleModal({
                   <FileText className="h-4 w-4 text-muted-foreground" />
                   Content Brief (Optional)
                 </Label>
-                <Select value={selectedBriefId} onValueChange={(v) => setValue('briefId', v)}>
+                <Select value={selectedBriefId || 'no-brief'} onValueChange={(v) => setValue('briefId', v === 'no-brief' ? '' : v)}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select a brief or generate from scratch" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Generate without brief</SelectItem>
+                    <SelectItem value="no-brief">Generate without brief</SelectItem>
                     {briefs.map((brief) => (
                       <SelectItem key={brief.id} value={brief.id}>
                         {brief.title}

@@ -13,6 +13,15 @@ public class BusinessException extends RuntimeException {
     private final String code;
     private final HttpStatus status;
 
+    /**
+     * Constructor with message only - uses "BUSINESS_ERROR" as default code.
+     */
+    public BusinessException(String message) {
+        super(message);
+        this.code = "BUSINESS_ERROR";
+        this.status = HttpStatus.BAD_REQUEST;
+    }
+
     public BusinessException(String code, String message) {
         super(message);
         this.code = code;

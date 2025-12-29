@@ -26,6 +26,9 @@ import {
   Building,
   CreditCard,
   Target,
+  Zap,
+  MapPin,
+  Share2,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
@@ -53,6 +56,9 @@ const navigation: NavGroup[] = [
       { title: 'Websites', href: '/websites', icon: Globe },
       { title: 'Content', href: '/content', icon: FileText },
       { title: 'SEO', href: '/seo', icon: Search },
+      { title: 'CRO Engine', href: '/cro', icon: Zap },
+      { title: 'Local SEO', href: '/local-seo', icon: MapPin },
+      { title: 'Distribution', href: '/distribution', icon: Share2 },
       { title: 'Leads', href: '/leads', icon: Users },
       { title: 'Competitors', href: '/competitors', icon: Target },
       { title: 'Analytics', href: '/analytics', icon: BarChart3 },

@@ -108,4 +108,11 @@ public class UserPrincipal implements UserDetails {
     public boolean isAdmin() {
         return "OWNER".equals(role) || "ADMIN".equals(role);
     }
+
+    /**
+     * Get user ID (alias for getUserId).
+     */
+    public UUID getId() {
+        return userId;
+    }
 }

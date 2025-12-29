@@ -59,7 +59,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useCroStore } from '@/stores/croStore';
-import { useFormAnalytics, useFormAnalyticsDetail, useFormPerformanceSummary, useAvailableForms } from '@/hooks/useCro';
+import { useFormAnalytics, useFormAnalyticsDetail, useAvailableForms } from '@/hooks/useCro';
 import { cn, formatNumber, formatPercent, formatDuration } from '@/lib/utils';
 import type { FormAnalyticsResponse, FieldAnalytics, DropOffPoint } from '@/types/cro';
 

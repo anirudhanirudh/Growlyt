@@ -111,4 +111,61 @@ public class SocialAccountDto {
         private Map<String, Integer> byPlatform;
         private List<Response> accounts;
     }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "OAuth initiation request")
+    public static class OAuthInitRequest {
+        @NotBlank(message = "Platform is required")
+        @Schema(description = "Platform: linkedin, twitter, facebook, instagram")
+        private String platform;
+
+        private String redirectUri;
+        private List<String> requestedScopes;
+    }
+
+    /**
+     * Alias for OAuthInitiateResponse used by controller.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "OAuth init response")
+    public static class OAuthInitResponse {
+        private String authorizationUrl;
+        private String state;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Update account request")
+    public static class UpdateRequest {
+        private Boolean isActive;
+        private String accountName;
+        private List<String> scopes;
+    }
+
+    /**
+     * Alias for AccountHealthResponse used by controller.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Account health status")
+    public static class AccountHealth {
+        private UUID accountId;
+        private String platform;
+        private String accountName;
+        private String status; // healthy, expiring_soon, expired, error
+        private Instant tokenExpiresAt;
+        private Long daysUntilExpiry;
+        private String lastError;
+        private Instant lastSyncAt;
+    }
 }

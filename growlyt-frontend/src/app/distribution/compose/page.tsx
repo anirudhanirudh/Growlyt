@@ -215,11 +215,11 @@ export default function PostComposerPage() {
 
   const getSelectedPlatforms = (): SocialPlatform[] => {
     if (!accounts) return [];
-    return [...new Set(
+    return Array.from(new Set(
       accounts
         .filter((a) => selectedAccounts.includes(a.id))
         .map((a) => a.platform)
-    )];
+    ));
   };
 
   return (
