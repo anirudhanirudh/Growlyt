@@ -14,16 +14,17 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import type { FormField, FormType, CaptureForm } from '@/types/lead';
+import type { FormField, FormType, FormDisplayType, CaptureForm } from '@/types/lead';
 
 interface FormPreviewProps {
   fields: FormField[];
   formType: FormType;
+  displayType?: FormDisplayType;
   settings: CaptureForm['settings'];
   styling?: Record<string, unknown>;
 }
 
-export function FormPreview({ fields, formType, settings, styling }: FormPreviewProps) {
+export function FormPreview({ fields, formType, displayType = 'INLINE', settings, styling }: FormPreviewProps) {
   const renderField = (field: FormField) => {
     const baseInputClasses = 'w-full';
 
@@ -150,8 +151,8 @@ export function FormPreview({ fields, formType, settings, styling }: FormPreview
     </div>
   );
 
-  // Render based on form type
-  switch (formType) {
+  // Render based on display type
+  switch (displayType) {
     case 'POPUP':
       return (
         <div className="relative">

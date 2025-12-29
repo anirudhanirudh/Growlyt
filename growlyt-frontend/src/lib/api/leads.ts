@@ -120,19 +120,17 @@ export interface CreateCaptureFormRequest {
   name: string;
   description?: string;
   formType: FormType;
-  fields: FormField[];
+  fields: FormField[] | Record<string, unknown>[];
   styling?: Record<string, unknown>;
-  settings?: {
-    submitButtonText?: string;
-    successMessage?: string;
-    redirectUrl?: string;
-    doubleOptIn?: boolean;
-    assignTo?: string;
-    addTags?: string[];
-    enrollSequence?: string;
-  };
-  triggerRules?: Record<string, unknown>;
-  isActive?: boolean;
+  settings?: Record<string, unknown>;
+  submitButtonText?: string;
+  leadMagnetUrl?: string;
+  autoAssignTo?: string;
+  nurtureSequenceId?: string;
+  tagsToAdd?: string[];
+  notifyEmails?: string[];
+  notifySlackWebhook?: string;
+  websiteId?: string;
 }
 
 export interface CreateNurtureSequenceRequest {

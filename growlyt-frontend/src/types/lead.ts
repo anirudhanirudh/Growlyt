@@ -55,9 +55,14 @@ export type StepType = 'EMAIL' | 'WAIT' | 'CONDITION' | 'ACTION';
 export type EmailSendStatus = 'PENDING' | 'SENT' | 'DELIVERED' | 'OPENED' | 'CLICKED' | 'BOUNCED' | 'FAILED' | 'UNSUBSCRIBED';
 
 /**
- * Form type enum
+ * Form type enum (purpose of the form)
  */
-export type FormType = 'INLINE' | 'POPUP' | 'SLIDE_IN' | 'FULL_PAGE' | 'EMBEDDED';
+export type FormType = 'CONTACT' | 'NEWSLETTER' | 'LEAD_MAGNET' | 'BOOKING' | 'SURVEY' | 'CUSTOM';
+
+/**
+ * Form display type enum (how the form is rendered)
+ */
+export type FormDisplayType = 'INLINE' | 'POPUP' | 'SLIDE_IN' | 'FULL_PAGE' | 'EMBEDDED';
 
 /**
  * Trigger type enum

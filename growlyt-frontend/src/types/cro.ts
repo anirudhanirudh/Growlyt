@@ -8,7 +8,7 @@
 // ============================================
 
 export type ExperimentStatus = 'DRAFT' | 'RUNNING' | 'PAUSED' | 'COMPLETED' | 'ARCHIVED';
-export type ExperimentType = 'AB_TEST' | 'MULTIVARIATE' | 'SPLIT_URL' | 'MULTI_PAGE';
+export type ExperimentType = 'AB' | 'MULTIVARIATE' | 'REDIRECT';
 export type HeatmapType = 'CLICK' | 'SCROLL' | 'MOVE' | 'ATTENTION';
 export type DeviceType = 'DESKTOP' | 'TABLET' | 'MOBILE';
 export type SessionEventType = 'CLICK' | 'SCROLL' | 'MOUSE_MOVE' | 'KEY_PRESS' | 'RESIZE' | 'NAVIGATION' | 'FORM_INTERACTION' | 'ERROR' | 'CUSTOM';
@@ -92,11 +92,15 @@ export interface CreateExperimentRequest {
   name: string;
   description?: string;
   hypothesis?: string;
-  experimentType: ExperimentType;
-  targetUrls: string[];
-  trafficPercentage?: number;
-  primaryGoal?: string;
-  secondaryGoals?: string[];
+  experimentType?: ExperimentType;
+  targetPages?: string[];
+  targetElement?: string;
+  trafficAllocation?: number;
+  primaryMetric?: string;
+  secondaryMetrics?: string[];
+  minSampleSize?: number;
+  confidenceLevel?: number;
+  autoWinner?: boolean;
   variants: CreateVariantRequest[];
 }
 
