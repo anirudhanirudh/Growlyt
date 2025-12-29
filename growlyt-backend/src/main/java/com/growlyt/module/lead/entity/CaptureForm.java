@@ -71,13 +71,13 @@ public class CaptureForm {
     @Column(name = "nurture_sequence_id")
     private UUID nurtureSequenceId;
 
-    @Column(name = "tags_to_add", columnDefinition = "text[]")
-    @JdbcTypeCode(SqlTypes.ARRAY)
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "tags_to_add", columnDefinition = "jsonb")
     @Builder.Default
     private List<String> tagsToAdd = new ArrayList<>();
 
-    @Column(name = "notify_emails", columnDefinition = "text[]")
-    @JdbcTypeCode(SqlTypes.ARRAY)
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "notify_emails", columnDefinition = "jsonb")
     @Builder.Default
     private List<String> notifyEmails = new ArrayList<>();
 

@@ -55,7 +55,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { useCreateExperiment } from '@/hooks/useCro';
 import { useCroStore } from '@/stores/croStore';
+import { useAllWebsites } from '@/hooks/website';
 import { cn } from '@/lib/utils';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import type { ExperimentType, VariantChange } from '@/types/cro';
 
 // Form schema
@@ -78,12 +80,19 @@ const experimentFormSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100),
   description: z.string().optional(),
   hypothesis: z.string().optional(),
-  experimentType: z.enum(['AB_TEST', 'MULTIVARIATE', 'SPLIT_URL', 'MULTI_PAGE']),
-  targetUrls: z.array(z.string().url('Must be a valid URL')).min(1, 'At least one target URL is required'),
-  trafficPercentage: z.number().min(1).max(100).default(100),
-  primaryGoal: z.string().optional(),
-  secondaryGoals: z.array(z.string()).optional(),
+  experimentType: z.enum(['AB', 'MULTIVARIATE', 'REDIRECT']),
+  targetPages: z.array(z.string()).min(1, 'At least one target page is required'),
+  trafficAllocation: z.number().min(1).max(100).default(100),
+  primaryMetric: z.string().optional(),
+  secondaryMetrics: z.array(z.string()).optional(),
   variants: z.array(variantSchema).min(2, 'At least 2 variants are required'),
+}).refine((data) => {
+  // Validate that at least one page URL is provided
+  const validPages = data.targetPages.filter(page => page.trim().length > 0);
+  return validPages.length > 0;
+}, {
+  message: 'At least one target page is required',
+  path: ['targetPages'],
 });
 
 type ExperimentFormValues = z.infer<typeof experimentFormSchema>;
@@ -98,7 +107,7 @@ const STEPS = [
 
 const EXPERIMENT_TYPES: { value: ExperimentType; label: string; description: string; icon: React.ReactNode }[] = [
   {
-    value: 'AB_TEST',
+    value: 'AB',
     label: 'A/B Test',
     description: 'Test two or more variations of a single element',
     icon: <FlaskConical className="h-5 w-5" />,
@@ -110,16 +119,10 @@ const EXPERIMENT_TYPES: { value: ExperimentType; label: string; description: str
     icon: <Layers className="h-5 w-5" />,
   },
   {
-    value: 'SPLIT_URL',
-    label: 'Split URL',
+    value: 'REDIRECT',
+    label: 'Redirect Test',
     description: 'Redirect traffic to different page versions',
     icon: <LinkIcon className="h-5 w-5" />,
-  },
-  {
-    value: 'MULTI_PAGE',
-    label: 'Multi-Page',
-    description: 'Test changes across multiple pages',
-    icon: <Layers className="h-5 w-5" />,
   },
 ];
 
@@ -136,7 +139,12 @@ export default function NewExperimentPage() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(0);
   const createExperiment = useCreateExperiment();
-  const { selectedWebsiteId } = useCroStore();
+  const { selectedWebsiteId, setSelectedWebsiteId } = useCroStore();
+  const { data: websites, isLoading: websitesLoading } = useAllWebsites();
+
+  // Auto-select first website if none selected
+  const availableWebsites = websites || [];
+  const currentWebsiteId = selectedWebsiteId || (availableWebsites.length > 0 ? availableWebsites[0].id : null);
 
   const form = useForm<ExperimentFormValues>({
     resolver: zodResolver(experimentFormSchema),
@@ -144,11 +152,11 @@ export default function NewExperimentPage() {
       name: '',
       description: '',
       hypothesis: '',
-      experimentType: 'AB_TEST',
-      targetUrls: [''],
-      trafficPercentage: 100,
-      primaryGoal: '',
-      secondaryGoals: [],
+      experimentType: 'AB',
+      targetPages: [''],
+      trafficAllocation: 100,
+      primaryMetric: 'conversions',
+      secondaryMetrics: [],
       variants: [
         { name: 'Control', isControl: true, trafficWeight: 50, changes: [] },
         { name: 'Variation A', isControl: false, trafficWeight: 50, changes: [] },
@@ -158,7 +166,7 @@ export default function NewExperimentPage() {
 
   const { fields: urlFields, append: appendUrl, remove: removeUrl } = useFieldArray({
     control: form.control,
-    name: 'targetUrls' as never,
+    name: 'targetPages' as never,
   });
 
   const { fields: variantFields, append: appendVariant, remove: removeVariant } = useFieldArray({
@@ -173,9 +181,9 @@ export default function NewExperimentPage() {
     // Validate current step fields
     const stepFields: Record<number, (keyof ExperimentFormValues)[]> = {
       0: ['name', 'experimentType'],
-      1: ['targetUrls', 'trafficPercentage'],
+      1: ['targetPages', 'trafficAllocation'],
       2: ['variants'],
-      3: ['primaryGoal'],
+      3: ['primaryMetric'],
       4: [],
     };
 
@@ -196,22 +204,22 @@ export default function NewExperimentPage() {
   };
 
   const onSubmit = async (data: ExperimentFormValues) => {
-    if (!selectedWebsiteId) {
+    if (!currentWebsiteId) {
       form.setError('root', { message: 'Please select a website first' });
       return;
     }
 
     try {
       await createExperiment.mutateAsync({
-        websiteId: selectedWebsiteId,
+        websiteId: currentWebsiteId,
         name: data.name,
         description: data.description,
         hypothesis: data.hypothesis,
         experimentType: data.experimentType,
-        targetUrls: data.targetUrls.filter(url => url.length > 0),
-        trafficPercentage: data.trafficPercentage,
-        primaryGoal: data.primaryGoal,
-        secondaryGoals: data.secondaryGoals?.filter(g => g.length > 0),
+        targetPages: data.targetPages.filter(page => page.trim().length > 0),
+        trafficAllocation: data.trafficAllocation,
+        primaryMetric: data.primaryMetric || 'conversions',
+        secondaryMetrics: data.secondaryMetrics?.filter(m => m.length > 0),
         variants: data.variants.map(v => ({
           name: v.name,
           isControl: v.isControl,
@@ -335,6 +343,45 @@ export default function NewExperimentPage() {
                         Define your experiment and what you want to test
                       </p>
                     </div>
+
+                    {/* Website Selector */}
+                    {!websitesLoading && availableWebsites.length === 0 ? (
+                      <Alert variant="destructive">
+                        <AlertDescription>
+                          No websites found. Please create a website first before creating an experiment.
+                        </AlertDescription>
+                      </Alert>
+                    ) : (
+                      <div className="space-y-2">
+                        <Label>Website</Label>
+                        <Select
+                          value={currentWebsiteId || ''}
+                          onValueChange={(value) => setSelectedWebsiteId(value)}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a website" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {availableWebsites.map((website) => (
+                              <SelectItem key={website.id} value={website.id}>
+                                {website.name || website.domain || website.id}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <p className="text-sm text-muted-foreground">
+                          Select the website where this experiment will run
+                        </p>
+                      </div>
+                    )}
+
+                    {form.formState.errors.root && (
+                      <Alert variant="destructive">
+                        <AlertDescription>
+                          {form.formState.errors.root.message}
+                        </AlertDescription>
+                      </Alert>
+                    )}
 
                     <FormField
                       control={form.control}
@@ -464,7 +511,7 @@ export default function NewExperimentPage() {
                           <div key={field.id} className="flex items-center gap-2">
                             <FormField
                               control={form.control}
-                              name={`targetUrls.${index}`}
+                              name={`targetPages.${index}`}
                               render={({ field }) => (
                                 <FormItem className="flex-1">
                                   <FormControl>
@@ -503,7 +550,7 @@ export default function NewExperimentPage() {
 
                     <FormField
                       control={form.control}
-                      name="trafficPercentage"
+                      name="trafficAllocation"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Traffic Allocation</FormLabel>
@@ -643,7 +690,7 @@ export default function NewExperimentPage() {
 
                     <FormField
                       control={form.control}
-                      name="primaryGoal"
+                      name="primaryMetric"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Primary Goal</FormLabel>
@@ -738,7 +785,7 @@ export default function NewExperimentPage() {
                         <div>
                           <Label className="text-xs text-muted-foreground">TARGET URLS</Label>
                           <div className="flex flex-wrap gap-2 mt-1">
-                            {form.getValues('targetUrls').filter(u => u).map((url, i) => (
+                            {form.getValues('targetPages').filter(u => u).map((url, i) => (
                               <Badge key={i} variant="secondary">{url}</Badge>
                             ))}
                           </div>
@@ -746,7 +793,7 @@ export default function NewExperimentPage() {
 
                         <div>
                           <Label className="text-xs text-muted-foreground">TRAFFIC ALLOCATION</Label>
-                          <p className="text-sm">{form.getValues('trafficPercentage')}% of visitors</p>
+                          <p className="text-sm">{form.getValues('trafficAllocation')}% of visitors</p>
                         </div>
 
                         <div>
@@ -772,31 +819,56 @@ export default function NewExperimentPage() {
                           </div>
                         </div>
 
-                        {form.getValues('primaryGoal') && (
+                        {form.getValues('primaryMetric') && (
                           <div>
-                            <Label className="text-xs text-muted-foreground">PRIMARY GOAL</Label>
+                            <Label className="text-xs text-muted-foreground">PRIMARY METRIC</Label>
                             <p className="text-sm capitalize">
-                              {form.getValues('primaryGoal')?.replace('_', ' ')}
+                              {form.getValues('primaryMetric')?.replace('_', ' ')}
                             </p>
                           </div>
                         )}
                       </CardContent>
                     </Card>
 
-                    <Card className="border-primary bg-primary/5">
-                      <CardContent className="p-4">
-                        <div className="flex items-start gap-3">
-                          <CheckCircle2 className="h-5 w-5 text-primary mt-0.5" />
-                          <div>
-                            <p className="font-medium">Ready to Launch</p>
-                            <p className="text-sm text-muted-foreground">
-                              Your experiment is ready. Once launched, it will start collecting
-                              data immediately. You can pause or stop it at any time.
-                            </p>
+                    {/* Show form errors */}
+                    {Object.keys(form.formState.errors).length > 0 && (
+                      <Alert variant="destructive">
+                        <AlertDescription>
+                          <p className="font-medium mb-2">Please fix the following errors:</p>
+                          <ul className="list-disc list-inside text-sm">
+                            {form.formState.errors.name && <li>Name: {form.formState.errors.name.message}</li>}
+                            {form.formState.errors.targetPages && <li>Target Pages: {form.formState.errors.targetPages.message}</li>}
+                            {form.formState.errors.variants && <li>Variants: {form.formState.errors.variants.message}</li>}
+                            {form.formState.errors.root && <li>{form.formState.errors.root.message}</li>}
+                          </ul>
+                        </AlertDescription>
+                      </Alert>
+                    )}
+
+                    {!currentWebsiteId && (
+                      <Alert variant="destructive">
+                        <AlertDescription>
+                          Please select a website in Step 1 before launching the experiment.
+                        </AlertDescription>
+                      </Alert>
+                    )}
+
+                    {Object.keys(form.formState.errors).length === 0 && currentWebsiteId && (
+                      <Card className="border-primary bg-primary/5">
+                        <CardContent className="p-4">
+                          <div className="flex items-start gap-3">
+                            <CheckCircle2 className="h-5 w-5 text-primary mt-0.5" />
+                            <div>
+                              <p className="font-medium">Ready to Launch</p>
+                              <p className="text-sm text-muted-foreground">
+                                Your experiment is ready. Once launched, it will start collecting
+                                data immediately. You can pause or stop it at any time.
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      </CardContent>
-                    </Card>
+                        </CardContent>
+                      </Card>
+                    )}
                   </div>
                 )}
               </motion.div>
@@ -921,7 +993,7 @@ function VariantEditor({ index, control, experimentType, onRemove, canRemove }: 
         </div>
       </CardHeader>
 
-      {experimentType === 'SPLIT_URL' ? (
+      {experimentType === 'REDIRECT' ? (
         <CardContent>
           <FormField
             control={control}

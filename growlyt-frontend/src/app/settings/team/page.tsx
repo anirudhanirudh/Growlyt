@@ -122,9 +122,10 @@ export default function TeamSettingsPage() {
 
   // Filter members
   const filteredMembers = members.filter((member) => {
+    const searchLower = searchQuery.toLowerCase();
     const matchesSearch =
-      member.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      member.email.toLowerCase().includes(searchQuery.toLowerCase());
+      (member.fullName?.toLowerCase() || '').includes(searchLower) ||
+      (member.email?.toLowerCase() || '').includes(searchLower);
     const matchesRole = roleFilter === 'all' || member.role === roleFilter;
     return matchesSearch && matchesRole;
   });
@@ -322,24 +323,24 @@ export default function TeamSettingsPage() {
                     <div className="flex items-center gap-3">
                       <UserAvatar
                         user={{
-                          name: member.fullName,
+                          name: member.fullName || member.email || 'Unknown',
                           avatarUrl: member.avatarUrl,
                         }}
                       />
                       <div>
                         <div className="flex items-center gap-2">
-                          <p className="font-medium">{member.fullName}</p>
+                          <p className="font-medium">{member.fullName || member.email || 'Unknown'}</p>
                           {member.role === 'OWNER' && (
                             <Crown className="h-4 w-4 text-yellow-500" />
                           )}
                         </div>
-                        <p className="text-sm text-muted-foreground">{member.email}</p>
+                        <p className="text-sm text-muted-foreground">{member.email || ''}</p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <Badge variant={roleBadgeVariants[member.role]}>
-                        {member.role.charAt(0) + member.role.slice(1).toLowerCase()}
+                      <Badge variant={roleBadgeVariants[member.role] || 'secondary'}>
+                        {member.role ? member.role.charAt(0) + member.role.slice(1).toLowerCase() : 'Unknown'}
                       </Badge>
 
                       {isAdmin && member.role !== 'OWNER' && member.userId !== user?.id && (
@@ -393,7 +394,7 @@ export default function TeamSettingsPage() {
             <div className="divide-y">
               {pendingInvites.map((member) => (
                 <div
-                  key={member.email}
+                  key={member.email || member.id}
                   className="flex items-center justify-between p-4"
                 >
                   <div className="flex items-center gap-3">
@@ -401,7 +402,7 @@ export default function TeamSettingsPage() {
                       <Mail className="h-4 w-4 text-muted-foreground" />
                     </div>
                     <div>
-                      <p className="font-medium">{member.email}</p>
+                      <p className="font-medium">{member.email || 'Unknown'}</p>
                       <p className="text-sm text-muted-foreground">
                         Invited {member.invitedAt ? new Date(member.invitedAt).toLocaleDateString() : 'recently'}
                       </p>

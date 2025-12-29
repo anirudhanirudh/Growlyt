@@ -303,7 +303,7 @@ const sampleFields: FormField[] = [
 ];
 
 export function createSeedCaptureForms(): CaptureForm[] {
-  const formTypes: FormType[] = ['INLINE', 'POPUP', 'SLIDE_IN', 'EMBEDDED'];
+  const formTypes: FormType[] = ['CONTACT', 'NEWSLETTER', 'LEAD_MAGNET', 'BOOKING', 'SURVEY', 'CUSTOM'];
 
   return [
     {
@@ -311,7 +311,7 @@ export function createSeedCaptureForms(): CaptureForm[] {
       organizationId: 'seed-org-id',
       name: 'Website Contact Form',
       description: 'Main contact form on the website footer',
-      formType: 'INLINE',
+      formType: 'CONTACT',
       fields: sampleFields.slice(0, 4),
       styling: { buttonColor: '#3B82F6', buttonText: 'white' },
       settings: {
@@ -332,7 +332,7 @@ export function createSeedCaptureForms(): CaptureForm[] {
       organizationId: 'seed-org-id',
       name: 'Newsletter Signup',
       description: 'Blog newsletter subscription form',
-      formType: 'POPUP',
+      formType: 'NEWSLETTER',
       fields: sampleFields.slice(0, 2),
       styling: { buttonColor: '#10B981', buttonText: 'white' },
       settings: {
@@ -352,7 +352,7 @@ export function createSeedCaptureForms(): CaptureForm[] {
       organizationId: 'seed-org-id',
       name: 'Demo Request Form',
       description: 'Schedule a demo with our team',
-      formType: 'EMBEDDED',
+      formType: 'BOOKING',
       fields: sampleFields,
       styling: { buttonColor: '#F59E0B', buttonText: 'white' },
       settings: {
@@ -371,15 +371,15 @@ export function createSeedCaptureForms(): CaptureForm[] {
     {
       id: 'form-4',
       organizationId: 'seed-org-id',
-      name: 'Exit Intent Popup',
-      description: 'Capture leads before they leave',
-      formType: 'SLIDE_IN',
+      name: 'Lead Magnet Download',
+      description: 'Capture leads with a free resource',
+      formType: 'LEAD_MAGNET',
       fields: sampleFields.slice(0, 2),
       styling: { buttonColor: '#EF4444', buttonText: 'white' },
       settings: {
-        submitButtonText: 'Get My Discount',
-        successMessage: 'Check your email for your discount code!',
-        addTags: ['exit-intent', 'discount-offer'],
+        submitButtonText: 'Get My Free Guide',
+        successMessage: 'Check your email for the download link!',
+        addTags: ['lead-magnet', 'ebook-download'],
       },
       isActive: false,
       submissionCount: 67,
