@@ -114,10 +114,10 @@ export function AppShell({ children }: AppShellProps) {
         )}
       </AnimatePresence>
 
-      {/* Sidebar */}
+      {/* Sidebar - fixed position, doesn't scroll with content */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex flex-col border-r bg-sidebar transition-all duration-300 lg:static',
+          'fixed inset-y-0 left-0 z-50 flex flex-col border-r bg-sidebar transition-all duration-300',
           sidebarCollapsed ? 'w-16' : 'w-64',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
@@ -217,8 +217,11 @@ export function AppShell({ children }: AppShellProps) {
         </div>
       </aside>
 
-      {/* Main content */}
-      <div className="flex flex-1 flex-col">
+      {/* Main content - offset by sidebar width */}
+      <div className={cn(
+        'flex flex-1 flex-col transition-all duration-300',
+        sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'
+      )}>
         {/* Header */}
         <header className="sticky top-0 z-30 flex h-16 items-center border-b bg-background/95 backdrop-blur px-4 lg:px-6">
           {/* Mobile menu button */}
