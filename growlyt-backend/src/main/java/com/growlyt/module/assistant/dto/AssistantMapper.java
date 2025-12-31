@@ -13,10 +13,13 @@ import java.util.Map;
 public interface AssistantMapper {
 
     // Conversation mappings
+    @Named("fullConversation")
     ConversationResponse toConversationResponse(AssistantConversation conversation);
 
+    @IterableMapping(qualifiedByName = "basicConversation")
     List<ConversationResponse> toConversationResponseList(List<AssistantConversation> conversations);
 
+    @Named("basicConversation")
     @Mapping(target = "messages", ignore = true)
     @Mapping(target = "pendingActions", ignore = true)
     ConversationResponse toConversationResponseBasic(AssistantConversation conversation);

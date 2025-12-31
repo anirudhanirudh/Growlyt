@@ -59,7 +59,7 @@ public class AnalyticsController {
             @PathVariable UUID organizationId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
-        analyticsService.invalidateCache(organizationId, startDate, endDate);
+        analyticsService.invalidateCache(organizationId);
         return ResponseEntity.ok(ApiResponse.success(
                 analyticsService.getDashboard(organizationId, startDate, endDate)));
     }
@@ -98,10 +98,11 @@ public class AnalyticsController {
     @Operation(summary = "Get latest analytics snapshot")
     public ResponseEntity<ApiResponse<AnalyticsSnapshotResponse>> getLatestSnapshot(
             @PathVariable UUID organizationId) {
-        AnalyticsSnapshotResponse response = analyticsService.getLatestSnapshot(organizationId);
-        return response != null
-                ? ResponseEntity.ok(ApiResponse.success(response))
-                : ResponseEntity.notFound().build();
+        List<AnalyticsSnapshotResponse> snapshots = analyticsService.getSnapshots(
+                organizationId, LocalDate.now().minusDays(1), LocalDate.now());
+        return snapshots.isEmpty()
+                ? ResponseEntity.notFound().build()
+                : ResponseEntity.ok(ApiResponse.success(snapshots.get(0)));
     }
 
     // ============================================
@@ -112,9 +113,10 @@ public class AnalyticsController {
     @Operation(summary = "Get AI-generated insights",
             description = "Returns cached AI insights with refresh capability")
     public ResponseEntity<ApiResponse<List<AiInsightResponse>>> getInsights(
-            @PathVariable UUID organizationId) {
+            @PathVariable UUID organizationId,
+            @RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(ApiResponse.success(
-                analyticsService.getActiveInsights(organizationId)));
+                analyticsService.getInsights(organizationId, limit)));
     }
 
     @PostMapping("/insights/refresh")
@@ -122,16 +124,18 @@ public class AnalyticsController {
             description = "Generates fresh AI insights using Claude API")
     public ResponseEntity<ApiResponse<List<AiInsightResponse>>> refreshInsights(
             @PathVariable UUID organizationId) {
+        analyticsService.generateInsights(organizationId);
         return ResponseEntity.ok(ApiResponse.success(
-                analyticsService.refreshInsights(organizationId)));
+                analyticsService.getInsights(organizationId, 10)));
     }
 
     @PostMapping("/insights/{insightId}/dismiss")
     @Operation(summary = "Dismiss an insight")
     public ResponseEntity<ApiResponse<Void>> dismissInsight(
             @PathVariable UUID organizationId,
-            @PathVariable UUID insightId) {
-        analyticsService.dismissInsight(insightId);
+            @PathVariable UUID insightId,
+            @RequestHeader("X-User-Id") UUID userId) {
+        analyticsService.dismissInsight(insightId, userId);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 
@@ -139,8 +143,9 @@ public class AnalyticsController {
     @Operation(summary = "Mark insight as actioned")
     public ResponseEntity<ApiResponse<Void>> actionInsight(
             @PathVariable UUID organizationId,
-            @PathVariable UUID insightId) {
-        analyticsService.actionInsight(insightId);
+            @PathVariable UUID insightId,
+            @RequestHeader("X-User-Id") UUID userId) {
+        analyticsService.dismissInsight(insightId, userId);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 

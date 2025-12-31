@@ -235,9 +235,9 @@ export default function AssistantPage() {
                     <Sparkles className="h-4 w-4 text-primary" />
                   </div>
                   <div className="flex-1 bg-muted rounded-lg p-4">
-                    <ReactMarkdown className="prose prose-sm dark:prose-invert max-w-none">
-                      {streamingContent}
-                    </ReactMarkdown>
+                    <div className="prose prose-sm dark:prose-invert max-w-none">
+                      <ReactMarkdown>{streamingContent}</ReactMarkdown>
+                    </div>
                     <motion.span
                       animate={{ opacity: [1, 0] }}
                       transition={{ repeat: Infinity, duration: 0.8 }}
@@ -425,9 +425,9 @@ function MessageBubble({
           {isUser ? (
             <p className="text-sm whitespace-pre-wrap">{message.content}</p>
           ) : (
-            <ReactMarkdown className="prose prose-sm dark:prose-invert max-w-none">
-              {message.content}
-            </ReactMarkdown>
+            <div className="prose prose-sm dark:prose-invert max-w-none">
+              <ReactMarkdown>{message.content}</ReactMarkdown>
+            </div>
           )}
         </div>
 

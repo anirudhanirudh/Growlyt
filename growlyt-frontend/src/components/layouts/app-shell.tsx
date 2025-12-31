@@ -29,6 +29,8 @@ import {
   Zap,
   MapPin,
   Share2,
+  Bot,
+  Plug2,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
@@ -62,6 +64,8 @@ const navigation: NavGroup[] = [
       { title: 'Leads', href: '/leads', icon: Users },
       { title: 'Competitors', href: '/competitors', icon: Target },
       { title: 'Analytics', href: '/analytics', icon: BarChart3 },
+      { title: 'AI Assistant', href: '/assistant', icon: Bot },
+      { title: 'Integrations', href: '/integrations', icon: Plug2 },
     ],
   },
   {
@@ -241,28 +245,31 @@ export function AppShell({ children }: AppShellProps) {
 
           {/* Right actions */}
           <div className="flex items-center gap-2">
-            {/* Theme toggle */}
-            {mounted && (
-              <div className="relative">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => {
-                    const currentIndex = themeOptions.findIndex((t) => t.value === theme);
-                    const nextIndex = (currentIndex + 1) % themeOptions.length;
-                    setTheme(themeOptions[nextIndex].value);
-                  }}
-                >
-                  {theme === 'dark' ? (
+            {/* Theme toggle - always render container to avoid hydration mismatch */}
+            <div className="relative">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  const currentIndex = themeOptions.findIndex((t) => t.value === theme);
+                  const nextIndex = (currentIndex + 1) % themeOptions.length;
+                  setTheme(themeOptions[nextIndex].value);
+                }}
+                suppressHydrationWarning
+              >
+                {mounted ? (
+                  theme === 'dark' ? (
                     <Moon className="h-5 w-5" />
                   ) : theme === 'light' ? (
                     <Sun className="h-5 w-5" />
                   ) : (
                     <Laptop className="h-5 w-5" />
-                  )}
-                </Button>
-              </div>
-            )}
+                  )
+                ) : (
+                  <Sun className="h-5 w-5" />
+                )}
+              </Button>
+            </div>
 
             {/* Notifications */}
             <Button variant="ghost" size="icon" className="relative">

@@ -6,6 +6,15 @@
 -- ============================================
 -- Custom Enum Types for Website Module
 -- ============================================
+-- Drop types if they exist (for idempotency in development)
+DROP TYPE IF EXISTS website_type CASCADE;
+DROP TYPE IF EXISTS website_status CASCADE;
+DROP TYPE IF EXISTS page_status CASCADE;
+DROP TYPE IF EXISTS publish_status CASCADE;
+DROP TYPE IF EXISTS domain_type CASCADE;
+DROP TYPE IF EXISTS ssl_status CASCADE;
+DROP TYPE IF EXISTS generation_status CASCADE;
+
 CREATE TYPE website_type AS ENUM ('COMPANY', 'BLOG');
 CREATE TYPE website_status AS ENUM ('DRAFT', 'GENERATING', 'PUBLISHED', 'PAUSED', 'ARCHIVED');
 CREATE TYPE page_status AS ENUM ('DRAFT', 'PUBLISHED', 'ARCHIVED');

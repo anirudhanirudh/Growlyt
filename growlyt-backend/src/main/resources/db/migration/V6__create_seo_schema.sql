@@ -6,6 +6,14 @@
 -- ============================================
 -- Custom Enum Types for SEO Module
 -- ============================================
+-- Drop types if they exist (for idempotency in development)
+DROP TYPE IF EXISTS seo_issue_severity CASCADE;
+DROP TYPE IF EXISTS seo_issue_status CASCADE;
+DROP TYPE IF EXISTS crawl_status CASCADE;
+DROP TYPE IF EXISTS web_vitals_rating CASCADE;
+DROP TYPE IF EXISTS index_state CASCADE;
+DROP TYPE IF EXISTS device_type CASCADE;
+
 CREATE TYPE seo_issue_severity AS ENUM ('CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO');
 CREATE TYPE seo_issue_status AS ENUM ('OPEN', 'IN_PROGRESS', 'FIXED', 'IGNORED', 'WONT_FIX');
 CREATE TYPE crawl_status AS ENUM ('PENDING', 'IN_PROGRESS', 'COMPLETED', 'FAILED');

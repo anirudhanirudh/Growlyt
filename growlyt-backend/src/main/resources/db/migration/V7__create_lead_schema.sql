@@ -6,6 +6,19 @@
 -- ============================================
 -- Custom Enum Types for Lead Module
 -- ============================================
+-- Drop types if they exist (for idempotency in development)
+DROP TYPE IF EXISTS lead_status CASCADE;
+DROP TYPE IF EXISTS lead_source_type CASCADE;
+DROP TYPE IF EXISTS lead_temperature CASCADE;
+DROP TYPE IF EXISTS nurture_status CASCADE;
+DROP TYPE IF EXISTS step_type CASCADE;
+DROP TYPE IF EXISTS email_send_status CASCADE;
+DROP TYPE IF EXISTS form_type CASCADE;
+DROP TYPE IF EXISTS trigger_type CASCADE;
+DROP TYPE IF EXISTS condition_type CASCADE;
+DROP TYPE IF EXISTS action_type CASCADE;
+DROP TYPE IF EXISTS scoring_category CASCADE;
+
 CREATE TYPE lead_status AS ENUM ('NEW', 'CONTACTED', 'QUALIFIED', 'PROPOSAL', 'NEGOTIATION', 'WON', 'LOST', 'UNQUALIFIED');
 CREATE TYPE lead_source_type AS ENUM ('ORGANIC', 'DIRECT', 'REFERRAL', 'PAID', 'SOCIAL', 'EMAIL', 'OTHER');
 CREATE TYPE lead_temperature AS ENUM ('HOT', 'WARM', 'COLD');
