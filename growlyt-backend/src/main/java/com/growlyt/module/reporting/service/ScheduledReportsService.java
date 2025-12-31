@@ -197,9 +197,10 @@ public class ScheduledReportsService {
 
     /**
      * Process due scheduled reports (runs every 5 minutes).
+     * Note: No @Transactional here - each report is processed in its own transaction
+     * to prevent one failure from rolling back all reports.
      */
     @Scheduled(fixedRate = 300000) // 5 minutes
-    @Transactional
     public void processDueReports() {
         log.debug("Checking for due scheduled reports");
 

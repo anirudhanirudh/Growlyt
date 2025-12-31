@@ -185,6 +185,13 @@
             <version>1.17.2</version>
         </dependency>
 
+        <!-- Apache Commons CSV for import/export -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-csv</artifactId>
+            <version>1.10.0</version>
+        </dependency>
+
         <!-- Testing -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

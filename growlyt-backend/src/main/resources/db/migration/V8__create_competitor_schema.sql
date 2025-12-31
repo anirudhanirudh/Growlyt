@@ -6,6 +6,19 @@
 -- ============================================
 -- Custom Enum Types for Competitor Module
 -- ============================================
+-- Drop types if they exist (for idempotency in development)
+DROP TYPE IF EXISTS competitor_status CASCADE;
+DROP TYPE IF EXISTS company_size_estimate CASCADE;
+DROP TYPE IF EXISTS alert_type CASCADE;
+DROP TYPE IF EXISTS threshold_operator CASCADE;
+DROP TYPE IF EXISTS alert_severity CASCADE;
+DROP TYPE IF EXISTS content_gap_status CASCADE;
+DROP TYPE IF EXISTS recommendation_type CASCADE;
+DROP TYPE IF EXISTS recommendation_status CASCADE;
+DROP TYPE IF EXISTS impact_level CASCADE;
+DROP TYPE IF EXISTS overtake_plan_status CASCADE;
+DROP TYPE IF EXISTS competitor_content_type CASCADE;
+
 CREATE TYPE competitor_status AS ENUM ('ACTIVE', 'PAUSED', 'ARCHIVED');
 CREATE TYPE company_size_estimate AS ENUM ('STARTUP', 'SMALL', 'MEDIUM', 'LARGE', 'ENTERPRISE');
 CREATE TYPE alert_type AS ENUM ('CONTENT_PUBLISHED', 'RANKING_CHANGE', 'TRAFFIC_CHANGE', 'BACKLINK_ACQUIRED', 'NEW_COMPETITOR');

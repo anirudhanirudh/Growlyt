@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
@@ -33,6 +34,7 @@ public interface ScheduledReportRepository extends JpaRepository<ScheduledReport
             @Param("type") ScheduleType type);
 
     @Modifying
+    @Transactional
     @Query("UPDATE ScheduledReport s SET s.nextSendAt = :nextSendAt, s.lastSentAt = :now, s.retryCount = 0 WHERE s.id = :id")
     int updateAfterSuccessfulSend(
             @Param("id") UUID id,
@@ -40,10 +42,12 @@ public interface ScheduledReportRepository extends JpaRepository<ScheduledReport
             @Param("nextSendAt") Instant nextSendAt);
 
     @Modifying
+    @Transactional
     @Query("UPDATE ScheduledReport s SET s.retryCount = s.retryCount + 1 WHERE s.id = :id")
     int incrementRetryCount(@Param("id") UUID id);
 
     @Modifying
+    @Transactional
     @Query("UPDATE ScheduledReport s SET s.isActive = false WHERE s.id = :id")
     int deactivate(@Param("id") UUID id);
 }

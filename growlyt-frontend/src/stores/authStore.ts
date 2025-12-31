@@ -157,14 +157,24 @@ export const useAuthStore = create<AuthState>()(
         user: state.user,
         organization: state.organization,
       }),
-      onRehydrateStorage: () => (state) => {
+      onRehydrateStorage: () => (state, error) => {
         // Mark as initialized after rehydration
-        if (state) {
-          state.setInitialized(true);
-          // Set authenticated state based on token presence
-          if (state.accessToken) {
-            state.isAuthenticated = true;
-          }
+        if (state && !error) {
+          // Use setTimeout to ensure state updates happen after rehydration completes
+          setTimeout(() => {
+            const currentState = useAuthStore.getState();
+            useAuthStore.setState({
+              isInitialized: true,
+              isLoading: false,
+              isAuthenticated: !!currentState.accessToken,
+            });
+          }, 0);
+        } else {
+          // If rehydration fails, still mark as initialized
+          useAuthStore.setState({
+            isInitialized: true,
+            isLoading: false,
+          });
         }
       },
     }

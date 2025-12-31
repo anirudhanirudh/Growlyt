@@ -1,6 +1,6 @@
 # Growlyt Manual Testing Guide
 
-This document provides comprehensive manual testing instructions for the completed Foundation (01), Onboarding (02), Website Engine (03), Content Engine (04), SEO Engine (05), Lead Management (06), Competitor Intelligence (07), CRO Engine (08), Local SEO (09), and Distribution (10) stories.
+This document provides comprehensive manual testing instructions for the completed Foundation (01), Onboarding (02), Website Engine (03), Content Engine (04), SEO Engine (05), Lead Management (06), Competitor Intelligence (07), CRO Engine (08), Local SEO (09), Distribution (10), Reporting (11), AI-Assistant (12), and Integration (13) stories.
 
 ---
 
@@ -28,6 +28,12 @@ This document provides comprehensive manual testing instructions for the complet
 20. [Local SEO Test Checklist](#20-local-seo-test-checklist)
 21. [Distribution Story Testing](#21-distribution-story-testing)
 22. [Distribution Test Checklist](#22-distribution-test-checklist)
+23. [Reporting Story Testing](#23-reporting-story-testing)
+24. [Reporting Test Checklist](#24-reporting-test-checklist)
+25. [AI-Assistant Story Testing](#25-ai-assistant-story-testing)
+26. [AI-Assistant Test Checklist](#26-ai-assistant-test-checklist)
+27. [Integration Story Testing](#27-integration-story-testing)
+28. [Integration Test Checklist](#28-integration-test-checklist)
 
 ---
 
@@ -5512,6 +5518,1025 @@ curl -H "Authorization: Bearer $TOKEN" \
 
 ---
 
+## 23. Reporting Story Testing
+
+### 23.1 Analytics Dashboard Testing
+
+**Test Objective:** Verify the analytics dashboard displays comprehensive metrics and health scores.
+
+#### Test Case: View Dashboard
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /analytics | Dashboard page loads |
+| 2 | View health score widget | Overall health score (0-100) displayed |
+| 3 | Check traffic metrics | Visitors, page views, bounce rate visible |
+| 4 | Check SEO metrics | Indexed pages, avg position, keywords visible |
+| 5 | Check content metrics | Articles published, views, engagement visible |
+| 6 | Check lead metrics | Total leads, conversions, pipeline value visible |
+| 7 | View time series chart | Historical data trends displayed |
+
+#### Test Case: Refresh Dashboard
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Refresh" button | Loading indicator appears |
+| 2 | Wait for refresh | Dashboard updates with fresh data |
+| 3 | Verify timestamp | "Last updated" time changes |
+
+### 23.2 Goals Testing
+
+#### Test Case: Create Goal
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /analytics/goals | Goals page loads |
+| 2 | Click "New Goal" | Goal creation form opens |
+| 3 | Enter goal name: "Increase Traffic" | Name entered |
+| 4 | Select type: TRAFFIC | Type selected |
+| 5 | Set target: 10000 | Target value set |
+| 6 | Set target date | Date selected |
+| 7 | Click "Create" | Goal created successfully |
+
+#### Test Case: Track Goal Progress
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select existing goal | Goal details open |
+| 2 | Click "Update Progress" | Progress form opens |
+| 3 | Enter current value | Value entered |
+| 4 | Add note | Note saved |
+| 5 | View progress chart | Historical progress displayed |
+| 6 | Check status | ON_TRACK/AT_RISK/BEHIND shown |
+
+#### Test Case: Pause/Resume Goal
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select active goal | Goal details open |
+| 2 | Click "Pause" | Confirmation dialog |
+| 3 | Confirm pause | Goal status changes to PAUSED |
+| 4 | Click "Resume" | Goal resumes tracking |
+
+### 23.3 Reports Testing
+
+#### Test Case: Generate Report
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /analytics/reports | Reports page loads |
+| 2 | Click "Generate Report" | Report options open |
+| 3 | Select report type: WEEKLY | Type selected |
+| 4 | Select format: PDF | Format selected |
+| 5 | Select date range | Range set |
+| 6 | Click "Generate" | Report generation starts |
+| 7 | Wait for completion | Download link appears |
+
+#### Test Case: Schedule Report
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Schedule Report" | Schedule form opens |
+| 2 | Select report template | Template selected |
+| 3 | Set frequency: WEEKLY | Frequency set |
+| 4 | Add recipients | Email addresses added |
+| 5 | Click "Save Schedule" | Schedule created |
+
+### 23.4 Revenue Attribution Testing
+
+#### Test Case: View Revenue Attribution
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /analytics/revenue | Revenue page loads |
+| 2 | View attribution table | Content-to-revenue mappings shown |
+| 3 | Select attribution model | First-touch/Last-touch/Linear options |
+| 4 | View revenue timeline | Time-based revenue chart |
+
+#### Test Case: Record Attribution
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Record Revenue" | Attribution form opens |
+| 2 | Select lead | Lead selected |
+| 3 | Enter revenue amount | Amount entered |
+| 4 | Select content source | Content attribution set |
+| 5 | Click "Save" | Attribution recorded |
+
+### 23.5 Transparency Log Testing
+
+#### Test Case: View Transparency Log
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /analytics/transparency | Log page loads |
+| 2 | View logged actions | List of automated actions displayed |
+| 3 | Filter by action type | Filtered results shown |
+| 4 | Filter by date range | Date-filtered results |
+| 5 | View action details | Full reasoning and outcome visible |
+
+### 23.6 AI Insights Testing
+
+#### Test Case: View AI Insights
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | View insights panel | AI-generated insights displayed |
+| 2 | Check insight categories | SEO, Content, Traffic insights shown |
+| 3 | Click "Refresh Insights" | New insights generated |
+| 4 | Dismiss an insight | Insight removed from list |
+
+### 23.7 API Testing Commands
+
+```bash
+# Get Dashboard
+curl -X GET "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/analytics/dashboard" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+
+# Get Quick Dashboard (30 days)
+curl -X GET "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/analytics/dashboard/quick" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+
+# Create Goal
+curl -X POST "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/goals" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Increase Monthly Traffic",
+    "goalType": "TRAFFIC",
+    "targetValue": 10000,
+    "targetDate": "2025-03-31"
+  }'
+
+# Get Goals
+curl -X GET "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/goals" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+
+# Update Goal Progress
+curl -X POST "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/goals/{goalId}/progress" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "currentValue": 5000,
+    "note": "Mid-month checkpoint"
+  }'
+
+# Generate Report
+curl -X POST "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/reports/generate" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "reportType": "WEEKLY",
+    "format": "PDF",
+    "startDate": "2025-01-01",
+    "endDate": "2025-01-07"
+  }'
+
+# Get Transparency Log
+curl -X GET "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/transparency-log" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+
+# Get AI Insights
+curl -X GET "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/analytics/insights" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+
+# Get Health Score
+curl -X GET "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/analytics/health-score" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+```
+
+---
+
+## 24. Reporting Test Checklist
+
+### Dashboard
+- [ ] Dashboard page loads at /analytics
+- [ ] Health score displays (0-100)
+- [ ] Traffic metrics section visible
+- [ ] SEO metrics section visible
+- [ ] Content metrics section visible
+- [ ] Lead metrics section visible
+- [ ] Time series chart renders
+- [ ] Date range selector works
+- [ ] Refresh button updates data
+- [ ] Loading states display properly
+- [ ] Quick dashboard loads fast (<2s)
+
+### Goals
+- [ ] Goals page loads at /analytics/goals
+- [ ] Existing goals listed
+- [ ] Can create new goal
+- [ ] Goal types: TRAFFIC, LEADS, REVENUE, CONTENT, SEO
+- [ ] Target value configurable
+- [ ] Target date selectable
+- [ ] Progress can be updated
+- [ ] Progress chart displays
+- [ ] Status indicators: ON_TRACK, AT_RISK, BEHIND
+- [ ] Can pause goal
+- [ ] Can resume goal
+- [ ] Can delete goal
+- [ ] Active goals filter works
+- [ ] At-risk goals highlighted
+
+### Reports
+- [ ] Reports page loads at /analytics/reports
+- [ ] Report templates available
+- [ ] Can generate on-demand report
+- [ ] PDF format works
+- [ ] HTML format works
+- [ ] CSV format works
+- [ ] Report download works
+- [ ] Can schedule recurring report
+- [ ] Schedule frequencies: DAILY, WEEKLY, MONTHLY
+- [ ] Can add email recipients
+- [ ] Can pause scheduled report
+- [ ] Can resume scheduled report
+- [ ] Delivery history visible
+
+### Revenue Attribution
+- [ ] Revenue page loads at /analytics/revenue
+- [ ] Attribution table displays
+- [ ] First-touch model works
+- [ ] Last-touch model works
+- [ ] Linear model works
+- [ ] Time-decay model works
+- [ ] Can record new attribution
+- [ ] Revenue by content visible
+- [ ] Revenue by lead visible
+- [ ] Revenue timeline chart works
+
+### Transparency Log
+- [ ] Transparency page loads at /analytics/transparency
+- [ ] Automated actions logged
+- [ ] Action reasoning displayed
+- [ ] Outcome status shown
+- [ ] Filter by action type works
+- [ ] Filter by date range works
+- [ ] Filter by outcome status works
+- [ ] Can update outcome
+- [ ] Pending outcomes highlighted
+
+### AI Insights
+- [ ] Insights panel displays
+- [ ] Insight categories: SEO, Content, Traffic, Leads
+- [ ] Can refresh insights
+- [ ] Can dismiss insight
+- [ ] Can act on insight
+- [ ] Priority scoring visible
+- [ ] Expiration handled
+
+### Error Handling
+- [ ] Loading states display
+- [ ] Error messages show
+- [ ] Retry options available
+- [ ] Empty states handled
+
+---
+
+## 25. AI-Assistant Story Testing
+
+### 25.1 Chat Interface Testing
+
+**Test Objective:** Verify the AI assistant chat interface works with streaming responses.
+
+#### Test Case: Send Chat Message
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /assistant | Chat interface loads |
+| 2 | Type message in input | Message text entered |
+| 3 | Press Enter or click Send | Message appears in chat |
+| 4 | Observe streaming response | AI response streams in real-time |
+| 5 | Response completes | Full response displayed with markdown |
+
+#### Test Case: Streaming Response
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Send complex question | Request sent |
+| 2 | Observe response | Text appears word-by-word |
+| 3 | Wait for completion | Stop streaming indicator |
+| 4 | View formatted response | Markdown renders properly |
+
+### 25.2 Conversation Management Testing
+
+#### Test Case: View Conversation History
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /assistant/history | History page loads |
+| 2 | View conversation list | Previous conversations shown |
+| 3 | Click on conversation | Full conversation loads |
+| 4 | Search conversations | Filtered results displayed |
+
+#### Test Case: Star Conversation
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select conversation | Conversation details open |
+| 2 | Click star icon | Conversation starred |
+| 3 | Filter by starred | Starred conversations shown |
+| 4 | Unstar conversation | Star removed |
+
+#### Test Case: Archive Conversation
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select conversation | Conversation details open |
+| 2 | Click archive button | Confirmation dialog |
+| 3 | Confirm archive | Conversation archived |
+| 4 | View archived | Archived list shows conversation |
+
+#### Test Case: Delete Conversation
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select conversation | Conversation details open |
+| 2 | Click delete button | Confirmation dialog |
+| 3 | Confirm deletion | Conversation removed |
+
+### 25.3 Action Confirmation Testing
+
+#### Test Case: View Pending Actions
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | AI suggests an action | Action request displayed |
+| 2 | View action details | Risk level, description shown |
+| 3 | See confirmation button | Confirm/Cancel buttons visible |
+
+#### Test Case: Confirm Action
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | View pending action | Action details displayed |
+| 2 | Click "Confirm" | Confirmation dialog |
+| 3 | Confirm execution | Action executes |
+| 4 | View result | Action result displayed |
+
+#### Test Case: Cancel Action
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | View pending action | Action details displayed |
+| 2 | Click "Cancel" | Confirmation dialog |
+| 3 | Confirm cancellation | Action cancelled |
+| 4 | Status updated | Action marked as cancelled |
+
+### 25.4 Proactive Suggestions Testing
+
+#### Test Case: View Suggestions
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open suggestions panel | Suggestions displayed |
+| 2 | View suggestion types | Insight, Recommendation, Alert shown |
+| 3 | Check categories | SEO, Content, Leads, Traffic |
+| 4 | View priority scores | High priority items highlighted |
+
+#### Test Case: Act on Suggestion
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select suggestion | Details displayed |
+| 2 | Click "Act" | Confirmation dialog |
+| 3 | Confirm action | Suggestion marked as acted |
+| 4 | Status updated | Suggestion removed from pending |
+
+#### Test Case: Dismiss Suggestion
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select suggestion | Details displayed |
+| 2 | Click "Dismiss" | Dismiss dialog |
+| 3 | Optionally add reason | Reason saved |
+| 4 | Confirm dismiss | Suggestion removed |
+
+### 25.5 Context Memory Testing
+
+#### Test Case: Add Context
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to context settings | Context panel opens |
+| 2 | Click "Add Context" | Context form opens |
+| 3 | Enter context type: business_info | Type selected |
+| 4 | Enter key-value data | Data entered |
+| 5 | Save context | Context saved |
+
+#### Test Case: View Context
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Open context panel | Active contexts listed |
+| 2 | View context details | Key, value, source shown |
+| 3 | Check confidence score | Score displayed |
+| 4 | Check expiration | Expiry date if set |
+
+#### Test Case: Delete Context
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select context entry | Context details open |
+| 2 | Click delete | Confirmation dialog |
+| 3 | Confirm deletion | Context removed |
+
+### 25.6 User Preferences Testing
+
+#### Test Case: View Preferences
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /assistant/settings | Settings page loads |
+| 2 | View response style | Current style shown |
+| 3 | View tone setting | Current tone shown |
+| 4 | View auto-confirm setting | Current setting shown |
+
+#### Test Case: Update Preferences
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Change response style | Style updated |
+| 2 | Change tone | Tone updated |
+| 3 | Toggle auto-confirm | Setting toggled |
+| 4 | Save preferences | Changes saved |
+| 5 | AI responses reflect changes | New style applied |
+
+### 25.7 Feedback Testing
+
+#### Test Case: Submit Feedback
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | View AI response | Response displayed |
+| 2 | Click thumbs up/down | Feedback registered |
+| 3 | Optionally add comment | Comment saved |
+| 4 | Submit feedback | Confirmation shown |
+
+### 25.8 API Testing Commands
+
+```bash
+# Send Chat Message (Non-streaming)
+curl -X POST "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/assistant/chat" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "message": "What are my top performing articles this month?",
+    "conversationId": null
+  }'
+
+# Get Conversations
+curl -X GET "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/assistant/conversations" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+
+# Get Conversation with Messages
+curl -X GET "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/assistant/conversations/{conversationId}" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+
+# Star Conversation
+curl -X POST "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/assistant/conversations/{conversationId}/star" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+
+# Get Pending Actions
+curl -X GET "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/assistant/actions/pending" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+
+# Confirm Action
+curl -X POST "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/assistant/actions/{actionId}/confirm" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+
+# Get Suggestions
+curl -X GET "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/assistant/suggestions" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+
+# Get High-Priority Alerts
+curl -X GET "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/assistant/suggestions/alerts" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+
+# Get Context
+curl -X GET "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/assistant/context" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+
+# Add Context
+curl -X POST "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/assistant/context" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contextType": "business_info",
+    "key": "industry",
+    "value": "SaaS Technology",
+    "confidence": 1.0
+  }'
+
+# Get Preferences
+curl -X GET "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/assistant/preferences" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222"
+
+# Update Preferences
+curl -X PUT "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/assistant/preferences" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "responseStyle": "detailed",
+    "tone": "professional",
+    "autoConfirmLowRisk": true
+  }'
+
+# Submit Feedback
+curl -X POST "http://localhost:8080/api/v1/organizations/11111111-1111-1111-1111-111111111111/assistant/feedback" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "messageId": "{messageId}",
+    "feedbackType": "helpful",
+    "rating": 5,
+    "comment": "Very helpful response!"
+  }'
+```
+
+---
+
+## 26. AI-Assistant Test Checklist
+
+### Chat Interface
+- [ ] Chat page loads at /assistant
+- [ ] Message input field visible
+- [ ] Can type message
+- [ ] Send button works
+- [ ] Enter key sends message
+- [ ] User message displays
+- [ ] AI response streams
+- [ ] Streaming indicator visible
+- [ ] Response completes
+- [ ] Markdown renders properly
+- [ ] Code blocks formatted
+- [ ] Links clickable
+- [ ] Loading state displays
+
+### Conversations
+- [ ] History page loads at /assistant/history
+- [ ] Conversation list displays
+- [ ] Can select conversation
+- [ ] Full messages load
+- [ ] Search conversations works
+- [ ] Can star conversation
+- [ ] Can unstar conversation
+- [ ] Can archive conversation
+- [ ] Can delete conversation
+- [ ] Archived filter works
+- [ ] Starred filter works
+- [ ] Conversation title auto-generated
+
+### Actions
+- [ ] Pending actions visible
+- [ ] Action details display
+- [ ] Risk level shown (low, medium, high)
+- [ ] Can confirm action
+- [ ] Confirmation requires approval
+- [ ] Can cancel action
+- [ ] Action result displayed
+- [ ] Action history tracked
+- [ ] Failed actions show error
+- [ ] Execution time recorded
+
+### Suggestions
+- [ ] Suggestions panel visible
+- [ ] Suggestion types: insight, recommendation, alert, reminder
+- [ ] Categories: seo, content, leads, traffic, competitor
+- [ ] Priority scoring works
+- [ ] Can act on suggestion
+- [ ] Can dismiss suggestion
+- [ ] Dismiss reason saved
+- [ ] Expired suggestions removed
+- [ ] High-priority alerts highlighted
+
+### Context Memory
+- [ ] Context panel accessible
+- [ ] Active contexts listed
+- [ ] Context types: business_info, preference, decision, outcome
+- [ ] Can add context
+- [ ] Context key-value stored
+- [ ] Confidence score displayed
+- [ ] Source tracked (user_stated, inferred, feedback)
+- [ ] Can delete context
+- [ ] Expiration honored
+
+### Preferences
+- [ ] Settings page loads at /assistant/settings
+- [ ] Response style options: concise, balanced, detailed
+- [ ] Tone options: casual, professional, formal
+- [ ] Auto-confirm low-risk toggle
+- [ ] Show token usage toggle
+- [ ] Preferred metrics configurable
+- [ ] Can save preferences
+- [ ] Can reset to defaults
+- [ ] Changes apply to responses
+
+### Feedback
+- [ ] Can rate response (1-5)
+- [ ] Thumbs up/down works
+- [ ] Can add comment
+- [ ] Feedback types: helpful, not_helpful, incorrect, suggestion
+- [ ] Can provide correction
+- [ ] Feedback stats visible
+
+### Error Handling
+- [ ] API errors display
+- [ ] Rate limit handled
+- [ ] Token limit handled
+- [ ] Network errors handled
+- [ ] Retry options available
+- [ ] Streaming reconnection works
+
+---
+
+## 27. Integration Story Testing
+
+### 27.1 Integration Catalog Testing
+
+**Test Objective:** Verify the integration catalog displays available integrations and connection status.
+
+#### Test Case: View Integration Catalog
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /integrations | Catalog page loads |
+| 2 | View available integrations | List of integrations shown |
+| 3 | Filter by category | Filtered results displayed |
+| 4 | Search integrations | Search results shown |
+| 5 | View connection status | Connected/Not connected indicated |
+
+#### Test Case: View Integration Details
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click on integration | Details modal opens |
+| 2 | View description | Integration description shown |
+| 3 | View features | Supported features listed |
+| 4 | View requirements | OAuth/API key requirements shown |
+
+### 27.2 OAuth Connection Testing
+
+#### Test Case: Connect via OAuth
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Connect" on OAuth integration | OAuth flow initiates |
+| 2 | Redirect to provider | Provider login page loads |
+| 3 | Authorize access | Permission granted |
+| 4 | Callback received | Redirect back to app |
+| 5 | Connection confirmed | Integration shows as connected |
+
+#### Test Case: Disconnect Integration
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select connected integration | Integration details open |
+| 2 | Click "Disconnect" | Confirmation dialog |
+| 3 | Confirm disconnection | Integration disconnected |
+| 4 | Credentials removed | OAuth tokens deleted |
+
+### 27.3 API Key Connection Testing
+
+#### Test Case: Connect via API Key
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Connect" on API key integration | API key form opens |
+| 2 | Enter API key | Key entered |
+| 3 | Click "Connect" | Validation starts |
+| 4 | Connection verified | Integration shows as connected |
+
+### 27.4 API Keys Management Testing
+
+#### Test Case: Create API Key
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /integrations/api-keys | API keys page loads |
+| 2 | Click "Create API Key" | Key creation form opens |
+| 3 | Enter key name | Name entered |
+| 4 | Select scopes | Permissions selected |
+| 5 | Set expiration (optional) | Expiry date set |
+| 6 | Click "Create" | API key generated |
+| 7 | Copy key value | Key displayed once |
+
+#### Test Case: Rotate API Key
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select existing API key | Key details open |
+| 2 | Click "Rotate" | Confirmation dialog |
+| 3 | Confirm rotation | New key generated |
+| 4 | Old key invalidated | Previous key no longer works |
+
+#### Test Case: Revoke API Key
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select API key | Key details open |
+| 2 | Click "Revoke" | Confirmation dialog |
+| 3 | Confirm revocation | Key revoked |
+| 4 | Key status updated | Shows as revoked |
+
+#### Test Case: View API Key Usage
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select API key | Key details open |
+| 2 | Click "View Usage" | Usage stats displayed |
+| 3 | View request count | Total requests shown |
+| 4 | View last used | Timestamp displayed |
+
+### 27.5 Webhook Management Testing
+
+#### Test Case: Create Webhook
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /integrations/webhooks | Webhooks page loads |
+| 2 | Click "Create Webhook" | Creation form opens |
+| 3 | Enter webhook name | Name entered |
+| 4 | Enter endpoint URL | URL entered |
+| 5 | Select events | Event types selected |
+| 6 | Click "Create" | Webhook created |
+
+#### Test Case: Test Webhook
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select webhook | Webhook details open |
+| 2 | Click "Send Test" | Test event sent |
+| 3 | View delivery status | Success/failure shown |
+| 4 | View response | Response body displayed |
+
+#### Test Case: View Webhook Logs
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select webhook | Webhook details open |
+| 2 | Click "View Logs" | Delivery logs displayed |
+| 3 | View delivery details | Payload, status, response shown |
+| 4 | Filter by status | Filtered results |
+
+### 27.6 Import/Export Testing
+
+#### Test Case: Import Data
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Navigate to /integrations/data | Import/Export page loads |
+| 2 | Click "Import" | Import form opens |
+| 3 | Select data type: LEADS | Type selected |
+| 4 | Upload CSV file | File uploaded |
+| 5 | Map fields | Field mapping shown |
+| 6 | Start import | Import job starts |
+| 7 | View progress | Progress bar updates |
+| 8 | Import completes | Success message shown |
+
+#### Test Case: Export Data
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Click "Export" | Export form opens |
+| 2 | Select data type | Type selected |
+| 3 | Select format: CSV | Format selected |
+| 4 | Apply filters (optional) | Filters applied |
+| 5 | Start export | Export job starts |
+| 6 | Export completes | Download link appears |
+| 7 | Download file | File downloads |
+
+### 27.7 Sync Management Testing
+
+#### Test Case: Trigger Sync
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select connected integration | Integration details open |
+| 2 | Click "Sync Now" | Sync initiates |
+| 3 | View sync status | Progress displayed |
+| 4 | Sync completes | Success message shown |
+
+#### Test Case: View Sync Logs
+
+| Step | Action | Expected Result |
+|------|--------|-----------------|
+| 1 | Select integration | Details open |
+| 2 | View sync history | Previous syncs listed |
+| 3 | View sync details | Records processed, errors shown |
+
+### 27.8 API Testing Commands
+
+```bash
+# Get Integration Catalog
+curl -X GET "http://localhost:8080/api/v1/integrations" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "X-Org-Id: 11111111-1111-1111-1111-111111111111"
+
+# Get Connected Integrations
+curl -X GET "http://localhost:8080/api/v1/integrations/connected" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "X-Org-Id: 11111111-1111-1111-1111-111111111111"
+
+# Initiate OAuth Connection
+curl -X POST "http://localhost:8080/api/v1/integrations/hubspot/connect" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "X-Org-Id: 11111111-1111-1111-1111-111111111111" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "redirectUrl": "http://localhost:3000/integrations/callback"
+  }'
+
+# Connect via API Key
+curl -X POST "http://localhost:8080/api/v1/integrations/mailchimp/connect-api-key" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "X-Org-Id: 11111111-1111-1111-1111-111111111111" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "apiKey": "your-api-key-here"
+  }'
+
+# Create API Key
+curl -X POST "http://localhost:8080/api/v1/api-keys" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "X-Org-Id: 11111111-1111-1111-1111-111111111111" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Production API Key",
+    "scopes": ["read:leads", "write:leads", "read:content"],
+    "expiresAt": "2025-12-31T23:59:59Z"
+  }'
+
+# Get API Keys
+curl -X GET "http://localhost:8080/api/v1/api-keys" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "X-Org-Id: 11111111-1111-1111-1111-111111111111"
+
+# Rotate API Key
+curl -X POST "http://localhost:8080/api/v1/api-keys/{keyId}/rotate" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "X-Org-Id: 11111111-1111-1111-1111-111111111111"
+
+# Create Webhook
+curl -X POST "http://localhost:8080/api/v1/webhooks" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "X-Org-Id: 11111111-1111-1111-1111-111111111111" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Lead Created Webhook",
+    "url": "https://your-endpoint.com/webhook",
+    "events": ["lead.created", "lead.updated"],
+    "secret": "your-webhook-secret"
+  }'
+
+# Send Test Webhook
+curl -X POST "http://localhost:8080/api/v1/webhooks/{webhookId}/test" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "X-Org-Id: 11111111-1111-1111-1111-111111111111"
+
+# Get Webhook Delivery Logs
+curl -X GET "http://localhost:8080/api/v1/webhooks/{webhookId}/logs" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "X-Org-Id: 11111111-1111-1111-1111-111111111111"
+
+# Start Import
+curl -X POST "http://localhost:8080/api/v1/import/leads" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "X-Org-Id: 11111111-1111-1111-1111-111111111111" \
+  -F "file=@leads.csv" \
+  -F "mapping={\"email\":\"email\",\"name\":\"fullName\"}"
+
+# Get Import Job Status
+curl -X GET "http://localhost:8080/api/v1/import/jobs/{jobId}" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "X-Org-Id: 11111111-1111-1111-1111-111111111111"
+
+# Start Export
+curl -X POST "http://localhost:8080/api/v1/export/leads" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "X-Org-Id: 11111111-1111-1111-1111-111111111111" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "format": "CSV",
+    "filters": {"status": "QUALIFIED"}
+  }'
+
+# Trigger Sync
+curl -X POST "http://localhost:8080/api/v1/integrations/{integrationId}/sync" \
+  -H "X-User-Id: 22222222-2222-2222-2222-222222222222" \
+  -H "X-Org-Id: 11111111-1111-1111-1111-111111111111"
+```
+
+---
+
+## 28. Integration Test Checklist
+
+### Integration Catalog
+- [ ] Catalog page loads at /integrations
+- [ ] Available integrations listed
+- [ ] Connection status shown
+- [ ] Category filter works
+- [ ] Search works
+- [ ] Integration details viewable
+- [ ] Features/requirements listed
+
+### OAuth Connections
+- [ ] Can initiate OAuth flow
+- [ ] Redirect to provider works
+- [ ] Callback handled correctly
+- [ ] Connection status updates
+- [ ] Can disconnect integration
+- [ ] Tokens securely stored
+- [ ] Token refresh works
+- [ ] Re-authorization handled
+
+### API Key Connections
+- [ ] Can connect via API key
+- [ ] Key validation works
+- [ ] Invalid key rejected
+- [ ] Connection established
+- [ ] Can disconnect
+
+### API Keys Management
+- [ ] API keys page loads at /integrations/api-keys
+- [ ] Existing keys listed
+- [ ] Can create new key
+- [ ] Key name required
+- [ ] Scopes configurable
+- [ ] Expiration optional
+- [ ] Key displayed once on creation
+- [ ] Can rotate key
+- [ ] Old key invalidated on rotation
+- [ ] Can revoke key
+- [ ] Can delete key
+- [ ] Usage statistics visible
+- [ ] Last used timestamp shown
+- [ ] Rate limits displayed
+
+### Webhooks
+- [ ] Webhooks page loads at /integrations/webhooks
+- [ ] Existing webhooks listed
+- [ ] Can create webhook
+- [ ] Name required
+- [ ] URL required
+- [ ] Events selectable
+- [ ] Secret configurable
+- [ ] Can update webhook
+- [ ] Can delete webhook
+- [ ] Can send test event
+- [ ] Test result displayed
+- [ ] Delivery logs viewable
+- [ ] Retry configuration works
+- [ ] Failed deliveries tracked
+
+### Data Import
+- [ ] Import page loads at /integrations/data
+- [ ] Import types: LEADS, CONTENT, etc.
+- [ ] File upload works
+- [ ] CSV format supported
+- [ ] Field mapping shown
+- [ ] Can preview data
+- [ ] Import job starts
+- [ ] Progress tracking works
+- [ ] Success count shown
+- [ ] Failed records logged
+- [ ] Can cancel import
+- [ ] Import history viewable
+
+### Data Export
+- [ ] Export form accessible
+- [ ] Export types available
+- [ ] Format options: CSV, JSON, XLSX
+- [ ] Filters applicable
+- [ ] Fields selectable
+- [ ] Export job starts
+- [ ] Progress tracking works
+- [ ] Download link generated
+- [ ] File downloads correctly
+- [ ] Export history viewable
+
+### Sync Management
+- [ ] Can trigger manual sync
+- [ ] Sync progress displayed
+- [ ] Sync status updates
+- [ ] Records processed count
+- [ ] Error details shown
+- [ ] Sync logs accessible
+- [ ] Last sync timestamp shown
+- [ ] Scheduled sync configurable
+
+### Error Handling
+- [ ] OAuth failures handled
+- [ ] API key validation errors shown
+- [ ] Webhook delivery failures logged
+- [ ] Import errors detailed
+- [ ] Export errors handled
+- [ ] Sync failures reported
+- [ ] Retry options available
+- [ ] Rate limits respected
+
+---
+
 ## Summary
 
 This testing guide covers:
@@ -5538,5 +6563,11 @@ This testing guide covers:
 20. **Local SEO Checklist** - Comprehensive checklist for all Local SEO features
 21. **Distribution Testing** - Social media automation, post scheduling, content repurposing, newsletters, syndication, analytics
 22. **Distribution Checklist** - Comprehensive checklist for all Distribution features
+23. **Reporting Testing** - Analytics dashboard, goals, reports, revenue attribution, transparency log, AI insights
+24. **Reporting Checklist** - Comprehensive checklist for all Reporting features
+25. **AI-Assistant Testing** - Chat interface, conversations, actions, suggestions, context memory, preferences, feedback
+26. **AI-Assistant Checklist** - Comprehensive checklist for all AI-Assistant features
+27. **Integration Testing** - Integration catalog, OAuth connections, API keys, webhooks, import/export, sync management
+28. **Integration Checklist** - Comprehensive checklist for all Integration features
 
 Follow the checklists to ensure comprehensive coverage of all functionality.

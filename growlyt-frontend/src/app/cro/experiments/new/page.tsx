@@ -364,7 +364,7 @@ export default function NewExperimentPage() {
                           <SelectContent>
                             {availableWebsites.map((website) => (
                               <SelectItem key={website.id} value={website.id}>
-                                {website.name || website.domain || website.id}
+                                {website.name || website.customDomain || website.subdomain || website.id}
                               </SelectItem>
                             ))}
                           </SelectContent>

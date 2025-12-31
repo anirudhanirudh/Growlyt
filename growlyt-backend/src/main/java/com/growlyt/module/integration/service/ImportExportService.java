@@ -90,8 +90,12 @@ public class ImportExportService {
         try {
             String storagePath = String.format("imports/%s/%s_%s",
                     organizationId, UUID.randomUUID(), filename);
-            fileUrl = minioService.uploadFile(file.getInputStream(), storagePath,
-                    file.getContentType(), file.getSize());
+            fileUrl = minioService.uploadFile(
+                    minioService.getUploadsBucket(),
+                    storagePath,
+                    file.getInputStream(),
+                    file.getSize(),
+                    file.getContentType());
         } catch (Exception e) {
             log.error("Failed to upload import file: {}", e.getMessage());
             throw new BusinessException("UPLOAD_FAILED", "Failed to upload file");
@@ -344,10 +348,11 @@ public class ImportExportService {
             String storagePath = String.format("exports/%s/%s", job.getOrganization().getId(), fileName);
 
             String fileUrl = minioService.uploadFile(
-                    new ByteArrayInputStream(fileContent),
+                    minioService.getUploadsBucket(),
                     storagePath,
-                    "csv".equals(format) ? "text/csv" : "application/json",
-                    fileContent.length
+                    new ByteArrayInputStream(fileContent),
+                    fileContent.length,
+                    "csv".equals(format) ? "text/csv" : "application/json"
             );
 
             job.complete(fileUrl, fileContent.length, fileName, data.size());
