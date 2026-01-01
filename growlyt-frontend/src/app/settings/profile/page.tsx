@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageLayout } from '@/components/layouts/page-layout';
 import {
   Select,
   SelectContent,
@@ -225,7 +226,10 @@ export default function ProfileSettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <PageLayout
+      title="Profile Settings"
+      description="Manage your personal information and preferences"
+    >
       {/* Unsaved changes warning */}
       {hasUnsavedChanges && (
         <motion.div
@@ -487,7 +491,7 @@ export default function ProfileSettingsPage() {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </PageLayout>
   );
 }
 

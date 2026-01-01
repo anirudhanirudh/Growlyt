@@ -20,6 +20,8 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
+import { PageLayout } from '@/components/layouts/page-layout';
+import { ModuleNav, integrationsNavItems } from '@/components/ui/module-nav';
 import {
   useIntegrationCatalog,
   useConnectedIntegrations,
@@ -94,20 +96,12 @@ export default function IntegrationsPage() {
   const isLoading = catalogLoading || connectedLoading;
 
   return (
-    <div className="container mx-auto py-8 px-4 max-w-7xl">
+    <PageLayout
+      title="Integrations"
+      description="Connect Growlyt with your favorite tools and services"
+      tabs={<ModuleNav items={integrationsNavItems} />}
+    >
       <motion.div initial="hidden" animate="show" variants={container}>
-        {/* Header */}
-        <motion.div variants={item} className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <Plug className="h-6 w-6 text-primary" />
-            </div>
-            <h1 className="text-3xl font-bold">Integrations</h1>
-          </div>
-          <p className="text-muted-foreground">
-            Connect Growlyt with your favorite tools and services
-          </p>
-        </motion.div>
 
         {/* Connected Integrations Summary */}
         {connected && connected.length > 0 && (
@@ -352,6 +346,6 @@ export default function IntegrationsPage() {
           provider={selectedProvider}
         />
       )}
-    </div>
+    </PageLayout>
   );
 }

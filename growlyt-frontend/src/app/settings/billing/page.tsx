@@ -19,6 +19,7 @@ import {
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageLayout } from '@/components/layouts/page-layout';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -145,7 +146,10 @@ export default function BillingSettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <PageLayout
+      title="Billing & Subscription"
+      description="Manage your subscription and payment settings"
+    >
       {/* Current plan */}
       <Card>
         <CardHeader>
@@ -550,7 +554,7 @@ export default function BillingSettingsPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </PageLayout>
   );
 }
 
