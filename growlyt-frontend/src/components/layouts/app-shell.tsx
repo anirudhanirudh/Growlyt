@@ -36,8 +36,54 @@ import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/ui/avatar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useUIStore } from '@/stores/uiStore';
 import { useAuthStore } from '@/stores/authStore';
+
+// Mock notifications data
+interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  type: 'info' | 'success' | 'warning' | 'error';
+  read: boolean;
+  createdAt: string;
+}
+
+const mockNotifications: Notification[] = [
+  {
+    id: '1',
+    title: 'New article published',
+    message: 'Your article "10 SEO Tips" has been successfully published.',
+    type: 'success',
+    read: false,
+    createdAt: '2024-12-31T10:30:00Z',
+  },
+  {
+    id: '2',
+    title: 'Keyword ranking improved',
+    message: '"Best marketing tools" moved from #8 to #3.',
+    type: 'info',
+    read: false,
+    createdAt: '2024-12-31T09:15:00Z',
+  },
+  {
+    id: '3',
+    title: 'New lead captured',
+    message: 'John Doe submitted a contact form on your website.',
+    type: 'info',
+    read: true,
+    createdAt: '2024-12-30T16:45:00Z',
+  },
+  {
+    id: '4',
+    title: 'Content refresh needed',
+    message: '3 articles are due for content refresh.',
+    type: 'warning',
+    read: true,
+    createdAt: '2024-12-30T14:20:00Z',
+  },
+];
 
 interface NavItem {
   title: string;
@@ -88,10 +134,51 @@ export function AppShell({ children }: AppShellProps) {
   const { user, logout } = useAuthStore();
 
   const [mounted, setMounted] = React.useState(false);
+  const [notifications, setNotifications] = React.useState<Notification[]>(mockNotifications);
+  const [notificationsOpen, setNotificationsOpen] = React.useState(false);
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   React.useEffect(() => {
     setMounted(true);
   }, []);
+
+  const markAllAsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+  };
+
+  const markAsRead = (id: string) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+    );
+  };
+
+  const formatNotificationTime = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    return `${diffDays}d ago`;
+  };
+
+  const getNotificationIcon = (type: Notification['type']) => {
+    switch (type) {
+      case 'success':
+        return 'bg-emerald-100 text-emerald-600';
+      case 'warning':
+        return 'bg-amber-100 text-amber-600';
+      case 'error':
+        return 'bg-red-100 text-red-600';
+      default:
+        return 'bg-blue-100 text-blue-600';
+    }
+  };
 
   const themeOptions = [
     { value: 'light', label: 'Light', icon: Sun },
@@ -275,10 +362,104 @@ export function AppShell({ children }: AppShellProps) {
             </div>
 
             {/* Notifications */}
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive" />
-            </Button>
+            <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon" className="relative">
+                  <Bell className="h-5 w-5" />
+                  {unreadCount > 0 && (
+                    <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-medium text-destructive-foreground">
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-80 p-0">
+                {/* Header */}
+                <div className="flex items-center justify-between border-b px-4 py-3">
+                  <h3 className="font-semibold">Notifications</h3>
+                  {unreadCount > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground"
+                      onClick={markAllAsRead}
+                    >
+                      Mark all as read
+                    </Button>
+                  )}
+                </div>
+
+                {/* Notifications List */}
+                <div className="max-h-80 overflow-y-auto">
+                  {notifications.length > 0 ? (
+                    <div className="divide-y">
+                      {notifications.map((notification) => (
+                        <div
+                          key={notification.id}
+                          className={cn(
+                            'flex gap-3 px-4 py-3 hover:bg-muted/50 cursor-pointer transition-colors',
+                            !notification.read && 'bg-muted/30'
+                          )}
+                          onClick={() => markAsRead(notification.id)}
+                        >
+                          <div
+                            className={cn(
+                              'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full',
+                              getNotificationIcon(notification.type)
+                            )}
+                          >
+                            <Bell className="h-4 w-4" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-2">
+                              <p className={cn('text-sm font-medium', !notification.read && 'text-foreground')}>
+                                {notification.title}
+                              </p>
+                              {!notification.read && (
+                                <span className="h-2 w-2 flex-shrink-0 rounded-full bg-primary mt-1.5" />
+                              )}
+                            </div>
+                            <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
+                              {notification.message}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {formatNotificationTime(notification.createdAt)}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-8 text-center">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted mb-3">
+                        <Bell className="h-6 w-6 text-muted-foreground" />
+                      </div>
+                      <p className="text-sm font-medium">No notifications</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        You're all caught up!
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Footer */}
+                {notifications.length > 0 && (
+                  <div className="border-t px-4 py-3">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="w-full justify-center text-sm"
+                      onClick={() => {
+                        setNotificationsOpen(false);
+                        // Navigate to notifications page if exists
+                      }}
+                    >
+                      View all notifications
+                    </Button>
+                  </div>
+                )}
+              </PopoverContent>
+            </Popover>
 
             {/* User menu */}
             <div className="relative group">

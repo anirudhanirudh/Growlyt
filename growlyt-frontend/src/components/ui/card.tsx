@@ -1,22 +1,44 @@
 import * as React from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
-const Card = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & {
-    hover?: boolean;
+const cardVariants = cva(
+  'rounded-xl border bg-card text-card-foreground',
+  {
+    variants: {
+      variant: {
+        default: 'shadow-sm',
+        elevated: 'shadow-md',
+        flat: 'shadow-none',
+        interactive: 'shadow-sm transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 cursor-pointer',
+        outline: 'shadow-none border-2',
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
+    },
   }
->(({ className, hover = false, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      'rounded-lg border bg-card text-card-foreground shadow-sm',
-      hover && 'transition-shadow hover:shadow-md',
-      className
-    )}
-    {...props}
-  />
-));
+);
+
+export interface CardProps
+  extends React.HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof cardVariants> {
+  hover?: boolean;
+}
+
+const Card = React.forwardRef<HTMLDivElement, CardProps>(
+  ({ className, variant, hover = false, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={cn(
+        cardVariants({ variant }),
+        hover && 'transition-shadow hover:shadow-md',
+        className
+      )}
+      {...props}
+    />
+  )
+);
 Card.displayName = 'Card';
 
 const CardHeader = React.forwardRef<
@@ -78,4 +100,4 @@ const CardFooter = React.forwardRef<
 ));
 CardFooter.displayName = 'CardFooter';
 
-export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent };
+export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent, cardVariants };

@@ -43,6 +43,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
+import { PageLayout } from '@/components/layouts/page-layout';
+import { ModuleNav, analyticsNavItems } from '@/components/ui/module-nav';
 import {
   Select,
   SelectContent,
@@ -306,20 +308,11 @@ export default function AnalyticsDashboardPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Page header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-      >
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Analytics Command Center</h1>
-          <p className="text-muted-foreground">
-            Unified view of your marketing performance and health metrics.
-          </p>
-        </div>
+    <PageLayout
+      title="Analytics Command Center"
+      description="Unified view of your marketing performance and health metrics"
+      tabs={<ModuleNav items={analyticsNavItems} />}
+      actions={
         <div className="flex items-center gap-2">
           <Select value={datePreset} onValueChange={handleDatePresetChange}>
             <SelectTrigger className="w-40">
@@ -347,7 +340,8 @@ export default function AnalyticsDashboardPage() {
             Reports
           </Button>
         </div>
-      </motion.div>
+      }
+    >
 
       {/* Health Score Hero */}
       <motion.div
@@ -732,6 +726,6 @@ export default function AnalyticsDashboardPage() {
           </CardContent>
         </Card>
       </motion.div>
-    </div>
+    </PageLayout>
   );
 }

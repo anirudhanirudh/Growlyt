@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { useDistributionDashboard, useSocialAccountsSummary, useUpcomingPosts } from '@/hooks/useDistribution';
 import { formatNumber, cn } from '@/lib/utils';
+import { PageLayout } from '@/components/layouts/page-layout';
 import Link from 'next/link';
 
 const quickActions = [
@@ -136,19 +137,10 @@ export default function DistributionDashboardPage() {
   const { data: upcomingPosts, isLoading: isLoadingPosts } = useUpcomingPosts(5);
 
   return (
-    <div className="space-y-8">
-      {/* Page Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-      >
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Distribution Hub</h1>
-          <p className="text-muted-foreground">
-            Distribute your content across social media, email, and syndication channels
-          </p>
-        </div>
+    <PageLayout
+      title="Distribution Hub"
+      description="Distribute your content across social media, email, and syndication channels"
+      actions={
         <div className="flex gap-2">
           <Button variant="outline" asChild>
             <Link href="/distribution/accounts">
@@ -163,7 +155,8 @@ export default function DistributionDashboardPage() {
             </Link>
           </Button>
         </div>
-      </motion.div>
+      }
+    >
 
       {/* Stats Overview */}
       <motion.div
@@ -717,6 +710,6 @@ export default function DistributionDashboardPage() {
           </CardContent>
         </Card>
       </motion.div>
-    </div>
+    </PageLayout>
   );
 }

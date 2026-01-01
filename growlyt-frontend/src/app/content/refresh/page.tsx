@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageLayout } from '@/components/layouts/page-layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -118,30 +119,20 @@ export default function ContentRefreshPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-      >
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Content Refresh Queue</h1>
-          <p className="text-muted-foreground">
-            Keep your content fresh and maintain rankings
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={handleScan} disabled={scanForRefresh.isPending} className="gap-2">
-            {scanForRefresh.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Scan className="h-4 w-4" />
-            )}
-            Scan for Updates
-          </Button>
-        </div>
-      </motion.div>
+    <PageLayout
+      title="Content Refresh Queue"
+      description="Keep your content fresh and maintain rankings"
+      actions={
+        <Button variant="outline" onClick={handleScan} disabled={scanForRefresh.isPending} className="gap-2">
+          {scanForRefresh.isPending ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Scan className="h-4 w-4" />
+          )}
+          Scan for Updates
+        </Button>
+      }
+    >
 
       {/* Stats */}
       <motion.div
@@ -473,6 +464,6 @@ export default function ContentRefreshPage() {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </PageLayout>
   );
 }

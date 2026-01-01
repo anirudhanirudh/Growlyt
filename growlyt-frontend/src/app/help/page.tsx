@@ -8,7 +8,6 @@ import {
   MessageCircle,
   Mail,
   Phone,
-  ExternalLink,
   ChevronDown,
   ChevronUp,
   Search,
@@ -21,8 +20,8 @@ import {
   Settings,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PageLayout } from '@/components/layouts/page-layout';
 import { cn } from '@/lib/utils';
 
 interface FAQItem {
@@ -148,15 +147,10 @@ export default function HelpPage() {
   });
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Help & Support</h1>
-        <p className="text-muted-foreground mt-2">
-          Find answers, browse resources, or contact our support team
-        </p>
-      </div>
-
+    <PageLayout
+      title="Help & Support"
+      description="Find answers, browse resources, or contact our support team"
+    >
       {/* Search */}
       <Card>
         <CardContent className="pt-6">
@@ -293,6 +287,6 @@ export default function HelpPage() {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </PageLayout>
   );
 }
