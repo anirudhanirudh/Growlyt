@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Plus, Wand2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { PageLayout } from '@/components/layouts/page-layout';
 import {
   WebsiteCard,
   WebsiteCardSkeleton,
@@ -142,21 +143,11 @@ export default function WebsitesPage() {
   const generatingWebsite = websites?.find((w) => w.status === 'GENERATING');
 
   return (
-    <div className="space-y-8">
-      {/* Page Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-      >
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Websites</h1>
-          <p className="text-muted-foreground">
-            Manage your company and blog websites. Generate, edit, and publish with ease.
-          </p>
-        </div>
-        <div className="flex gap-2">
+    <PageLayout
+      title="Websites"
+      description="Manage your company and blog websites. Generate, edit, and publish with ease."
+      actions={
+        <>
           <Button variant="outline" onClick={() => refetchWebsites()}>
             <RefreshCw className="h-4 w-4 mr-2" />
             Refresh
@@ -165,9 +156,9 @@ export default function WebsitesPage() {
             <Wand2 className="h-4 w-4 mr-2" />
             Generate Website
           </Button>
-        </div>
-      </motion.div>
-
+        </>
+      }
+    >
       {/* Website Count Summary */}
       {websiteCount && (
         <motion.div
@@ -320,6 +311,6 @@ export default function WebsitesPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </PageLayout>
   );
 }

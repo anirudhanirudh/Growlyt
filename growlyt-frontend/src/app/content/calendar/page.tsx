@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageLayout } from '@/components/layouts/page-layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog,
@@ -114,20 +115,11 @@ export default function ContentCalendarPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-      >
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Content Calendar</h1>
-          <p className="text-muted-foreground">
-            Plan and schedule your content publishing
-          </p>
-        </div>
-        <div className="flex gap-2">
+    <PageLayout
+      title="Content Calendar"
+      description="Plan and schedule your content publishing"
+      actions={
+        <>
           <Button variant="outline" className="gap-2">
             <Sparkles className="h-4 w-4" />
             AI Optimize
@@ -136,8 +128,9 @@ export default function ContentCalendarPage() {
             <Plus className="h-4 w-4" />
             Schedule Content
           </Button>
-        </div>
-      </motion.div>
+        </>
+      }
+    >
 
       {/* Stats */}
       {stats && (
@@ -398,6 +391,6 @@ export default function ContentCalendarPage() {
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </PageLayout>
   );
 }

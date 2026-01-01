@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PageLayout } from '@/components/layouts/page-layout';
 import {
   Select,
   SelectContent,
@@ -100,19 +101,10 @@ export default function ContentLibraryPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-      >
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Content Library</h1>
-          <p className="text-muted-foreground">
-            Manage all your articles and content in one place
-          </p>
-        </div>
+    <PageLayout
+      title="Content Library"
+      description="Manage all your articles and content in one place"
+      actions={
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button className="gap-2">
@@ -132,7 +124,8 @@ export default function ContentLibraryPage() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </motion.div>
+      }
+    >
 
       {/* Stats Cards */}
       <motion.div
@@ -380,6 +373,6 @@ export default function ContentLibraryPage() {
           )}
         </TabsContent>
       </Tabs>
-    </div>
+    </PageLayout>
   );
 }

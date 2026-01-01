@@ -74,6 +74,8 @@ import {
 } from '@/components/ui/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
+import { PageLayout } from '@/components/layouts/page-layout';
+import { ModuleNav, integrationsNavItems } from '@/components/ui/module-nav';
 import {
   useImportJobs,
   useExportJobs,
@@ -305,41 +307,24 @@ export default function ImportExportPage() {
   };
 
   return (
-    <div className="container mx-auto py-8 px-4 max-w-7xl">
+    <PageLayout
+      title="Data Import & Export"
+      description="Import data from files or export your data for backup"
+      tabs={<ModuleNav items={integrationsNavItems} />}
+      actions={
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setImportModalOpen(true)}>
+            <Upload className="h-4 w-4 mr-2" />
+            Import Data
+          </Button>
+          <Button onClick={() => setExportModalOpen(true)}>
+            <Download className="h-4 w-4 mr-2" />
+            Export Data
+          </Button>
+        </div>
+      }
+    >
       <motion.div initial="hidden" animate="show" variants={container}>
-        {/* Header */}
-        <motion.div variants={item} className="mb-8">
-          <Link
-            href="/integrations"
-            className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-4"
-          >
-            <ArrowLeft className="h-4 w-4 mr-1" />
-            Back to Integrations
-          </Link>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <Database className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold">Data Import & Export</h1>
-                <p className="text-muted-foreground">
-                  Import data from files or export your data for backup
-                </p>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setImportModalOpen(true)}>
-                <Upload className="h-4 w-4 mr-2" />
-                Import Data
-              </Button>
-              <Button onClick={() => setExportModalOpen(true)}>
-                <Download className="h-4 w-4 mr-2" />
-                Export Data
-              </Button>
-            </div>
-          </div>
-        </motion.div>
 
         {/* Stats */}
         <motion.div variants={item} className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
@@ -862,6 +847,6 @@ export default function ImportExportPage() {
           </Form>
         </DialogContent>
       </Dialog>
-    </div>
+    </PageLayout>
   );
 }

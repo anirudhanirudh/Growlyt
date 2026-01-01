@@ -83,7 +83,7 @@ const SEED_EXPERIMENT: Experiment = {
   name: 'Hero CTA Button Test',
   description: 'Testing different CTA button colors to improve click-through rate',
   hypothesis: 'If we change the CTA button from blue to green, then the click-through rate will increase because green creates a stronger visual contrast and is associated with positive actions.',
-  experimentType: 'AB_TEST',
+  experimentType: 'AB',
   targetUrls: ['https://example.com/', 'https://example.com/pricing'],
   trafficPercentage: 100,
   status: 'RUNNING',

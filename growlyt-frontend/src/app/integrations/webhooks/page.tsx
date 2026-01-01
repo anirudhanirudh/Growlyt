@@ -85,6 +85,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
+import { PageLayout } from '@/components/layouts/page-layout';
+import { ModuleNav, integrationsNavItems } from '@/components/ui/module-nav';
 import {
   useWebhooks,
   useCreateWebhook,
@@ -364,35 +366,18 @@ export default function WebhooksPage() {
   );
 
   return (
-    <div className="container mx-auto py-8 px-4 max-w-7xl">
+    <PageLayout
+      title="Webhooks"
+      description="Receive real-time notifications when events happen in Growlyt"
+      tabs={<ModuleNav items={integrationsNavItems} />}
+      actions={
+        <Button onClick={() => setCreateModalOpen(true)}>
+          <Plus className="h-4 w-4 mr-2" />
+          Create Webhook
+        </Button>
+      }
+    >
       <motion.div initial="hidden" animate="show" variants={container}>
-        {/* Header */}
-        <motion.div variants={item} className="mb-8">
-          <Link
-            href="/integrations"
-            className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-4"
-          >
-            <ArrowLeft className="h-4 w-4 mr-1" />
-            Back to Integrations
-          </Link>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <Webhook className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold">Webhooks</h1>
-                <p className="text-muted-foreground">
-                  Receive real-time notifications when events happen in Growlyt
-                </p>
-              </div>
-            </div>
-            <Button onClick={() => setCreateModalOpen(true)}>
-              <Plus className="h-4 w-4 mr-2" />
-              Create Webhook
-            </Button>
-          </div>
-        </motion.div>
 
         {/* Stats */}
         <motion.div variants={item} className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
@@ -984,6 +969,6 @@ export default function WebhooksPage() {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </PageLayout>
   );
 }

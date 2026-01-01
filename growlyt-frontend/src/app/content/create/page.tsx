@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageLayout } from '@/components/layouts/page-layout';
 import {
   Wand2,
   FileText,
@@ -113,23 +114,10 @@ export default function ContentCreationStudioPage() {
   ];
 
   return (
-    <div className="space-y-8">
-      {/* Page Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-center max-w-2xl mx-auto"
-      >
-        <div className="flex justify-center mb-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-500 shadow-lg shadow-purple-500/25">
-            <Sparkles className="h-8 w-8 text-white" />
-          </div>
-        </div>
-        <h1 className="text-3xl font-bold tracking-tight mb-2">Content Creation Studio</h1>
-        <p className="text-muted-foreground text-lg">
-          Choose how you want to create your next piece of content
-        </p>
-      </motion.div>
+    <PageLayout
+      title="Content Creation Studio"
+      description="Choose how you want to create your next piece of content"
+    >
 
       {/* Creation Options */}
       <motion.div
@@ -271,6 +259,6 @@ export default function ContentCreationStudioPage() {
         open={showGenerateBrief}
         onOpenChange={setShowGenerateBrief}
       />
-    </div>
+    </PageLayout>
   );
 }

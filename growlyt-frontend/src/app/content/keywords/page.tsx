@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PageLayout } from '@/components/layouts/page-layout';
 import {
   Sparkles,
   Search,
@@ -49,24 +50,16 @@ export default function KeywordResearchPage() {
   const isLoading = keywordsLoading || clustersLoading;
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-      >
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Keyword Research</h1>
-          <p className="text-muted-foreground">
-            Discover high-value keywords and content opportunities
-          </p>
-        </div>
+    <PageLayout
+      title="Keyword Research"
+      description="Discover high-value keywords and content opportunities"
+      actions={
         <Button onClick={() => setShowResearchModal(true)} className="gap-2">
           <Sparkles className="h-4 w-4" />
           AI Keyword Research
         </Button>
-      </motion.div>
+      }
+    >
 
       {/* Stats Cards */}
       <KeywordStatsCards
@@ -318,6 +311,6 @@ export default function KeywordResearchPage() {
         open={showResearchModal}
         onOpenChange={setShowResearchModal}
       />
-    </div>
+    </PageLayout>
   );
 }

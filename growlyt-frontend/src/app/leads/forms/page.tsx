@@ -49,11 +49,12 @@ import { formatNumber, cn } from '@/lib/utils';
 import type { CaptureForm, FormType } from '@/types/lead';
 
 const formTypeLabels: Record<FormType, string> = {
-  INLINE: 'Inline Form',
-  POPUP: 'Popup',
-  SLIDE_IN: 'Slide-in',
-  FULL_PAGE: 'Full Page',
-  EMBEDDED: 'Embedded',
+  CONTACT: 'Contact Form',
+  NEWSLETTER: 'Newsletter',
+  LEAD_MAGNET: 'Lead Magnet',
+  BOOKING: 'Booking',
+  SURVEY: 'Survey',
+  CUSTOM: 'Custom',
 };
 
 function FormCard({

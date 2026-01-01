@@ -6,6 +6,15 @@
 -- ============================================
 -- Custom Enum Types for Onboarding Module
 -- ============================================
+-- Drop types if they exist (for idempotency in development)
+DROP TYPE IF EXISTS business_model CASCADE;
+DROP TYPE IF EXISTS company_stage CASCADE;
+DROP TYPE IF EXISTS profile_status CASCADE;
+DROP TYPE IF EXISTS profile_source_type CASCADE;
+DROP TYPE IF EXISTS audit_type CASCADE;
+DROP TYPE IF EXISTS audit_status CASCADE;
+DROP TYPE IF EXISTS onboarding_step CASCADE;
+
 CREATE TYPE business_model AS ENUM ('B2B', 'B2C', 'B2B2C', 'D2C', 'MARKETPLACE', 'HYBRID');
 CREATE TYPE company_stage AS ENUM ('IDEA', 'STARTUP', 'GROWTH', 'ESTABLISHED', 'ENTERPRISE');
 CREATE TYPE profile_status AS ENUM ('DRAFT', 'ACTIVE', 'ARCHIVED');

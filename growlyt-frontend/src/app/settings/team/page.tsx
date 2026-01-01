@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageLayout } from '@/components/layouts/page-layout';
 import {
   Select,
   SelectContent,
@@ -252,7 +253,10 @@ export default function TeamSettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <PageLayout
+      title="Team Settings"
+      description="Manage team members and permissions"
+    >
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -508,7 +512,7 @@ export default function TeamSettingsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </PageLayout>
   );
 }
 

@@ -77,7 +77,7 @@ export default function EditFormPage() {
   // Form state
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [formType, setFormType] = useState<FormType>('INLINE');
+  const [formType, setFormType] = useState<FormType>('CONTACT');
   const [fields, setFields] = useState<FormField[]>([]);
   const [settings, setSettings] = useState<CaptureForm['settings']>({
     submitButtonText: 'Submit',

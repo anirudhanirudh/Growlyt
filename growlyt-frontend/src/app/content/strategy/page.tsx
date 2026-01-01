@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageLayout } from '@/components/layouts/page-layout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -63,20 +64,11 @@ export default function ContentStrategyPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-      >
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Content Strategy</h1>
-          <p className="text-muted-foreground">
-            Plan and manage your content briefs before writing
-          </p>
-        </div>
-        <div className="flex gap-2">
+    <PageLayout
+      title="Content Strategy"
+      description="Plan and manage your content briefs before writing"
+      actions={
+        <>
           <Button variant="outline" onClick={() => setShowGenerateModal(true)}>
             <Sparkles className="mr-2 h-4 w-4" />
             AI Generate Brief
@@ -85,8 +77,9 @@ export default function ContentStrategyPage() {
             <Plus className="mr-2 h-4 w-4" />
             New Brief
           </Button>
-        </div>
-      </motion.div>
+        </>
+      }
+    >
 
       {/* Stats Cards */}
       <motion.div
@@ -282,6 +275,6 @@ export default function ContentStrategyPage() {
         open={showGenerateModal}
         onOpenChange={setShowGenerateModal}
       />
-    </div>
+    </PageLayout>
   );
 }

@@ -302,7 +302,7 @@ public class AIChatEngineService {
         Integer messagesCount = tokenUsageRepository.getTotalMessagesForUserToday(userId, LocalDate.now());
         if (messagesCount != null && messagesCount >= MAX_MESSAGES_PER_HOUR) {
             throw new RateLimitExceededException(
-                    "Rate limit exceeded. Maximum " + MAX_MESSAGES_PER_HOUR + " messages per hour.");
+                    "Rate limit exceeded. Maximum " + MAX_MESSAGES_PER_HOUR + " messages per hour.", 3600);
         }
     }
 

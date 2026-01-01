@@ -389,8 +389,8 @@ export const useImportJob = (id: string) => {
     queryKey: ['import-jobs', id, organizationId],
     queryFn: () => integrationsApi.getImportJob(id, organizationId!),
     enabled: !!organizationId && !!id,
-    refetchInterval: (data) =>
-      data?.status === 'processing' || data?.status === 'pending' ? 2000 : false,
+    refetchInterval: (query) =>
+      query.state.data?.status === 'processing' || query.state.data?.status === 'pending' ? 2000 : false,
   });
 };
 
@@ -448,8 +448,8 @@ export const useExportJob = (id: string) => {
     queryKey: ['export-jobs', id, organizationId],
     queryFn: () => integrationsApi.getExportJob(id, organizationId!),
     enabled: !!organizationId && !!id,
-    refetchInterval: (data) =>
-      data?.status === 'processing' || data?.status === 'pending' ? 2000 : false,
+    refetchInterval: (query) =>
+      query.state.data?.status === 'processing' || query.state.data?.status === 'pending' ? 2000 : false,
   });
 };
 

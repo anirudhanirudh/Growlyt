@@ -1,6 +1,12 @@
 -- V5: Content Intelligence Engine Schema
 -- MOD-05: Keywords, Articles, Content Calendar, and Refresh Tasks
 
+-- Drop types if they exist (for idempotency in development)
+DROP TYPE IF EXISTS search_intent CASCADE;
+DROP TYPE IF EXISTS keyword_priority CASCADE;
+DROP TYPE IF EXISTS content_status CASCADE;
+DROP TYPE IF EXISTS content_type CASCADE;
+
 -- Keyword intent enum
 CREATE TYPE search_intent AS ENUM ('INFORMATIONAL', 'COMMERCIAL', 'TRANSACTIONAL', 'NAVIGATIONAL');
 CREATE TYPE keyword_priority AS ENUM ('QUICK_WIN', 'AUTHORITY_BUILDER', 'LONG_TERM', 'MONITOR');
