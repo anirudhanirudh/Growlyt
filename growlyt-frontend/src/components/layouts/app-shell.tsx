@@ -24,6 +24,7 @@ import {
   LogOut,
   User,
   Building,
+  Building2,
   CreditCard,
   Target,
   Zap,
@@ -39,6 +40,7 @@ import { UserAvatar } from '@/components/ui/avatar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useUIStore } from '@/stores/uiStore';
 import { useAuthStore } from '@/stores/authStore';
+import { ImpersonationBanner, useImpersonation } from '@/components/agency/impersonation-banner';
 
 // Mock notifications data
 interface Notification {
@@ -115,6 +117,12 @@ const navigation: NavGroup[] = [
     ],
   },
   {
+    title: 'Agency',
+    items: [
+      { title: 'Agency Portal', href: '/agency', icon: Building2 },
+    ],
+  },
+  {
     title: 'Support',
     items: [
       { title: 'Settings', href: '/settings', icon: Settings },
@@ -132,6 +140,7 @@ export function AppShell({ children }: AppShellProps) {
   const { theme, setTheme } = useTheme();
   const { sidebarCollapsed, sidebarOpen, toggleSidebar, setSidebarOpen } = useUIStore();
   const { user, logout } = useAuthStore();
+  const { isImpersonating, session: impersonationSession } = useImpersonation();
 
   const [mounted, setMounted] = React.useState(false);
   const [notifications, setNotifications] = React.useState<Notification[]>(mockNotifications);
@@ -188,6 +197,9 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <div className="flex min-h-screen">
+      {/* Impersonation Banner */}
+      {isImpersonating && <ImpersonationBanner />}
+
       {/* Mobile sidebar backdrop */}
       <AnimatePresence>
         {sidebarOpen && (

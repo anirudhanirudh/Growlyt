@@ -192,6 +192,13 @@
             <version>1.10.0</version>
         </dependency>
 
+        <!-- DNS Java for domain verification -->
+        <dependency>
+            <groupId>dnsjava</groupId>
+            <artifactId>dnsjava</artifactId>
+            <version>3.5.3</version>
+        </dependency>
+
         <!-- Testing -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
