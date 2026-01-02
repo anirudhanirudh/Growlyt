@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { User, Building, Users, CreditCard } from 'lucide-react';
+import { User, Building, Users, CreditCard, Shield, ScrollText, FileCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AppShell } from '@/components/layouts/app-shell';
 import { AuthGuard } from '@/components/auth';
@@ -25,6 +25,24 @@ const settingsNavItems = [
     href: '/settings/team',
     icon: Users,
     description: 'Manage team members and permissions',
+  },
+  {
+    title: 'Security',
+    href: '/settings/security',
+    icon: Shield,
+    description: 'Security settings and SSO configuration',
+  },
+  {
+    title: 'Audit Log',
+    href: '/settings/audit-log',
+    icon: ScrollText,
+    description: 'Activity logs and compliance tracking',
+  },
+  {
+    title: 'Compliance',
+    href: '/settings/compliance',
+    icon: FileCheck,
+    description: 'GDPR and data privacy management',
   },
   {
     title: 'Billing',

@@ -43,6 +43,9 @@ public class Organization {
     @Column(length = 100)
     private String industry;
 
+    @Column(name = "industry_vertical_id")
+    private UUID industryVerticalId;
+
     @Column(name = "company_size", length = 50)
     private String companySize;
 
