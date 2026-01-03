@@ -37,6 +37,9 @@ public class OrganizationMember {
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
 
+    @Column(name = "custom_role_id")
+    private UUID customRoleId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "invited_by")
     private User invitedBy;
