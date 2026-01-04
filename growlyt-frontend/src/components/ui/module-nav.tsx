@@ -99,6 +99,7 @@ export const analyticsNavItems: ModuleNavItem[] = [
   { label: 'Traffic', href: '/analytics/traffic' },
   { label: 'Revenue', href: '/analytics/revenue' },
   { label: 'Transparency', href: '/analytics/transparency' },
+  { label: 'Benchmarks', href: '/analytics/benchmarks' },
 ];
 
 export const settingsNavItems: ModuleNavItem[] = [
@@ -107,6 +108,8 @@ export const settingsNavItems: ModuleNavItem[] = [
   { label: 'Team', href: '/settings/team' },
   { label: 'Billing', href: '/settings/billing' },
   { label: 'Security', href: '/settings/security' },
+  { label: 'ROI', href: '/settings/roi' },
+  { label: 'Autopilot', href: '/settings/autopilot' },
 ];
 
 export const integrationsNavItems: ModuleNavItem[] = [
@@ -131,6 +134,14 @@ export const contentNavItems: ModuleNavItem[] = [
   { label: 'Library', href: '/content/library' },
   { label: 'Calendar', href: '/content/calendar' },
   { label: 'Refresh', href: '/content/refresh' },
+  { label: 'Steal', href: '/content/steal' },
+];
+
+export const toolsNavItems: ModuleNavItem[] = [
+  { label: 'SEO Audit', href: '/tools/seo-audit' },
+  { label: 'Content Grader', href: '/tools/content-grader' },
+  { label: 'Headline Analyzer', href: '/tools/headline-analyzer' },
+  { label: 'Keyword Checker', href: '/tools/keyword-checker' },
 ];
 
 export default ModuleNav;

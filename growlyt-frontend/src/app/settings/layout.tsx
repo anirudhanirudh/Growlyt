@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { User, Building, Users, CreditCard, Shield, ScrollText, FileCheck } from 'lucide-react';
+import { User, Building, Users, CreditCard, Shield, ScrollText, FileCheck, TrendingUp, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AppShell } from '@/components/layouts/app-shell';
 import { AuthGuard } from '@/components/auth';
@@ -49,6 +49,18 @@ const settingsNavItems = [
     href: '/settings/billing',
     icon: CreditCard,
     description: 'Subscription, usage, and invoices',
+  },
+  {
+    title: 'ROI Dashboard',
+    href: '/settings/roi',
+    icon: TrendingUp,
+    description: 'Track return on investment',
+  },
+  {
+    title: 'Autopilot',
+    href: '/settings/autopilot',
+    icon: Zap,
+    description: 'Automated content and SEO settings',
   },
 ];
 

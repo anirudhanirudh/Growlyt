@@ -13,10 +13,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Aggregated industry benchmarks for competitive intelligence.
+ * Aggregated industry vertical benchmarks for competitive intelligence.
  */
-@Entity
-@Table(name = "industry_benchmarks",
+@Entity(name = "IndustryVerticalBenchmark")
+@Table(name = "industry_vertical_benchmarks",
        uniqueConstraints = @UniqueConstraint(columnNames = {"industry_id", "period_type", "period_start"}))
 @Getter
 @Setter

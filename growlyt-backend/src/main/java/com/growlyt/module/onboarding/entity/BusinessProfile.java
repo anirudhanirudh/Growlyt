@@ -5,9 +5,7 @@ import io.hypersistence.utils.hibernate.type.array.ListArrayType;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.Type;
-import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -57,13 +55,11 @@ public class BusinessProfile {
     private String niche;
 
     @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "business_model", columnDefinition = "business_model")
+    @Column(name = "business_model", length = 50)
     private BusinessModel businessModel;
 
     @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "company_stage", columnDefinition = "company_stage")
+    @Column(name = "company_stage", length = 50)
     @Builder.Default
     private CompanyStage companyStage = CompanyStage.STARTUP;
 
@@ -183,8 +179,7 @@ public class BusinessProfile {
     // ========== Source ==========
 
     @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(name = "source_type", columnDefinition = "profile_source_type")
+    @Column(name = "source_type", length = 50)
     @Builder.Default
     private ProfileSourceType sourceType = ProfileSourceType.MANUAL;
 
@@ -199,8 +194,7 @@ public class BusinessProfile {
     // ========== Status ==========
 
     @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(columnDefinition = "profile_status")
+    @Column(length = 50)
     @Builder.Default
     private ProfileStatus status = ProfileStatus.DRAFT;
 

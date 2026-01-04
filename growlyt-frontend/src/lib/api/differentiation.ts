@@ -855,50 +855,50 @@ export const differentiationApi = {
 
   // Agency Partner
   submitAgencyApplication: async (data: AgencyPartnerApplicationRequest): Promise<AgencyPartner> => {
-    return api.post<AgencyPartner>('/agency/apply', data);
+    return api.post<AgencyPartner>('/partner/apply', data);
   },
 
   getAgencyDashboard: async (): Promise<AgencyPartnerDashboard> => {
-    return api.get<AgencyPartnerDashboard>('/agency/dashboard');
+    return api.get<AgencyPartnerDashboard>('/partner/dashboard');
   },
 
   listAgencyClients: async (page = 0, size = 20): Promise<PagedResponse<AgencyPartnerClient>> => {
     const response = await apiClient.get<{ data: PagedResponse<AgencyPartnerClient> }>(
-      `/agency/clients?page=${page}&size=${size}`
+      `/partner/clients?page=${page}&size=${size}`
     );
     return response.data.data;
   },
 
   createAgencyClient: async (data: CreateAgencyClientRequest): Promise<AgencyPartnerClient> => {
-    return api.post<AgencyPartnerClient>('/agency/clients', data);
+    return api.post<AgencyPartnerClient>('/partner/clients', data);
   },
 
   updateAgencyClient: async (clientId: string, data: UpdateAgencyClientRequest): Promise<AgencyPartnerClient> => {
-    return api.put<AgencyPartnerClient>(`/agency/clients/${clientId}`, data);
+    return api.put<AgencyPartnerClient>(`/partner/clients/${clientId}`, data);
   },
 
   deleteAgencyClient: async (clientId: string): Promise<void> => {
-    await api.delete(`/agency/clients/${clientId}`);
+    await api.delete(`/partner/clients/${clientId}`);
   },
 
   getAgencyCommissions: async (page = 0, size = 20): Promise<PagedResponse<AgencyPartnerCommission>> => {
     const response = await apiClient.get<{ data: PagedResponse<AgencyPartnerCommission> }>(
-      `/agency/commissions?page=${page}&size=${size}`
+      `/partner/commissions?page=${page}&size=${size}`
     );
     return response.data.data;
   },
 
   // White Label
   getWhiteLabelConfig: async (): Promise<WhiteLabelConfig> => {
-    return api.get<WhiteLabelConfig>('/agency/white-label');
+    return api.get<WhiteLabelConfig>('/partner/white-label');
   },
 
   updateWhiteLabelConfig: async (data: UpdateWhiteLabelConfigRequest): Promise<WhiteLabelConfig> => {
-    return api.put<WhiteLabelConfig>('/agency/white-label', data);
+    return api.put<WhiteLabelConfig>('/partner/white-label', data);
   },
 
   verifyDomain: async (domain: string): Promise<DomainVerificationInfo> => {
-    return api.post<DomainVerificationInfo>(`/agency/white-label/verify-domain?domain=${encodeURIComponent(domain)}`);
+    return api.post<DomainVerificationInfo>(`/partner/white-label/verify-domain?domain=${encodeURIComponent(domain)}`);
   },
 
   // Industry Benchmarks

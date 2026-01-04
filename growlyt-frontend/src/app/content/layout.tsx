@@ -15,6 +15,7 @@ import {
   Calendar,
   RefreshCw,
   LayoutDashboard,
+  Copy,
 } from 'lucide-react';
 
 const contentNavigation = [
@@ -53,6 +54,11 @@ const contentNavigation = [
     name: 'Refresh',
     href: '/content/refresh',
     icon: RefreshCw,
+  },
+  {
+    name: 'Steal',
+    href: '/content/steal',
+    icon: Copy,
   },
 ];
 

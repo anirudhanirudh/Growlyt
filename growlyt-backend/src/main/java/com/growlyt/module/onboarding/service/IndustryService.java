@@ -15,9 +15,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Service for industry data.
+ * Service for industry data during onboarding.
  */
-@Service
+@Service("onboardingIndustryService")
 @RequiredArgsConstructor
 @Slf4j
 public class IndustryService {

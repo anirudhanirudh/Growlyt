@@ -11,9 +11,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Repository for IndustryBenchmark entities.
+ * Repository for IndustryBenchmark entities for onboarding.
  */
-@Repository
+@Repository("onboardingIndustryBenchmarkRepository")
 public interface IndustryBenchmarkRepository extends JpaRepository<IndustryBenchmark, UUID> {
 
     /**
