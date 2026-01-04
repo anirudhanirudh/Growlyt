@@ -277,14 +277,25 @@ export interface BulkActionResponse {
 }
 
 export interface BillingOverview {
-  billingMonth: string;
-  totalWholesale: number;
-  totalRetail: number;
-  activeClients: number;
-  totalSeats: number;
-  nextBillingDate: string;
-  revenueByPlan?: Record<string, number>;
-  clientBreakdown?: ClientBillingSummary[];
+  currentMonth: {
+    projectedWholesale: number;
+    projectedRetail: number;
+    projectedMargin: number;
+    activeClients: number;
+  };
+  yearToDate: {
+    totalWholesale: number;
+    totalRetail: number;
+    totalMargin: number;
+  };
+  monthlyHistory: {
+    month: string;
+    wholesale: number;
+    retail: number;
+    margin: number;
+    status: string;
+  }[];
+  wholesaleDiscount: number;
 }
 
 export interface ClientBillingSummary {
@@ -299,20 +310,21 @@ export interface ClientBillingSummary {
 export interface AgencyBilling {
   id: string;
   billingMonth: string;
-  totalWholesale: number;
-  totalRetail: number;
-  clientCount: number;
-  status: 'pending' | 'paid' | 'overdue';
+  wholesaleAmount: number;
+  retailAmount: number;
+  marginAmount: number;
+  marginPercent: number;
+  status: 'pending' | 'paid' | 'overdue' | 'failed';
   dueDate: string | null;
   paidAt: string | null;
   stripeInvoiceId: string | null;
-  lineItems?: {
+  clientBreakdown?: {
     clientId: string;
     clientName: string;
     plan: string;
-    seats: number;
     wholesalePrice: number;
     retailPrice: number;
+    margin: number;
   }[];
   notes: string | null;
   createdAt: string;

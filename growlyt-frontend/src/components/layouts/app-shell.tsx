@@ -32,6 +32,7 @@ import {
   Share2,
   Bot,
   Plug2,
+  Wrench,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
@@ -114,6 +115,7 @@ const navigation: NavGroup[] = [
       { title: 'Analytics', href: '/analytics', icon: BarChart3 },
       { title: 'AI Assistant', href: '/assistant', icon: Bot },
       { title: 'Integrations', href: '/integrations', icon: Plug2 },
+      { title: 'Free Tools', href: '/tools', icon: Wrench },
     ],
   },
   {

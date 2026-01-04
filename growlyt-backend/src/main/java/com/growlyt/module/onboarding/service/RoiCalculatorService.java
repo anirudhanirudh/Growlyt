@@ -7,8 +7,8 @@ import com.growlyt.module.onboarding.entity.*;
 import com.growlyt.module.onboarding.repository.*;
 import com.growlyt.module.organization.entity.Organization;
 import com.growlyt.module.organization.repository.OrganizationRepository;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +22,6 @@ import java.util.UUID;
  * Service for ROI calculations.
  */
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class RoiCalculatorService {
 
@@ -31,6 +30,19 @@ public class RoiCalculatorService {
     private final IndustryBenchmarkRepository benchmarkRepository;
     private final IndustryRepository industryRepository;
     private final OrganizationRepository organizationRepository;
+
+    public RoiCalculatorService(
+            RoiProjectionRepository projectionRepository,
+            BusinessProfileRepository profileRepository,
+            @Qualifier("onboardingIndustryBenchmarkRepository") IndustryBenchmarkRepository benchmarkRepository,
+            IndustryRepository industryRepository,
+            OrganizationRepository organizationRepository) {
+        this.projectionRepository = projectionRepository;
+        this.profileRepository = profileRepository;
+        this.benchmarkRepository = benchmarkRepository;
+        this.industryRepository = industryRepository;
+        this.organizationRepository = organizationRepository;
+    }
 
     // Growlyt pricing by tier (monthly)
     private static final Map<String, BigDecimal> GROWLYT_PRICING = Map.of(

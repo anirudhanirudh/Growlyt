@@ -183,7 +183,7 @@ Before testing the application, verify all infrastructure services are working:
 
 ### 2.3 User Login Flow
 
-**Test Objective:** Verify registered users can log in.
+**Test Objective:** Verify registered users can log in.md file .
 
 #### Steps:
 
@@ -6571,3 +6571,770 @@ This testing guide covers:
 28. **Integration Checklist** - Comprehensive checklist for all Integration features
 
 Follow the checklists to ensure comprehensive coverage of all functionality.
+# Testing Plan: Stories 14-AGENCY, 15-ENTERPRISE, 16-STRATEGIC-DIFFERENTIATION
+
+## Table of Contents
+1. [Overview](#overview)
+2. [Test Execution Commands](#test-execution-commands)
+3. [Story 14-AGENCY Test Cases](#story-14-agency-mod-15-agency-white-label-solution)
+4. [Story 15-ENTERPRISE Test Cases](#story-15-enterprise-mod-16-enterprise--compliance-features)
+5. [Story 16-STRATEGIC-DIFFERENTIATION Test Cases](#story-16-strategic-differentiation-strategic-differentiation-engine)
+6. [Security Testing](#security-testing)
+7. [Integration Testing](#integration-testing)
+8. [Manual QA Checklist](#manual-qa-checklist)
+9. [Test Data Setup](#test-data-setup)
+10. [CI/CD Integration](#cicd-integration)
+
+---
+
+## Overview
+
+This document provides comprehensive testing coverage for three major feature modules:
+
+| Story | Module | Description |
+|-------|--------|-------------|
+| 14-AGENCY | MOD-15 | Agency White-Label Solution |
+| 15-ENTERPRISE | MOD-16 | Enterprise & Compliance Features |
+| 16-STRATEGIC-DIFFERENTIATION | MOD-16 | Strategic Differentiation Engine |
+
+**Coverage Targets:**
+- Backend: 85%+ code coverage
+- Frontend: 80%+ code coverage
+- E2E: All P0 scenarios passing
+- Security: All critical paths tested
+
+---
+
+## Test Execution Commands
+
+### Backend Tests (Java/Spring Boot)
+
+```bash
+# Navigate to backend directory
+cd growlyt-backend
+
+# Run all agency module tests
+./mvnw test -Dtest="com.growlyt.module.agency.**"
+
+# Run all enterprise module tests
+./mvnw test -Dtest="com.growlyt.module.enterprise.**"
+
+# Run all differentiation module tests
+./mvnw test -Dtest="com.growlyt.module.differentiation.**"
+
+# Run with coverage report
+./mvnw test jacoco:report -Dtest="com.growlyt.module.agency.**"
+
+# Run specific test class
+./mvnw test -Dtest="AgencyServiceTest"
+
+# Run integration tests with Testcontainers
+./mvnw verify -P integration-tests
+```
+
+### Frontend Tests (Vitest)
+
+```bash
+# Navigate to frontend directory
+cd growlyt-frontend
+
+# Run all tests
+npm run test
+
+# Run tests with coverage
+npm run test:coverage
+
+# Run tests in watch mode
+npm run test:watch
+
+# Run specific test file
+npm run test -- agency-dashboard.test.tsx
+
+# Run E2E tests (Playwright)
+npm run test:e2e
+
+# Run E2E tests with UI
+npm run test:e2e:ui
+```
+
+---
+
+## Story 14-AGENCY (MOD-15): Agency White-Label Solution
+
+### Scope
+- Agency dashboard and multi-client management
+- Client CRUD operations and impersonation
+- White-label branding configuration
+- Template library and application
+- Bulk actions execution
+- Reseller billing and margins
+
+### Backend Unit Tests
+
+| Test ID | Test Class | Test Method | Description | Priority |
+|---------|------------|-------------|-------------|----------|
+| AG-BE-001 | AgencyServiceTest | testGetDashboard | Verify dashboard metrics aggregate correctly | P0 |
+| AG-BE-002 | AgencyServiceTest | testGetDashboard_EmptyAgency | Dashboard returns zeros for new agency | P1 |
+| AG-BE-003 | AgencyServiceTest | testListClients | List clients with pagination | P0 |
+| AG-BE-004 | AgencyServiceTest | testListClients_WithFilters | Filter clients by status/plan | P1 |
+| AG-BE-005 | AgencyServiceTest | testCreateClient | Create new client successfully | P0 |
+| AG-BE-006 | AgencyServiceTest | testCreateClient_MaxClientsReached | Reject when at plan limit | P0 |
+| AG-BE-007 | AgencyServiceTest | testCreateClient_DuplicateSlug | Reject duplicate client slug | P1 |
+| AG-BE-008 | AgencyServiceTest | testUpdateClient | Update client details | P0 |
+| AG-BE-009 | AgencyServiceTest | testDeleteClient | Soft delete client | P0 |
+| AG-BE-010 | AgencyServiceTest | testDeleteClient_WithActiveUsers | Handle active user migration | P1 |
+| AG-BE-011 | ImpersonationServiceTest | testStartImpersonation | Create valid impersonation session | P0 |
+| AG-BE-012 | ImpersonationServiceTest | testStartImpersonation_ExpiredSession | Reject expired sessions | P0 |
+| AG-BE-013 | ImpersonationServiceTest | testStartImpersonation_InvalidClient | Reject non-agency client | P0 |
+| AG-BE-014 | ImpersonationServiceTest | testExitImpersonation | End session and return to agency | P0 |
+| AG-BE-015 | ImpersonationServiceTest | testGetImpersonationStatus | Return current session info | P1 |
+| AG-BE-016 | ImpersonationServiceTest | testImpersonationAuditLog | All actions logged correctly | P0 |
+| AG-BE-017 | WhiteLabelServiceTest | testGetSettings | Return white-label configuration | P0 |
+| AG-BE-018 | WhiteLabelServiceTest | testUpdateSettings | Save branding changes | P0 |
+| AG-BE-019 | WhiteLabelServiceTest | testUpdateSettings_InvalidColor | Reject invalid hex colors | P1 |
+| AG-BE-020 | WhiteLabelServiceTest | testVerifyDomain | Domain DNS verification | P0 |
+| AG-BE-021 | WhiteLabelServiceTest | testVerifyDomain_InvalidDNS | Handle failed verification | P1 |
+| AG-BE-022 | WhiteLabelServiceTest | testProvisionSSL | SSL certificate provisioning | P1 |
+| AG-BE-023 | TemplateServiceTest | testListTemplates | List agency templates | P0 |
+| AG-BE-024 | TemplateServiceTest | testCreateTemplate | Create new template | P0 |
+| AG-BE-025 | TemplateServiceTest | testApplyTemplate | Apply template to client | P0 |
+| AG-BE-026 | TemplateServiceTest | testApplyTemplate_WithCustomizations | Apply with variable overrides | P1 |
+| AG-BE-027 | BulkActionServiceTest | testExecuteBulkAction | Execute action on multiple clients | P0 |
+| AG-BE-028 | BulkActionServiceTest | testExecuteBulkAction_PartialFailure | Handle partial failures | P1 |
+| AG-BE-029 | BulkActionServiceTest | testGetBulkActionStatus | Track bulk action progress | P0 |
+| AG-BE-030 | AgencyBillingServiceTest | testGetBilling | Return billing overview | P0 |
+| AG-BE-031 | AgencyBillingServiceTest | testCalculateMargins | Wholesale/retail margin calculation | P0 |
+| AG-BE-032 | AgencyBillingServiceTest | testUpdateClientPricing | Set client monthly fee | P0 |
+| AG-BE-033 | AgencyBillingServiceTest | testGenerateInvoice | Monthly invoice generation | P1 |
+
+### Frontend Component Tests
+
+| Test ID | Test File | Component | Test Description | Priority |
+|---------|-----------|-----------|------------------|----------|
+| AG-FE-001 | agency-dashboard.test.tsx | AgencyDashboard | Renders stat cards correctly | P0 |
+| AG-FE-002 | agency-dashboard.test.tsx | AgencyDashboard | Client list displays with status | P0 |
+| AG-FE-003 | agency-dashboard.test.tsx | AgencyDashboard | Alerts show for at-risk clients | P1 |
+| AG-FE-004 | agency-dashboard.test.tsx | AgencyDashboard | Quick actions buttons work | P1 |
+| AG-FE-005 | client-management.test.tsx | ClientList | Pagination works correctly | P0 |
+| AG-FE-006 | client-management.test.tsx | ClientList | Filter by status/plan | P1 |
+| AG-FE-007 | client-management.test.tsx | CreateClientForm | Form validation works | P0 |
+| AG-FE-008 | client-management.test.tsx | CreateClientForm | Submit creates client | P0 |
+| AG-FE-009 | client-management.test.tsx | EditClientForm | Pre-fills existing data | P0 |
+| AG-FE-010 | client-management.test.tsx | EditClientForm | Save updates client | P0 |
+| AG-FE-011 | impersonation-banner.test.tsx | ImpersonationBanner | Banner visible when impersonating | P0 |
+| AG-FE-012 | impersonation-banner.test.tsx | ImpersonationBanner | Shows client name | P0 |
+| AG-FE-013 | impersonation-banner.test.tsx | ImpersonationBanner | Exit button returns to agency | P0 |
+| AG-FE-014 | impersonation-banner.test.tsx | ImpersonationBanner | Timer shows remaining time | P1 |
+| AG-FE-015 | white-label-settings.test.tsx | WhiteLabelSettings | Logo upload works | P0 |
+| AG-FE-016 | white-label-settings.test.tsx | WhiteLabelSettings | Color picker updates preview | P0 |
+| AG-FE-017 | white-label-settings.test.tsx | WhiteLabelSettings | Domain verification UI | P0 |
+| AG-FE-018 | white-label-settings.test.tsx | WhiteLabelSettings | Save persists settings | P0 |
+| AG-FE-019 | template-library.test.tsx | TemplateLibrary | Lists templates by type | P0 |
+| AG-FE-020 | template-library.test.tsx | TemplateLibrary | Apply modal opens | P0 |
+| AG-FE-021 | template-library.test.tsx | TemplateLibrary | Apply to client works | P0 |
+| AG-FE-022 | billing-dashboard.test.tsx | AgencyBilling | Shows current month summary | P0 |
+| AG-FE-023 | billing-dashboard.test.tsx | AgencyBilling | Client breakdown table | P0 |
+| AG-FE-024 | billing-dashboard.test.tsx | AgencyBilling | Invoice history displays | P1 |
+
+### E2E Test Scenarios
+
+| Test ID | Scenario | Steps | Expected Result | Priority |
+|---------|----------|-------|-----------------|----------|
+| AG-E2E-001 | Create client and invite admin | 1. Login as agency admin<br>2. Click "Add Client"<br>3. Fill form with valid data<br>4. Submit | Client created, invitation email sent | P0 |
+| AG-E2E-002 | Impersonate client and verify UI | 1. From client list, click "Manage"<br>2. Click "View as Client"<br>3. Verify banner appears<br>4. Navigate dashboard | See client's data, banner shows | P0 |
+| AG-E2E-003 | Exit impersonation | 1. While impersonating, click "Exit Client View"<br>2. Verify return to agency | Returns to agency dashboard | P0 |
+| AG-E2E-004 | Configure white-label branding | 1. Go to White-Label Settings<br>2. Upload logo<br>3. Change colors<br>4. Save | Branding applies to preview | P0 |
+| AG-E2E-005 | Verify custom domain | 1. Enter custom domain<br>2. Add DNS records<br>3. Click "Verify Domain"<br>4. Wait for verification | Domain shows as verified | P1 |
+| AG-E2E-006 | Apply template to client | 1. Go to Template Library<br>2. Select template<br>3. Choose client<br>4. Apply | Template applied, usage count increases | P0 |
+| AG-E2E-007 | Execute bulk action | 1. Select multiple clients<br>2. Choose "Apply Template"<br>3. Confirm action | All selected clients updated | P1 |
+| AG-E2E-008 | View billing and margins | 1. Go to Agency Billing<br>2. Verify current month data<br>3. Check client breakdown | Margins calculated correctly | P1 |
+
+---
+
+## Story 15-ENTERPRISE (MOD-16): Enterprise & Compliance Features
+
+### Scope
+- Team management and invitations
+- Custom roles with granular permissions
+- SSO/SAML integration
+- Security settings (MFA, password policy, IP whitelist)
+- Comprehensive audit logging
+- GDPR compliance tools
+- Collaboration features
+
+### Backend Unit Tests
+
+| Test ID | Test Class | Test Method | Description | Priority |
+|---------|------------|-------------|-------------|----------|
+| EN-BE-001 | TeamManagementServiceTest | testListMembers | Return team members with status | P0 |
+| EN-BE-002 | TeamManagementServiceTest | testInviteMember | Send invitation email | P0 |
+| EN-BE-003 | TeamManagementServiceTest | testInviteMember_SeatLimitReached | Reject when at seat limit | P0 |
+| EN-BE-004 | TeamManagementServiceTest | testInviteMember_DuplicateEmail | Reject duplicate invites | P1 |
+| EN-BE-005 | TeamManagementServiceTest | testAcceptInvitation | User joins organization | P0 |
+| EN-BE-006 | TeamManagementServiceTest | testAcceptInvitation_Expired | Reject expired invitation | P0 |
+| EN-BE-007 | TeamManagementServiceTest | testUpdateMemberRole | Change user role | P0 |
+| EN-BE-008 | TeamManagementServiceTest | testRemoveMember | Remove from organization | P0 |
+| EN-BE-009 | TeamManagementServiceTest | testRemoveMember_LastOwner | Prevent removing last owner | P0 |
+| EN-BE-010 | CustomRoleServiceTest | testListRoles | Return built-in and custom roles | P0 |
+| EN-BE-011 | CustomRoleServiceTest | testCreateRole | Create custom role | P0 |
+| EN-BE-012 | CustomRoleServiceTest | testCreateRole_DuplicateName | Reject duplicate name | P1 |
+| EN-BE-013 | CustomRoleServiceTest | testUpdateRole | Modify permissions | P0 |
+| EN-BE-014 | CustomRoleServiceTest | testDeleteRole | Delete unused role | P0 |
+| EN-BE-015 | CustomRoleServiceTest | testDeleteRole_InUse | Reject if users assigned | P0 |
+| EN-BE-016 | CustomRoleServiceTest | testCheckPermission | Verify permission check | P0 |
+| EN-BE-017 | SsoServiceTest | testGetSsoConfig | Return SSO configuration | P0 |
+| EN-BE-018 | SsoServiceTest | testConfigureSaml | Save SAML settings | P0 |
+| EN-BE-019 | SsoServiceTest | testConfigureOidc | Save OIDC settings | P0 |
+| EN-BE-020 | SsoServiceTest | testValidateSamlAssertion | Process SAML response | P0 |
+| EN-BE-021 | SsoServiceTest | testAutoProvisionUser | Create user on first SSO login | P0 |
+| EN-BE-022 | SsoServiceTest | testEnforceSso | Block password login when enforced | P0 |
+| EN-BE-023 | SecuritySettingsServiceTest | testGetSettings | Return security configuration | P0 |
+| EN-BE-024 | SecuritySettingsServiceTest | testUpdateMfaSettings | Enable/disable MFA requirement | P0 |
+| EN-BE-025 | SecuritySettingsServiceTest | testUpdatePasswordPolicy | Change password requirements | P0 |
+| EN-BE-026 | SecuritySettingsServiceTest | testUpdateIpWhitelist | Add/remove IP addresses | P0 |
+| EN-BE-027 | SecuritySettingsServiceTest | testCheckIpWhitelist | Block non-whitelisted IPs | P0 |
+| EN-BE-028 | SecuritySettingsServiceTest | testSessionLimit | Terminate oldest session | P0 |
+| EN-BE-029 | SecuritySettingsServiceTest | testLoginLockout | Lock after failed attempts | P0 |
+| EN-BE-030 | EnterpriseAuditServiceTest | testLogAction | Create audit log entry | P0 |
+| EN-BE-031 | EnterpriseAuditServiceTest | testQueryAuditLog | Filter and paginate logs | P0 |
+| EN-BE-032 | EnterpriseAuditServiceTest | testExportAuditLog | Export to CSV/JSON | P0 |
+| EN-BE-033 | EnterpriseAuditServiceTest | testRetentionPolicy | Enforce retention period | P1 |
+| EN-BE-034 | GdprServiceTest | testCreateExportRequest | Submit data export request | P0 |
+| EN-BE-035 | GdprServiceTest | testProcessExportRequest | Generate data export file | P0 |
+| EN-BE-036 | GdprServiceTest | testCreateDeletionRequest | Submit deletion request | P0 |
+| EN-BE-037 | GdprServiceTest | testProcessDeletionRequest | Delete user data | P0 |
+| EN-BE-038 | GdprServiceTest | testDeadlineTracking | 30-day deadline enforcement | P0 |
+| EN-BE-039 | CollaborationServiceTest | testAddComment | Add comment to resource | P1 |
+| EN-BE-040 | CollaborationServiceTest | testResolveComment | Mark comment resolved | P1 |
+| EN-BE-041 | CollaborationServiceTest | testMentionNotification | Send notification on @mention | P1 |
+| EN-BE-042 | CollaborationServiceTest | testCreateTask | Create task assignment | P1 |
+| EN-BE-043 | CollaborationServiceTest | testCompleteTask | Mark task complete | P1 |
+
+### Frontend Component Tests
+
+| Test ID | Test File | Component | Test Description | Priority |
+|---------|-----------|-----------|------------------|----------|
+| EN-FE-001 | team-page.test.tsx | TeamPage | Member list renders correctly | P0 |
+| EN-FE-002 | team-page.test.tsx | TeamPage | Pending invitations section | P0 |
+| EN-FE-003 | team-page.test.tsx | InviteMemberModal | Form validation | P0 |
+| EN-FE-004 | team-page.test.tsx | InviteMemberModal | Submit sends invitation | P0 |
+| EN-FE-005 | team-page.test.tsx | MemberRow | Role dropdown works | P0 |
+| EN-FE-006 | team-page.test.tsx | MemberRow | Remove with confirmation | P0 |
+| EN-FE-007 | roles-editor.test.tsx | RolesEditor | Lists all roles | P0 |
+| EN-FE-008 | roles-editor.test.tsx | RolesEditor | Create role form | P0 |
+| EN-FE-009 | roles-editor.test.tsx | RolesEditor | Permission checkboxes grouped | P0 |
+| EN-FE-010 | roles-editor.test.tsx | RolesEditor | Delete role confirmation | P0 |
+| EN-FE-011 | sso-configuration.test.tsx | SsoConfig | Provider selection | P0 |
+| EN-FE-012 | sso-configuration.test.tsx | SsoConfig | SAML config form | P0 |
+| EN-FE-013 | sso-configuration.test.tsx | SsoConfig | Metadata URL fetch | P1 |
+| EN-FE-014 | sso-configuration.test.tsx | SsoConfig | SP metadata display | P0 |
+| EN-FE-015 | sso-configuration.test.tsx | SsoConfig | Test login button | P0 |
+| EN-FE-016 | security-settings.test.tsx | SecuritySettings | MFA toggle | P0 |
+| EN-FE-017 | security-settings.test.tsx | SecuritySettings | Password policy form | P0 |
+| EN-FE-018 | security-settings.test.tsx | SecuritySettings | IP whitelist manager | P0 |
+| EN-FE-019 | security-settings.test.tsx | SecuritySettings | Session settings | P0 |
+| EN-FE-020 | audit-log.test.tsx | AuditLog | Filter controls work | P0 |
+| EN-FE-021 | audit-log.test.tsx | AuditLog | Log entries display | P0 |
+| EN-FE-022 | audit-log.test.tsx | AuditLog | Pagination | P0 |
+| EN-FE-023 | audit-log.test.tsx | AuditLog | Export button | P0 |
+| EN-FE-024 | gdpr-dashboard.test.tsx | GdprDashboard | Request list by status | P0 |
+| EN-FE-025 | gdpr-dashboard.test.tsx | GdprDashboard | Create request form | P0 |
+| EN-FE-026 | gdpr-dashboard.test.tsx | GdprDashboard | Process request action | P0 |
+| EN-FE-027 | gdpr-dashboard.test.tsx | GdprDashboard | Deadline indicators | P1 |
+
+### E2E Test Scenarios
+
+| Test ID | Scenario | Steps | Expected Result | Priority |
+|---------|----------|-------|-----------------|----------|
+| EN-E2E-001 | Invite and accept team member | 1. Go to Team settings<br>2. Click Invite Member<br>3. Enter email and role<br>4. Submit<br>5. Open email link<br>6. Complete signup | User joins with assigned role | P0 |
+| EN-E2E-002 | Create custom role with permissions | 1. Go to Roles settings<br>2. Click Create Role<br>3. Set name and description<br>4. Select permissions<br>5. Save | Role available for assignment | P0 |
+| EN-E2E-003 | Assign custom role to user | 1. Go to Team settings<br>2. Find user<br>3. Change role to custom role<br>4. Verify permissions | User has new permissions | P0 |
+| EN-E2E-004 | Configure SSO with SAML | 1. Go to Security > SSO<br>2. Select SAML provider<br>3. Enter IdP metadata URL<br>4. Configure options<br>5. Save and test | SSO login works | P0 |
+| EN-E2E-005 | Enforce MFA for organization | 1. Go to Security Settings<br>2. Enable "Require MFA"<br>3. Save<br>4. Login as another user | User prompted for MFA setup | P0 |
+| EN-E2E-006 | View and filter audit log | 1. Go to Audit Log<br>2. Filter by user/action/date<br>3. Verify entries<br>4. Export filtered results | Correct entries shown and exported | P0 |
+| EN-E2E-007 | Submit GDPR export request | 1. Go to Compliance > GDPR<br>2. Click New Export Request<br>3. Enter subject email<br>4. Submit | Request created with 30-day deadline | P0 |
+| EN-E2E-008 | IP whitelist enforcement | 1. Enable IP whitelist<br>2. Add current IP<br>3. Save<br>4. Try login from different IP | Non-whitelisted IP blocked | P1 |
+| EN-E2E-009 | Session limit enforcement | 1. Set max sessions to 2<br>2. Login on device 1<br>3. Login on device 2<br>4. Login on device 3 | Device 1 session terminated | P1 |
+| EN-E2E-010 | Login lockout after failures | 1. Set lockout to 3 attempts<br>2. Fail login 3 times<br>3. Try again | Account locked, error shown | P0 |
+
+---
+
+## Story 16-STRATEGIC-DIFFERENTIATION: Strategic Differentiation Engine
+
+### Scope
+- Industry verticals and templates
+- Content ROI attribution tracking
+- Autopilot content generation
+- Competitor content steal feature
+- Agency partner program
+- White-label configuration
+- Industry benchmarks
+- Free public tools
+
+### Backend Unit Tests
+
+| Test ID | Test Class | Test Method | Description | Priority |
+|---------|------------|-------------|-------------|----------|
+| SD-BE-001 | IndustryServiceTest | testListIndustries | Return all active industries | P0 |
+| SD-BE-002 | IndustryServiceTest | testGetIndustry | Return industry with template count | P0 |
+| SD-BE-003 | IndustryServiceTest | testListTemplates | List templates for industry | P0 |
+| SD-BE-004 | IndustryServiceTest | testUseTemplate | Generate brief from template | P0 |
+| SD-BE-005 | IndustryServiceTest | testUseTemplate_WithVariables | Substitute template variables | P0 |
+| SD-BE-006 | IndustryServiceTest | testGetSeedKeywords | Return industry seed keywords | P1 |
+| SD-BE-007 | ContentRoiServiceTest | testGetDashboard | Return ROI summary | P0 |
+| SD-BE-008 | ContentRoiServiceTest | testGetArticleRoi | Return article-specific ROI | P0 |
+| SD-BE-009 | ContentRoiServiceTest | testCalculateCosts | AI + time cost calculation | P0 |
+| SD-BE-010 | ContentRoiServiceTest | testRecordAttribution | Log attribution event | P0 |
+| SD-BE-011 | ContentRoiServiceTest | testFirstTouchAttribution | First touch model | P0 |
+| SD-BE-012 | ContentRoiServiceTest | testLastTouchAttribution | Last touch model | P0 |
+| SD-BE-013 | ContentRoiServiceTest | testLinearAttribution | Linear distribution model | P1 |
+| SD-BE-014 | ContentRoiServiceTest | testRoiMultiplierCalculation | (Revenue - Cost) / Cost | P0 |
+| SD-BE-015 | AutopilotServiceTest | testGetConfig | Return autopilot configuration | P0 |
+| SD-BE-016 | AutopilotServiceTest | testUpdateConfig | Save autopilot settings | P0 |
+| SD-BE-017 | AutopilotServiceTest | testEnableAutopilot | Enable with validation | P0 |
+| SD-BE-018 | AutopilotServiceTest | testDisableAutopilot | Disable and stop scheduled | P0 |
+| SD-BE-019 | AutopilotServiceTest | testSelectKeyword | Keyword selection from gaps | P0 |
+| SD-BE-020 | AutopilotServiceTest | testQualityGate | Enforce minimum SEO score | P0 |
+| SD-BE-021 | AutopilotServiceTest | testAutoPublish | Publish when score >= threshold | P0 |
+| SD-BE-022 | AutopilotServiceTest | testBudgetEnforcement | Stop when budget exceeded | P0 |
+| SD-BE-023 | AutopilotServiceTest | testCreateRule | Create conditional rule | P1 |
+| SD-BE-024 | AutopilotServiceTest | testEvaluateRule | Rule condition evaluation | P1 |
+| SD-BE-025 | CompetitorStealServiceTest | testAnalyzeUrl | Extract competitor content metrics | P0 |
+| SD-BE-026 | CompetitorStealServiceTest | testIdentifyOpportunities | Find improvement areas | P0 |
+| SD-BE-027 | CompetitorStealServiceTest | testGenerateImprovedContent | Create superior content | P0 |
+| SD-BE-028 | CompetitorStealServiceTest | testUpdateYearReferences | Update outdated years | P1 |
+| SD-BE-029 | CompetitorStealServiceTest | testAddMissingSections | Add identified gaps | P0 |
+| SD-BE-030 | CompetitorStealServiceTest | testOriginalityCheck | Ensure no plagiarism | P0 |
+| SD-BE-031 | AgencyPartnerServiceTest | testSubmitApplication | Submit partner application | P0 |
+| SD-BE-032 | AgencyPartnerServiceTest | testApproveApplication | Approve and create portal | P0 |
+| SD-BE-033 | AgencyPartnerServiceTest | testAddClient | Add client to agency | P0 |
+| SD-BE-034 | AgencyPartnerServiceTest | testCalculateCommission | Monthly commission calculation | P0 |
+| SD-BE-035 | AgencyPartnerServiceTest | testClientLimitEnforcement | Reject when at tier limit | P0 |
+| SD-BE-036 | WhiteLabelServiceTest | testGetConfig | Return white-label config | P0 |
+| SD-BE-037 | WhiteLabelServiceTest | testUpdateBranding | Save logo and colors | P0 |
+| SD-BE-038 | WhiteLabelServiceTest | testVerifyDomain | DNS verification | P0 |
+| SD-BE-039 | WhiteLabelServiceTest | testHidePoweredBy | Remove branding (premium) | P1 |
+| SD-BE-040 | IndustryBenchmarkServiceTest | testGetBenchmarks | Return industry benchmarks | P0 |
+| SD-BE-041 | IndustryBenchmarkServiceTest | testCompareMetrics | Calculate percentile ranking | P0 |
+| SD-BE-042 | IndustryBenchmarkServiceTest | testGenerateRecommendations | Actionable recommendations | P0 |
+| SD-BE-043 | FreeToolsServiceTest | testSeoAudit | Run SEO audit on URL | P0 |
+| SD-BE-044 | FreeToolsServiceTest | testContentGrader | Grade content quality | P0 |
+| SD-BE-045 | FreeToolsServiceTest | testHeadlineAnalyzer | Analyze headline effectiveness | P0 |
+| SD-BE-046 | FreeToolsServiceTest | testRateLimiting | Limit requests per IP | P0 |
+| SD-BE-047 | FreeToolsServiceTest | testEmailCapture | Capture email for full results | P0 |
+
+### Frontend Component Tests
+
+| Test ID | Test File | Component | Test Description | Priority |
+|---------|-----------|-----------|------------------|----------|
+| SD-FE-001 | industry-selector.test.tsx | IndustrySelector | Renders all industries | P0 |
+| SD-FE-002 | industry-selector.test.tsx | IndustrySelector | Selection updates organization | P0 |
+| SD-FE-003 | industry-selector.test.tsx | IndustrySelector | Template preview on hover | P1 |
+| SD-FE-004 | roi-dashboard.test.tsx | RoiDashboard | Summary stats display | P0 |
+| SD-FE-005 | roi-dashboard.test.tsx | RoiDashboard | ROI chart renders | P0 |
+| SD-FE-006 | roi-dashboard.test.tsx | RoiDashboard | Top performers list | P0 |
+| SD-FE-007 | roi-dashboard.test.tsx | RoiDashboard | Attribution events feed | P0 |
+| SD-FE-008 | roi-dashboard.test.tsx | RoiDashboard | Article drill-down modal | P1 |
+| SD-FE-009 | autopilot-config.test.tsx | AutopilotConfig | Enable/disable toggle | P0 |
+| SD-FE-010 | autopilot-config.test.tsx | AutopilotConfig | Content settings form | P0 |
+| SD-FE-011 | autopilot-config.test.tsx | AutopilotConfig | Keyword selection options | P0 |
+| SD-FE-012 | autopilot-config.test.tsx | AutopilotConfig | Quality gates configuration | P0 |
+| SD-FE-013 | autopilot-config.test.tsx | AutopilotConfig | Schedule settings | P0 |
+| SD-FE-014 | autopilot-config.test.tsx | AutopilotConfig | Save configuration | P0 |
+| SD-FE-015 | competitor-steal.test.tsx | CompetitorSteal | URL input and analyze | P0 |
+| SD-FE-016 | competitor-steal.test.tsx | CompetitorSteal | Analysis results display | P0 |
+| SD-FE-017 | competitor-steal.test.tsx | CompetitorSteal | Topic selection checkboxes | P0 |
+| SD-FE-018 | competitor-steal.test.tsx | CompetitorSteal | Generation settings | P0 |
+| SD-FE-019 | competitor-steal.test.tsx | CompetitorSteal | Execute steal action | P0 |
+| SD-FE-020 | agency-portal.test.tsx | AgencyPortal | Dashboard stats | P0 |
+| SD-FE-021 | agency-portal.test.tsx | AgencyPortal | Client list | P0 |
+| SD-FE-022 | agency-portal.test.tsx | AgencyPortal | Add client modal | P0 |
+| SD-FE-023 | agency-portal.test.tsx | AgencyPortal | Commission history | P0 |
+| SD-FE-024 | benchmarks-dashboard.test.tsx | BenchmarksDashboard | Metrics comparison table | P0 |
+| SD-FE-025 | benchmarks-dashboard.test.tsx | BenchmarksDashboard | Percentile visualization | P0 |
+| SD-FE-026 | benchmarks-dashboard.test.tsx | BenchmarksDashboard | Recommendations list | P0 |
+| SD-FE-027 | free-tools.test.tsx | SeoAuditTool | URL input | P0 |
+| SD-FE-028 | free-tools.test.tsx | SeoAuditTool | Results display | P0 |
+| SD-FE-029 | free-tools.test.tsx | SeoAuditTool | Email capture for full report | P0 |
+| SD-FE-030 | free-tools.test.tsx | SeoAuditTool | Upgrade CTA | P0 |
+
+### E2E Test Scenarios
+
+| Test ID | Scenario | Steps | Expected Result | Priority |
+|---------|----------|-------|-----------------|----------|
+| SD-E2E-001 | Select industry during onboarding | 1. Start onboarding<br>2. Select industry<br>3. Complete onboarding | Industry saved to organization | P0 |
+| SD-E2E-002 | Use industry template | 1. Go to Content<br>2. Browse templates<br>3. Select and use template<br>4. Fill variables | Brief created from template | P0 |
+| SD-E2E-003 | View content ROI dashboard | 1. Go to Analytics > ROI<br>2. View summary stats<br>3. Check top performers<br>4. View attribution events | All metrics display correctly | P0 |
+| SD-E2E-004 | Configure autopilot | 1. Go to Settings > Autopilot<br>2. Enable autopilot<br>3. Set target articles<br>4. Configure quality gates<br>5. Save | Autopilot enabled and scheduled | P0 |
+| SD-E2E-005 | Analyze competitor content | 1. Go to Content > Steal<br>2. Enter competitor URL<br>3. Click Analyze | Analysis shows opportunities | P0 |
+| SD-E2E-006 | Generate improved content | 1. From analysis results<br>2. Select topics to add<br>3. Set word count<br>4. Click "Steal This Ranking" | Content job started | P0 |
+| SD-E2E-007 | Apply for agency partnership | 1. Go to agency signup page<br>2. Fill application form<br>3. Submit | Application submitted, confirmation shown | P1 |
+| SD-E2E-008 | View industry benchmarks | 1. Go to Analytics > Benchmarks<br>2. View comparison table<br>3. Check percentile rankings<br>4. Read recommendations | Benchmarks display with insights | P1 |
+| SD-E2E-009 | Use free SEO audit tool | 1. Go to public /tools/seo-audit<br>2. Enter URL<br>3. View results<br>4. Enter email for full report | Results shown, email captured | P0 |
+
+---
+
+## Security Testing
+
+### Authentication & Authorization Tests
+
+| Test ID | Category | Test Description | Priority |
+|---------|----------|------------------|----------|
+| SEC-001 | Auth | API endpoints reject unauthenticated requests | P0 |
+| SEC-002 | Auth | Invalid JWT tokens are rejected | P0 |
+| SEC-003 | Auth | Expired tokens are rejected | P0 |
+| SEC-004 | Auth | Token refresh works correctly | P0 |
+| SEC-005 | RBAC | Admin-only endpoints reject non-admin users | P0 |
+| SEC-006 | RBAC | Owner-only endpoints reject non-owners | P0 |
+| SEC-007 | RBAC | Custom role permissions are enforced | P0 |
+| SEC-008 | RBAC | Impersonation is scoped to client data | P0 |
+
+### Data Isolation Tests
+
+| Test ID | Category | Test Description | Priority |
+|---------|----------|------------------|----------|
+| SEC-009 | Isolation | Agency A cannot access Agency B clients | P0 |
+| SEC-010 | Isolation | Org A cannot access Org B data | P0 |
+| SEC-011 | Isolation | Impersonation queries scoped to client org | P0 |
+| SEC-012 | Isolation | API responses filter by organization | P0 |
+| SEC-013 | Audit | All data access is logged | P0 |
+| SEC-014 | Audit | Audit logs cannot be modified | P0 |
+
+### Input Validation Tests
+
+| Test ID | Category | Test Description | Priority |
+|---------|----------|------------------|----------|
+| SEC-015 | SQLi | SQL injection attempts are blocked | P0 |
+| SEC-016 | XSS | Script injection is sanitized | P0 |
+| SEC-017 | CSRF | CSRF tokens are validated | P0 |
+| SEC-018 | RateLimit | Rate limiting prevents abuse | P0 |
+| SEC-019 | FileUpload | Malicious file uploads rejected | P0 |
+| SEC-020 | Path | Path traversal attempts blocked | P0 |
+
+### SSO Security Tests
+
+| Test ID | Category | Test Description | Priority |
+|---------|----------|------------------|----------|
+| SEC-021 | SSO | SAML assertions are validated | P0 |
+| SEC-022 | SSO | Signature verification works | P0 |
+| SEC-023 | SSO | Replay attacks are prevented | P0 |
+| SEC-024 | SSO | SSO enforcement blocks password login | P0 |
+
+---
+
+## Integration Testing
+
+### API Integration Tests
+
+| Test ID | Integration | Test Description | Priority |
+|---------|-------------|------------------|----------|
+| INT-001 | Agency API | All CRUD endpoints work end-to-end | P0 |
+| INT-002 | Enterprise API | All CRUD endpoints work end-to-end | P0 |
+| INT-003 | ROI API | Attribution events flow correctly | P0 |
+| INT-004 | Webhooks | Webhook events are delivered | P1 |
+| INT-005 | Bulk Actions | Async processing completes | P0 |
+
+### External Service Integration
+
+| Test ID | Service | Test Description | Priority |
+|---------|---------|------------------|----------|
+| INT-006 | Email | Invitation emails are sent | P0 |
+| INT-007 | Email | Custom sender domain works | P1 |
+| INT-008 | Stripe | Billing sync is correct | P0 |
+| INT-009 | Stripe | Invoice generation works | P1 |
+| INT-010 | SSO | SAML IdP integration works | P0 |
+| INT-011 | SSO | OIDC provider integration works | P0 |
+| INT-012 | CDN | White-label assets are served | P1 |
+| INT-013 | DNS | Custom domain verification works | P1 |
+
+---
+
+## Manual QA Checklist
+
+### Story 14-AGENCY
+
+- [ ] Agency dashboard displays correct client count
+- [ ] Client list pagination works
+- [ ] Client search/filter works
+- [ ] Create client form validates all fields
+- [ ] Client invitation email received
+- [ ] Impersonation banner appears with client name
+- [ ] Exit impersonation returns to agency
+- [ ] White-label logo upload works
+- [ ] Color picker updates preview
+- [ ] Custom domain shows DNS instructions
+- [ ] Template library loads templates
+- [ ] Apply template to client works
+- [ ] Bulk action executes on multiple clients
+- [ ] Billing shows correct margins
+- [ ] Invoice history displays
+
+### Story 15-ENTERPRISE
+
+- [ ] Team member list shows all users
+- [ ] Invite member sends email
+- [ ] Invitation acceptance works
+- [ ] Role change takes effect immediately
+- [ ] Remove member with confirmation
+- [ ] Cannot remove last owner
+- [ ] Create custom role with permissions
+- [ ] Assign custom role to user
+- [ ] Permission enforcement works
+- [ ] SSO configuration saves
+- [ ] SSO test login works
+- [ ] Enforce SSO blocks password
+- [ ] MFA requirement prompts setup
+- [ ] Password policy enforced on change
+- [ ] IP whitelist blocks outside IPs
+- [ ] Session limit terminates old session
+- [ ] Audit log filters work
+- [ ] Audit log export generates file
+- [ ] GDPR export request created
+- [ ] GDPR deletion request created
+
+### Story 16-STRATEGIC-DIFFERENTIATION
+
+- [ ] Industry selection during onboarding
+- [ ] Industry templates load
+- [ ] Template use creates brief
+- [ ] Variables substituted correctly
+- [ ] ROI dashboard shows metrics
+- [ ] ROI chart renders
+- [ ] Attribution events display
+- [ ] Autopilot toggle enables/disables
+- [ ] Autopilot settings save
+- [ ] Competitor URL analysis works
+- [ ] Improvement opportunities shown
+- [ ] Content steal job starts
+- [ ] Agency portal dashboard loads
+- [ ] Add client form works
+- [ ] Commission calculation correct
+- [ ] White-label branding applies
+- [ ] Benchmarks comparison displays
+- [ ] Recommendations actionable
+- [ ] Free SEO tool works without login
+- [ ] Email capture for full report
+
+---
+
+## Test Data Setup
+
+### Database Fixtures
+
+```sql
+-- Agency Test Data
+INSERT INTO agencies (id, organization_id, agency_name, agency_slug, max_clients)
+VALUES ('test-agency-id', 'test-org-id', 'Test Agency', 'testagency', 50);
+
+-- Agency Clients
+INSERT INTO agency_clients (id, agency_id, client_organization_id, client_name, status, plan_tier)
+VALUES
+  ('client-1', 'test-agency-id', 'client-org-1', 'Client One', 'active', 'professional'),
+  ('client-2', 'test-agency-id', 'client-org-2', 'Client Two', 'active', 'starter'),
+  ('client-3', 'test-agency-id', 'client-org-3', 'Client Three', 'paused', 'professional');
+
+-- White Label Settings
+INSERT INTO white_label_settings (id, agency_id, brand_name, primary_color)
+VALUES ('wl-1', 'test-agency-id', 'Test Brand', '#3b82f6');
+
+-- Custom Roles
+INSERT INTO custom_roles (id, organization_id, name, description, base_role)
+VALUES ('role-1', 'test-org-id', 'Content Manager', 'Can manage content only', 'editor');
+
+-- Role Permissions
+INSERT INTO role_permissions (custom_role_id, permission, granted)
+VALUES
+  ('role-1', 'content.view', true),
+  ('role-1', 'content.create', true),
+  ('role-1', 'content.edit', true),
+  ('role-1', 'leads.view', false);
+
+-- Audit Log Entries
+INSERT INTO audit_log (organization_id, user_id, action, resource_type, success)
+VALUES
+  ('test-org-id', 'user-1', 'content.publish', 'article', true),
+  ('test-org-id', 'user-1', 'team.invite', 'user', true);
+
+-- Industry Templates
+INSERT INTO industry_templates (id, industry_id, name, template_type, outline_template)
+VALUES ('template-1', 'accounting-id', 'Tax Guide Template', 'BLOG_POST', '{}');
+```
+
+### Mock Services
+
+```javascript
+// Mock SAML IdP
+export const mockSamlIdp = {
+  metadata: '<?xml version="1.0"?>...',
+  ssoUrl: 'https://mock-idp.test/sso',
+  certificate: '-----BEGIN CERTIFICATE-----...'
+};
+
+// Mock Email Service
+export const mockEmailService = {
+  sendInvitation: jest.fn().mockResolvedValue({ messageId: 'msg-123' }),
+  sendNotification: jest.fn().mockResolvedValue({ messageId: 'msg-456' })
+};
+
+// Mock Stripe
+export const mockStripe = {
+  createCustomer: jest.fn().mockResolvedValue({ id: 'cus_123' }),
+  createInvoice: jest.fn().mockResolvedValue({ id: 'inv_123' })
+};
+```
+
+---
+
+## CI/CD Integration
+
+### GitHub Actions Workflow
+
+```yaml
+name: Test Suite
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: growlyt_test
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Run Backend Tests
+        run: |
+          cd growlyt-backend
+          ./mvnw test -P test
+      - name: Generate Coverage Report
+        run: ./mvnw jacoco:report
+      - name: Upload Coverage
+        uses: codecov/codecov-action@v3
+
+  frontend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Dependencies
+        run: |
+          cd growlyt-frontend
+          npm ci
+      - name: Run Unit Tests
+        run: npm run test:coverage
+      - name: Upload Coverage
+        uses: codecov/codecov-action@v3
+
+  e2e-tests:
+    runs-on: ubuntu-latest
+    needs: [backend-tests, frontend-tests]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Environment
+        run: docker-compose -f docker-compose.test.yml up -d
+      - name: Run E2E Tests
+        run: |
+          cd growlyt-frontend
+          npm run test:e2e
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v3
+        with:
+          name: playwright-report
+          path: growlyt-frontend/playwright-report
+```
+
+### Coverage Requirements
+
+| Module | Minimum Coverage |
+|--------|------------------|
+| Agency Services | 85% |
+| Enterprise Services | 90% |
+| Differentiation Services | 80% |
+| Security Components | 95% |
+| Frontend Components | 80% |
+
+---
+
+## Appendix: Test File Locations
+
+### Backend Tests
+```
+growlyt-backend/src/test/java/com/growlyt/module/
+├── agency/
+│   ├── service/
+│   │   ├── AgencyServiceTest.java
+│   │   ├── ImpersonationServiceTest.java
+│   │   ├── WhiteLabelServiceTest.java
+│   │   ├── TemplateServiceTest.java
+│   │   ├── BulkActionServiceTest.java
+│   │   └── AgencyBillingServiceTest.java
+│   └── controller/
+│       └── AgencyControllerTest.java
+├── enterprise/
+│   ├── service/
+│   │   ├── TeamManagementServiceTest.java
+│   │   ├── CustomRoleServiceTest.java
+│   │   ├── SsoServiceTest.java
+│   │   ├── SecuritySettingsServiceTest.java
+│   │   ├── EnterpriseAuditServiceTest.java
+│   │   ├── GdprServiceTest.java
+│   │   └── CollaborationServiceTest.java
+│   └── security/
+│       └── PermissionEnforcementTest.java
+└── differentiation/
+    ├── service/
+    │   ├── IndustryServiceTest.java
+    │   ├── ContentRoiServiceTest.java
+    │   ├── AutopilotServiceTest.java
+    │   ├── CompetitorStealServiceTest.java
+    │   ├── AgencyPartnerServiceTest.java
+    │   ├── IndustryBenchmarkServiceTest.java
+    │   └── FreeToolsServiceTest.java
+    └── controller/
+        └── FreeToolsControllerTest.java
+```
+
+### Frontend Tests
+```
+growlyt-frontend/src/__tests__/
+├── agency/
+│   ├── agency-dashboard.test.tsx
+│   ├── client-management.test.tsx
+│   ├── impersonation-banner.test.tsx
+│   ├── white-label-settings.test.tsx
+│   ├── template-library.test.tsx
+│   └── billing-dashboard.test.tsx
+├── enterprise/
+│   ├── team-page.test.tsx
+│   ├── roles-editor.test.tsx
+│   ├── sso-configuration.test.tsx
+│   ├── security-settings.test.tsx
+│   ├── audit-log.test.tsx
+│   └── gdpr-dashboard.test.tsx
+├── differentiation/
+│   ├── industry-selector.test.tsx
+│   ├── roi-dashboard.test.tsx
+│   ├── autopilot-config.test.tsx
+│   ├── competitor-steal.test.tsx
+│   ├── agency-portal.test.tsx
+│   ├── benchmarks-dashboard.test.tsx
+│   └── free-tools.test.tsx
+└── e2e/
+    ├── agency.spec.ts
+    ├── enterprise.spec.ts
+    └── differentiation.spec.ts
+```

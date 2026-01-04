@@ -6,8 +6,8 @@ import com.growlyt.module.onboarding.dto.IndustryResponse;
 import com.growlyt.module.onboarding.service.IndustryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,16 +15,19 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * REST controller for industry data.
+ * REST controller for industry data during onboarding.
  */
 @Slf4j
-@RestController
-@RequestMapping("/api/v1/industries")
-@RequiredArgsConstructor
-@Tag(name = "Industries", description = "Industry reference data APIs")
+@RestController("onboardingIndustryController")
+@RequestMapping("/api/v1/onboarding/industries")
+@Tag(name = "Onboarding Industries", description = "Industry reference data APIs for onboarding")
 public class IndustryController {
 
     private final IndustryService industryService;
+
+    public IndustryController(@Qualifier("onboardingIndustryService") IndustryService industryService) {
+        this.industryService = industryService;
+    }
 
     /**
      * Get all industries with hierarchy.

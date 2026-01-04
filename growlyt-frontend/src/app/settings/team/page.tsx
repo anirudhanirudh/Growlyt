@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,6 +16,7 @@ import {
   XCircle,
   Crown,
   Check,
+  Settings2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -266,18 +268,26 @@ export default function TeamSettingsPage() {
           </p>
         </div>
         {isAdmin && (
-          <Dialog open={isInviteModalOpen} onOpenChange={setIsInviteModalOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <UserPlus className="mr-2 h-4 w-4" />
-                Invite Member
+          <div className="flex items-center gap-2">
+            <Link href="/settings/team/roles">
+              <Button variant="outline">
+                <Settings2 className="mr-2 h-4 w-4" />
+                Manage Roles
               </Button>
-            </DialogTrigger>
-            <InviteMemberModal
-              onInvite={handleInviteMember}
-              onClose={() => setIsInviteModalOpen(false)}
-            />
-          </Dialog>
+            </Link>
+            <Dialog open={isInviteModalOpen} onOpenChange={setIsInviteModalOpen}>
+              <DialogTrigger asChild>
+                <Button>
+                  <UserPlus className="mr-2 h-4 w-4" />
+                  Invite Member
+                </Button>
+              </DialogTrigger>
+              <InviteMemberModal
+                onInvite={handleInviteMember}
+                onClose={() => setIsInviteModalOpen(false)}
+              />
+            </Dialog>
+          </div>
         )}
       </div>
 

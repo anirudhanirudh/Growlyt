@@ -642,11 +642,11 @@ CREATE TRIGGER update_agency_white_label_configs_timestamp
 COMMENT ON TABLE agency_white_label_configs IS 'White label branding configuration for agency partners';
 
 -- =====================================================
--- DATA MOAT: Industry Benchmarks
+-- DATA MOAT: Industry Vertical Benchmarks
 -- =====================================================
 
--- Aggregated industry benchmarks
-CREATE TABLE industry_benchmarks (
+-- Aggregated industry vertical benchmarks (different from onboarding industry_benchmarks)
+CREATE TABLE industry_vertical_benchmarks (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     industry_id UUID NOT NULL REFERENCES industry_verticals(id) ON DELETE CASCADE,
 
@@ -685,12 +685,12 @@ CREATE TABLE industry_benchmarks (
     UNIQUE(industry_id, period_type, period_start)
 );
 
-CREATE INDEX idx_industry_benchmarks_industry ON industry_benchmarks(industry_id);
-CREATE INDEX idx_industry_benchmarks_period ON industry_benchmarks(period_start DESC);
-CREATE INDEX idx_industry_benchmarks_type ON industry_benchmarks(period_type);
+CREATE INDEX idx_industry_vertical_benchmarks_industry ON industry_vertical_benchmarks(industry_id);
+CREATE INDEX idx_industry_vertical_benchmarks_period ON industry_vertical_benchmarks(period_start DESC);
+CREATE INDEX idx_industry_vertical_benchmarks_type ON industry_vertical_benchmarks(period_type);
 
-COMMENT ON TABLE industry_benchmarks IS 'Aggregated benchmarks per industry vertical';
-COMMENT ON COLUMN industry_benchmarks.period_type IS 'Period type: WEEKLY, MONTHLY, QUARTERLY';
+COMMENT ON TABLE industry_vertical_benchmarks IS 'Aggregated benchmarks per industry vertical';
+COMMENT ON COLUMN industry_vertical_benchmarks.period_type IS 'Period type: WEEKLY, MONTHLY, QUARTERLY';
 
 -- Aggregated insights (anonymized cross-customer learnings)
 CREATE TABLE aggregated_insights (
@@ -898,7 +898,7 @@ COMMENT ON COLUMN organizations.autopilot_enabled IS 'Whether autopilot mode is 
 -- FEATURE FLAGS
 -- =====================================================
 
-INSERT INTO feature_flags (flag_key, name, description, is_enabled)
+INSERT INTO feature_flags (flag_key, flag_name, description, is_enabled)
 VALUES
     ('strategic_differentiation', 'Strategic Differentiation Module', 'Enable strategic differentiation features', TRUE),
     ('content_roi_tracking', 'Content ROI Tracking', 'Enable content ROI tracking and attribution', TRUE),

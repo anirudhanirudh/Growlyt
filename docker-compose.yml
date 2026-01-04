@@ -42,7 +42,7 @@ services:
   # RabbitMQ Message Queue
   rabbitmq:
     image: rabbitmq:3-management-alpine
-    container_name: growlyt-rabbitmq
+    container_name: growlyt-rabbitmqif
     environment:
       RABBITMQ_DEFAULT_USER: growlyt
       RABBITMQ_DEFAULT_PASS: growlyt_dev_password

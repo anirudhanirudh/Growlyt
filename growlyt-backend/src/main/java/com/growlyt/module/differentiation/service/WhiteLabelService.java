@@ -17,10 +17,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Service for white label configuration management.
+ * Service for white label configuration management for agency partners.
  */
 @Slf4j
-@Service
+@Service("agencyPartnerWhiteLabelService")
 @RequiredArgsConstructor
 public class WhiteLabelService {
 

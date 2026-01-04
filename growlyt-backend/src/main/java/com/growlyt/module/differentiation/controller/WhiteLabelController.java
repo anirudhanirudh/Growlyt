@@ -7,24 +7,27 @@ import com.growlyt.module.differentiation.service.WhiteLabelService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * REST controller for white label configuration.
+ * REST controller for white label configuration for agency partners.
  * BE-185: White Label Configuration
  */
 @Slf4j
-@RestController
-@RequestMapping("/api/v1/agency/white-label")
-@RequiredArgsConstructor
-@Tag(name = "White Label", description = "White label configuration APIs")
+@RestController("agencyPartnerWhiteLabelController")
+@RequestMapping("/api/v1/partner/white-label")
+@Tag(name = "Partner White Label", description = "White label configuration APIs for agency partners")
 public class WhiteLabelController {
 
     private final WhiteLabelService whiteLabelService;
+
+    public WhiteLabelController(@Qualifier("agencyPartnerWhiteLabelService") WhiteLabelService whiteLabelService) {
+        this.whiteLabelService = whiteLabelService;
+    }
 
     /**
      * Get white label configuration.
