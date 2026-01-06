@@ -26,7 +26,7 @@ import java.util.UUID;
  */
 @Slf4j
 @RestController
-@RequestMapping("/api/v1/agency")
+@RequestMapping("/api/v1/partner")
 @RequiredArgsConstructor
 @Tag(name = "Agency Partner", description = "Agency partner program APIs")
 public class AgencyPartnerController {

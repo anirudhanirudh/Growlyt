@@ -5,11 +5,9 @@ import { motion } from 'framer-motion';
 import {
   DollarSign,
   TrendingUp,
-  TrendingDown,
   Users,
   Download,
   Calendar,
-  CreditCard,
   Building2,
   ArrowUpRight,
   ArrowDownRight,
@@ -18,7 +16,6 @@ import {
   CheckCircle2,
   AlertCircle,
   RefreshCw,
-  Filter,
   ChevronRight,
   Percent,
 } from 'lucide-react';
@@ -59,7 +56,6 @@ import {
   agencyApi,
   BillingOverview,
   AgencyBilling,
-  ClientBillingSummary,
 } from '@/lib/api/agency';
 import { cn } from '@/lib/utils';
 
@@ -228,9 +224,16 @@ export default function AgencyBillingPage() {
     );
   }
 
-  const profitMargin = overview.totalRetail > 0
-    ? ((overview.totalRetail - overview.totalWholesale) / overview.totalRetail) * 100
+  const currentMonthRetail = overview.currentMonth.projectedRetail || 0;
+  const currentMonthWholesale = overview.currentMonth.projectedWholesale || 0;
+  const currentMonthMargin = overview.currentMonth.projectedMargin || 0;
+  const activeClients = overview.currentMonth.activeClients || 0;
+
+  const profitMargin = currentMonthRetail > 0
+    ? (currentMonthMargin / currentMonthRetail) * 100
     : 0;
+
+  const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM format
 
   return (
     <PageLayout
@@ -246,19 +249,13 @@ export default function AgencyBillingPage() {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          title="Monthly Revenue"
-          value={formatCurrency(overview.totalRetail)}
-          change={12}
-          changeLabel="vs last month"
-          trend="up"
+          title="Projected Revenue"
+          value={formatCurrency(currentMonthRetail)}
           icon={<DollarSign className="h-5 w-5 text-primary" />}
         />
         <StatCard
-          title="Net Profit"
-          value={formatCurrency(overview.totalRetail - overview.totalWholesale)}
-          change={8}
-          changeLabel="vs last month"
-          trend="up"
+          title="Projected Profit"
+          value={formatCurrency(currentMonthMargin)}
           icon={<TrendingUp className="h-5 w-5 text-primary" />}
         />
         <StatCard
@@ -268,10 +265,7 @@ export default function AgencyBillingPage() {
         />
         <StatCard
           title="Active Clients"
-          value={overview.activeClients}
-          change={2}
-          changeLabel="new this month"
-          trend="up"
+          value={activeClients}
           icon={<Users className="h-5 w-5 text-primary" />}
         />
       </div>
@@ -283,7 +277,7 @@ export default function AgencyBillingPage() {
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle>Billing Overview</CardTitle>
-                <CardDescription>Revenue breakdown for {formatMonth(overview.billingMonth)}</CardDescription>
+                <CardDescription>Revenue breakdown for {formatMonth(currentMonth)}</CardDescription>
               </div>
             </div>
           </CardHeader>
@@ -294,17 +288,17 @@ export default function AgencyBillingPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Client Revenue (Retail)</span>
-                    <span className="font-medium">{formatCurrency(overview.totalRetail)}</span>
+                    <span className="font-medium">{formatCurrency(currentMonthRetail)}</span>
                   </div>
                   <Progress value={100} className="h-3 bg-green-100" indicatorClassName="bg-green-500" />
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Platform Cost (Wholesale)</span>
-                    <span className="font-medium">{formatCurrency(overview.totalWholesale)}</span>
+                    <span className="font-medium">{formatCurrency(currentMonthWholesale)}</span>
                   </div>
                   <Progress
-                    value={(overview.totalWholesale / overview.totalRetail) * 100}
+                    value={currentMonthRetail > 0 ? (currentMonthWholesale / currentMonthRetail) * 100 : 0}
                     className="h-3 bg-muted"
                     indicatorClassName="bg-orange-500"
                   />
@@ -313,20 +307,22 @@ export default function AgencyBillingPage() {
 
               <Separator />
 
-              {/* By Plan */}
+              {/* Year to Date */}
               <div>
-                <h4 className="text-sm font-medium mb-4">Revenue by Plan</h4>
+                <h4 className="text-sm font-medium mb-4">Year to Date</h4>
                 <div className="space-y-3">
-                  {Object.entries(overview.revenueByPlan || {}).map(([plan, revenue]) => (
-                    <div key={plan} className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <Badge variant="outline" className="capitalize">
-                          {plan}
-                        </Badge>
-                      </div>
-                      <span className="font-medium">{formatCurrency(revenue)}</span>
-                    </div>
-                  ))}
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Total Revenue</span>
+                    <span className="font-medium">{formatCurrency(overview.yearToDate.totalRetail || 0)}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Total Cost</span>
+                    <span className="font-medium">{formatCurrency(overview.yearToDate.totalWholesale || 0)}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Total Margin</span>
+                    <span className="font-medium text-green-600">{formatCurrency(overview.yearToDate.totalMargin || 0)}</span>
+                  </div>
                 </div>
               </div>
 
@@ -335,9 +331,9 @@ export default function AgencyBillingPage() {
               {/* Summary */}
               <div className="bg-muted/50 rounded-lg p-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium">Net Profit This Month</span>
+                  <span className="font-medium">Projected Profit This Month</span>
                   <span className="text-xl font-bold text-green-600">
-                    {formatCurrency(overview.totalRetail - overview.totalWholesale)}
+                    {formatCurrency(currentMonthMargin)}
                   </span>
                 </div>
               </div>
@@ -354,17 +350,9 @@ export default function AgencyBillingPage() {
             <div className="flex items-center justify-between py-2">
               <div className="flex items-center gap-2 text-sm">
                 <Building2 className="h-4 w-4 text-muted-foreground" />
-                <span>Total Clients</span>
+                <span>Active Clients</span>
               </div>
-              <span className="font-semibold">{overview.activeClients}</span>
-            </div>
-            <Separator />
-            <div className="flex items-center justify-between py-2">
-              <div className="flex items-center gap-2 text-sm">
-                <Users className="h-4 w-4 text-muted-foreground" />
-                <span>Total Seats</span>
-              </div>
-              <span className="font-semibold">{overview.totalSeats}</span>
+              <span className="font-semibold">{activeClients}</span>
             </div>
             <Separator />
             <div className="flex items-center justify-between py-2">
@@ -373,16 +361,24 @@ export default function AgencyBillingPage() {
                 <span>Avg. Client Value</span>
               </div>
               <span className="font-semibold">
-                {formatCurrency(overview.activeClients > 0 ? overview.totalRetail / overview.activeClients : 0)}
+                {formatCurrency(activeClients > 0 ? currentMonthRetail / activeClients : 0)}
               </span>
             </div>
             <Separator />
             <div className="flex items-center justify-between py-2">
               <div className="flex items-center gap-2 text-sm">
-                <Calendar className="h-4 w-4 text-muted-foreground" />
-                <span>Next Billing</span>
+                <Percent className="h-4 w-4 text-muted-foreground" />
+                <span>Wholesale Discount</span>
               </div>
-              <span className="font-semibold">{formatDate(overview.nextBillingDate)}</span>
+              <span className="font-semibold">{((overview.wholesaleDiscount || 0) * 100).toFixed(0)}%</span>
+            </div>
+            <Separator />
+            <div className="flex items-center justify-between py-2">
+              <div className="flex items-center gap-2 text-sm">
+                <Calendar className="h-4 w-4 text-muted-foreground" />
+                <span>Billing Periods</span>
+              </div>
+              <span className="font-semibold">{overview.monthlyHistory?.length || 0}</span>
             </div>
           </CardContent>
         </Card>
@@ -446,15 +442,15 @@ export default function AgencyBillingPage() {
                             {billing.status}
                           </Badge>
                         </TableCell>
-                        <TableCell>{billing.clientCount}</TableCell>
+                        <TableCell>{billing.clientBreakdown?.length || 0}</TableCell>
                         <TableCell className="font-medium">
-                          {formatCurrency(billing.totalRetail)}
+                          {formatCurrency(billing.retailAmount)}
                         </TableCell>
                         <TableCell className="text-muted-foreground">
-                          {formatCurrency(billing.totalWholesale)}
+                          {formatCurrency(billing.wholesaleAmount)}
                         </TableCell>
                         <TableCell className="font-medium text-green-600">
-                          {formatCurrency(billing.totalRetail - billing.totalWholesale)}
+                          {formatCurrency(billing.marginAmount)}
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1">
@@ -489,26 +485,25 @@ export default function AgencyBillingPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle>Client Billing Breakdown</CardTitle>
-                  <CardDescription>Revenue by client for current period</CardDescription>
+                  <CardDescription>View client breakdown by selecting a billing period from history</CardDescription>
                 </div>
               </div>
             </CardHeader>
             <CardContent>
-              {overview.clientBreakdown && overview.clientBreakdown.length > 0 ? (
+              {billingHistory.length > 0 && billingHistory[0]?.clientBreakdown && billingHistory[0].clientBreakdown.length > 0 ? (
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Client</TableHead>
                       <TableHead>Plan</TableHead>
-                      <TableHead>Seats</TableHead>
                       <TableHead>Your Price</TableHead>
                       <TableHead>Platform Cost</TableHead>
                       <TableHead>Margin</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {overview.clientBreakdown.map((client) => {
-                      const margin = client.retailPrice > 0
+                    {billingHistory[0].clientBreakdown.map((client) => {
+                      const marginPercent = client.retailPrice > 0
                         ? ((client.retailPrice - client.wholesalePrice) / client.retailPrice) * 100
                         : 0;
                       return (
@@ -526,7 +521,6 @@ export default function AgencyBillingPage() {
                               {client.plan}
                             </Badge>
                           </TableCell>
-                          <TableCell>{client.seats}</TableCell>
                           <TableCell className="font-medium">
                             {formatCurrency(client.retailPrice)}
                           </TableCell>
@@ -535,9 +529,9 @@ export default function AgencyBillingPage() {
                           </TableCell>
                           <TableCell>
                             <Badge
-                              variant={margin >= 30 ? 'default' : margin >= 15 ? 'secondary' : 'destructive'}
+                              variant={marginPercent >= 30 ? 'default' : marginPercent >= 15 ? 'secondary' : 'destructive'}
                             >
-                              {margin.toFixed(0)}%
+                              {marginPercent.toFixed(0)}%
                             </Badge>
                           </TableCell>
                         </TableRow>
@@ -549,6 +543,7 @@ export default function AgencyBillingPage() {
                 <div className="text-center py-8 text-muted-foreground">
                   <Building2 className="h-12 w-12 mx-auto mb-4 opacity-50" />
                   <p>No client billing data available</p>
+                  <p className="text-xs mt-2">Client breakdown will appear when billing history is generated</p>
                 </div>
               )}
             </CardContent>
@@ -574,28 +569,28 @@ export default function AgencyBillingPage() {
               <div className="grid grid-cols-3 gap-4">
                 <div className="p-4 rounded-lg bg-muted/50 text-center">
                   <p className="text-sm text-muted-foreground">Revenue</p>
-                  <p className="text-xl font-bold">{formatCurrency(selectedBilling.totalRetail)}</p>
+                  <p className="text-xl font-bold">{formatCurrency(selectedBilling.retailAmount)}</p>
                 </div>
                 <div className="p-4 rounded-lg bg-muted/50 text-center">
                   <p className="text-sm text-muted-foreground">Cost</p>
-                  <p className="text-xl font-bold">{formatCurrency(selectedBilling.totalWholesale)}</p>
+                  <p className="text-xl font-bold">{formatCurrency(selectedBilling.wholesaleAmount)}</p>
                 </div>
                 <div className="p-4 rounded-lg bg-green-50 dark:bg-green-950/30 text-center">
                   <p className="text-sm text-muted-foreground">Profit</p>
                   <p className="text-xl font-bold text-green-600">
-                    {formatCurrency(selectedBilling.totalRetail - selectedBilling.totalWholesale)}
+                    {formatCurrency(selectedBilling.marginAmount)}
                   </p>
                 </div>
               </div>
 
               <Separator />
 
-              {/* Line Items */}
+              {/* Client Breakdown */}
               <div>
-                <h4 className="text-sm font-medium mb-3">Line Items</h4>
+                <h4 className="text-sm font-medium mb-3">Client Breakdown</h4>
                 <ScrollArea className="h-[200px]">
                   <div className="space-y-2">
-                    {selectedBilling.lineItems?.map((item, index) => (
+                    {selectedBilling.clientBreakdown?.map((item, index) => (
                       <div
                         key={index}
                         className="flex items-center justify-between p-3 rounded-lg border"
@@ -603,7 +598,7 @@ export default function AgencyBillingPage() {
                         <div>
                           <p className="font-medium">{item.clientName}</p>
                           <p className="text-sm text-muted-foreground capitalize">
-                            {item.plan} Plan - {item.seats} seats
+                            {item.plan} Plan
                           </p>
                         </div>
                         <div className="text-right">
@@ -614,6 +609,11 @@ export default function AgencyBillingPage() {
                         </div>
                       </div>
                     ))}
+                    {(!selectedBilling.clientBreakdown || selectedBilling.clientBreakdown.length === 0) && (
+                      <div className="text-center py-4 text-muted-foreground">
+                        No client breakdown available
+                      </div>
+                    )}
                   </div>
                 </ScrollArea>
               </div>

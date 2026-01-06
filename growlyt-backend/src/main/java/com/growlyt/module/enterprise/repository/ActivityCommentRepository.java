@@ -24,11 +24,14 @@ public interface ActivityCommentRepository extends JpaRepository<ActivityComment
 
     long countByResourceTypeAndResourceIdAndIsResolvedFalse(String resourceType, UUID resourceId);
 
-    @Query("SELECT ac FROM ActivityComment ac WHERE :userId MEMBER OF ac.mentionedUsers ORDER BY ac.createdAt DESC")
-    Page<ActivityComment> findMentioningUser(@Param("userId") UUID userId, Pageable pageable);
+    @Query(value = "SELECT * FROM activity_comments ac WHERE ac.mentioned_users @> :userId::jsonb ORDER BY ac.created_at DESC",
+           countQuery = "SELECT COUNT(*) FROM activity_comments ac WHERE ac.mentioned_users @> :userId::jsonb",
+           nativeQuery = true)
+    Page<ActivityComment> findMentioningUser(@Param("userId") String userId, Pageable pageable);
 
-    @Query("SELECT ac FROM ActivityComment ac WHERE ac.organization.id = :orgId AND :userId MEMBER OF ac.mentionedUsers AND ac.isResolved = false ORDER BY ac.createdAt DESC")
-    List<ActivityComment> findUnresolvedMentionsForUser(@Param("orgId") UUID organizationId, @Param("userId") UUID userId);
+    @Query(value = "SELECT * FROM activity_comments ac WHERE ac.organization_id = :orgId AND ac.mentioned_users @> :userId::jsonb AND ac.is_resolved = false ORDER BY ac.created_at DESC",
+           nativeQuery = true)
+    List<ActivityComment> findUnresolvedMentionsForUser(@Param("orgId") UUID organizationId, @Param("userId") String userId);
 
     long countByOrganization_Id(UUID organizationId);
 
