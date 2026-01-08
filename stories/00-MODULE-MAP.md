@@ -26,6 +26,7 @@ This document provides the complete module breakdown, dependency graph, and buil
 | MOD-14 | Integration Hub | Third-party connectivity | CRM, email, payments, APIs |
 | MOD-15 | Agency White-Label | Multi-client management | Client dashboard, branding, reseller |
 | MOD-16 | Enterprise & Compliance | Team & security features | Roles, SSO, compliance, SLA |
+| MOD-17 | External Website Integration | External site support | CMS publishing, external SEO, influencer tools, embed forms |
 
 ---
 
@@ -598,6 +599,52 @@ This document provides the complete module breakdown, dependency graph, and buil
 
 ---
 
+### MOD-17: External Website Integration
+
+**Purpose**: Enable Growlyt to serve businesses with existing websites by providing CMS publishing, external SEO auditing, extended social media distribution, and influencer/creator support tools.
+
+**Screens**:
+- External Sites Dashboard
+- CMS Connection Manager
+- External SEO Audit
+- Social Publishing Hub
+- Influencer Toolkit
+- Embed Form Builder
+- Unified Analytics
+
+**APIs**:
+- GET/POST/PUT/DELETE /api/v1/external-sites
+- POST /api/v1/cms-connections/{siteId}/connect
+- POST /api/v1/cms-publish
+- POST /api/v1/external-seo/audit
+- GET /api/v1/external-seo/issues
+- GET/POST /api/v1/social/extended
+- GET/POST /api/v1/influencer/profile
+- GET /api/v1/influencer/hashtags
+- GET /api/v1/influencer/trends
+- GET/POST /api/v1/influencer/ideas
+- GET/POST /api/v1/embed-forms
+- POST /api/v1/embed/form/{formId} (public)
+
+**Entities**:
+- ExternalSite
+- CmsConnection
+- ExternalSeoAudit
+- ExternalPage
+- ExternalSeoIssue
+- ExtendedSocialAccount
+- InfluencerProfile
+- HashtagResearch
+- TrendingTopic
+- ContentIdea
+- EmbedForm
+- ExternalLead
+- CmsPublishLog
+
+**Dependencies**: MOD-01, MOD-02, MOD-05, MOD-06, MOD-07, MOD-11, MOD-14
+
+---
+
 ## Build Sequence Table
 
 | Order | Module ID | Module Name | Why Now | Depends On | User Value Delivered |
@@ -618,6 +665,7 @@ This document provides the complete module breakdown, dependency graph, and buil
 | 14 | MOD-14 | Integration Hub | Third-party connectivity | MOD-01, MOD-02 | CRM, email, payment integrations active |
 | 15 | MOD-15 | Agency White-Label | Agency scaling solution | MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-12 | Agencies can manage multiple clients |
 | 16 | MOD-16 | Enterprise & Compliance | Enterprise readiness | MOD-01, MOD-02 | Teams, SSO, compliance features enabled |
+| 17 | MOD-17 | External Website Integration | Serve existing websites | MOD-01, MOD-02, MOD-05, MOD-06, MOD-07, MOD-11, MOD-14 | External CMS publishing, external SEO audits, influencer tools |
 
 ---
 
@@ -643,6 +691,7 @@ This document provides the complete module breakdown, dependency graph, and buil
 | MOD-14 | FE-280 to FE-299 | BE-280 to BE-299 | INT-130 to INT-139 | QA-130 to QA-139 |
 | MOD-15 | FE-300 to FE-319 | BE-300 to BE-319 | INT-140 to INT-149 | QA-140 to QA-149 |
 | MOD-16 | FE-320 to FE-339 | BE-320 to BE-339 | INT-150 to INT-159 | QA-150 to QA-159 |
+| MOD-17 | FE-340 to FE-359 | BE-340 to BE-359 | INT-160 to INT-169 | QA-160 to QA-169 |
 
 ---
 
@@ -720,7 +769,7 @@ A release is considered MVP-ready when:
 ### Full Platform Release (All Modules)
 A release is considered production-ready when:
 
-1. All 16 modules complete and integrated
+1. All 17 modules complete and integrated
 2. Agency white-label tested with 3+ pilot agencies
 3. Enterprise features validated with 2+ enterprise clients
 4. Load testing: 10,000 concurrent users supported
@@ -748,3 +797,5 @@ Proceed to individual module story files in build sequence order:
 13. `13-INTEGRATIONS.md` - CRM, Email, Payments, APIs
 14. `14-AGENCY.md` - White-Label, Multi-Client, Reseller
 15. `15-ENTERPRISE.md` - Teams, Security, Compliance
+16. `16-STRATEGIC-DIFFERENTIATION.md` - Unique Value Proposition, Competitive Moats
+17. `17-EXTERNAL-INTEGRATION.md` - CMS Publishing, External SEO, Influencer Tools

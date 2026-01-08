@@ -22,7 +22,13 @@
       "Bash(git commit:*)",
       "Bash(git push:*)",
       "Bash(find:*)",
-      "Bash(done)"
+      "Bash(done)",
+      "Bash(wc:*)",
+      "WebSearch",
+      "Bash(pandoc --version:*)",
+      "Bash(brew install:*)",
+      "Bash(pandoc:*)",
+      "Bash(/Applications/Google\\\\ Chrome.app/Contents/MacOS/Google\\\\ Chrome:*)"
     ]
   }
 }
