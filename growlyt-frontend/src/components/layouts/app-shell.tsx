@@ -152,6 +152,8 @@ export function AppShell({ children }: AppShellProps) {
 
   React.useEffect(() => {
     setMounted(true);
+    // Manually trigger Zustand hydration after mount to avoid SSR mismatch
+    useUIStore.persist.rehydrate();
   }, []);
 
   const markAllAsRead = () => {
@@ -196,6 +198,25 @@ export function AppShell({ children }: AppShellProps) {
     { value: 'dark', label: 'Dark', icon: Moon },
     { value: 'system', label: 'System', icon: Laptop },
   ];
+
+  // Prevent hydration mismatch by rendering a minimal shell until mounted
+  if (!mounted) {
+    return (
+      <div className="flex min-h-screen">
+        {/* Placeholder sidebar space */}
+        <div className="hidden lg:block lg:w-64" />
+        {/* Main content area */}
+        <div className="flex flex-1 flex-col lg:ml-64">
+          <header className="sticky top-0 z-30 flex h-16 items-center border-b bg-background/95 backdrop-blur px-4 lg:px-6">
+            <div className="flex-1" />
+          </header>
+          <main className="flex-1 overflow-y-auto">
+            <div className="container py-6">{children}</div>
+          </main>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen">
@@ -319,10 +340,12 @@ export function AppShell({ children }: AppShellProps) {
       </aside>
 
       {/* Main content - offset by sidebar width */}
-      <div className={cn(
-        'flex flex-1 flex-col transition-all duration-300',
-        sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'
-      )}>
+      <div
+        className={cn(
+          'flex flex-1 flex-col transition-all duration-300',
+          sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'
+        )}
+      >
         {/* Header */}
         <header className="sticky top-0 z-30 flex h-16 items-center border-b bg-background/95 backdrop-blur px-4 lg:px-6">
           {/* Mobile menu button */}

@@ -106,6 +106,7 @@ export interface UpdateSectionRequest {
 export interface StartGenerationRequest {
   websiteType: WebsiteType;
   businessProfileId: string;
+  subdomain: string;
   themeId?: string;
   generateImages?: boolean;
   imageStyle?: 'STOCK' | 'AI_GENERATED' | 'ILLUSTRATIONS';

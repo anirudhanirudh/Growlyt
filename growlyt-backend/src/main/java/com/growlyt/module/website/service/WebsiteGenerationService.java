@@ -75,6 +75,14 @@ public class WebsiteGenerationService {
     public GenerationTaskResponse startGeneration(StartGenerationRequest request, UUID organizationId) {
         log.info("Starting website generation for organization: {}", organizationId);
 
+        // Validate request
+        if (request.getWebsiteType() == null) {
+            throw new BusinessException("VALIDATION_ERROR", "Website type is required");
+        }
+        if (request.getBusinessProfileId() == null) {
+            throw new BusinessException("VALIDATION_ERROR", "Business profile ID is required");
+        }
+
         // Validate organization
         Organization organization = organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Organization", organizationId));
@@ -112,11 +120,20 @@ public class WebsiteGenerationService {
                 theme = themeRepository.findBySlug(defaultSlug).orElse(null);
             }
 
+            // Determine website name with fallbacks
+            String websiteName = request.getWebsiteName();
+            if (websiteName == null || websiteName.isBlank()) {
+                websiteName = businessProfile.getBusinessName();
+            }
+            if (websiteName == null || websiteName.isBlank()) {
+                websiteName = "My Website";
+            }
+
             // Create new website
             website = Website.builder()
                     .organization(organization)
                     .businessProfile(businessProfile)
-                    .name(request.getWebsiteName() != null ? request.getWebsiteName() : businessProfile.getBusinessName())
+                    .name(websiteName)
                     .type(request.getWebsiteType())
                     .subdomain(request.getSubdomain().toLowerCase())
                     .theme(theme)
@@ -125,12 +142,21 @@ public class WebsiteGenerationService {
                     .build();
 
             if (theme != null) {
-                website.setBrandColors(new HashMap<>(theme.getDefaultColors()));
-                website.setTypography(new HashMap<>(theme.getDefaultTypography()));
+                if (theme.getDefaultColors() != null) {
+                    website.setBrandColors(new HashMap<>(theme.getDefaultColors()));
+                }
+                if (theme.getDefaultTypography() != null) {
+                    website.setTypography(new HashMap<>(theme.getDefaultTypography()));
+                }
             }
 
-            website.setSiteTitle(businessProfile.getBusinessName());
-            website.setSiteDescription(businessProfile.getBusinessDescription());
+            // Set site title and description with null safety
+            String siteTitle = businessProfile.getBusinessName();
+            website.setSiteTitle(siteTitle != null ? siteTitle : websiteName);
+
+            String siteDescription = businessProfile.getBusinessDescription();
+            website.setSiteDescription(siteDescription != null ? siteDescription : "");
+
             website.setPreviewUrl("https://" + request.getSubdomain() + ".growlyt.site");
 
             website = websiteRepository.save(website);
@@ -391,8 +417,17 @@ public class WebsiteGenerationService {
         List<Map<String, Object>> sections = new ArrayList<>();
 
         BusinessProfile profile = website.getBusinessProfile();
-        String businessName = profile != null ? profile.getBusinessName() : website.getName();
-        String description = profile != null ? profile.getBusinessDescription() : "";
+        String businessName = profile != null && profile.getBusinessName() != null
+                ? profile.getBusinessName() : website.getName();
+        if (businessName == null) {
+            businessName = "Your Business";
+        }
+        String description = profile != null && profile.getBusinessDescription() != null
+                ? profile.getBusinessDescription() : "";
+        // Ensure description is never null for Map.of() calls
+        if (description == null) {
+            description = "";
+        }
 
         switch (pageType) {
             case "HOME" -> {
@@ -527,8 +562,14 @@ public class WebsiteGenerationService {
     private GenerationTaskResponse mapToResponse(WebsiteGenerationTask task) {
         GenerationTaskResponse.ResultSummary result = null;
         if (task.isCompleted() && task.getResult() != null) {
+            // Safely convert number types (JSONB may store as Long)
+            Object pagesGeneratedObj = task.getResult().getOrDefault("pagesGenerated", 0);
+            int pagesGenerated = pagesGeneratedObj instanceof Number
+                    ? ((Number) pagesGeneratedObj).intValue()
+                    : 0;
+
             result = GenerationTaskResponse.ResultSummary.builder()
-                    .pagesGenerated((Integer) task.getResult().getOrDefault("pagesGenerated", 0))
+                    .pagesGenerated(pagesGenerated)
                     .previewUrl((String) task.getResult().get("previewUrl"))
                     .metadata(task.getResult())
                     .build();

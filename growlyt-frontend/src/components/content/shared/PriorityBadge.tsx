@@ -6,7 +6,7 @@ import { Zap, Crown, Clock, Eye } from 'lucide-react';
 import type { KeywordPriority } from '@/types/content';
 
 interface PriorityBadgeProps {
-  priority: KeywordPriority;
+  priority: KeywordPriority | null | undefined;
   showIcon?: boolean;
   size?: 'sm' | 'default';
 }
@@ -35,6 +35,19 @@ const priorityConfig: Record<KeywordPriority, { label: string; icon: typeof Zap;
 };
 
 export function PriorityBadge({ priority, showIcon = true, size = 'default' }: PriorityBadgeProps) {
+  if (!priority) {
+    return (
+      <Badge
+        variant="secondary"
+        className={cn(
+          'bg-gray-100 text-gray-500 hover:bg-gray-100 gap-1',
+          size === 'sm' && 'text-xs px-1.5 py-0'
+        )}
+      >
+        -
+      </Badge>
+    );
+  }
   const config = priorityConfig[priority];
   const Icon = config.icon;
 

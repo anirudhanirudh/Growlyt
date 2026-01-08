@@ -76,6 +76,7 @@ export default function WebsitesPage() {
   // Handlers
   const handleGenerate = async (config: {
     websiteType: WebsiteType;
+    subdomain: string;
     themeId?: string;
     generateImages: boolean;
     imageStyle: 'STOCK' | 'AI_GENERATED' | 'ILLUSTRATIONS';
@@ -91,6 +92,7 @@ export default function WebsitesPage() {
       await startGeneration({
         websiteType: config.websiteType,
         businessProfileId: businessProfile.id,
+        subdomain: config.subdomain,
         themeId: config.themeId,
         generateImages: config.generateImages,
         imageStyle: config.imageStyle,
@@ -124,19 +126,21 @@ export default function WebsitesPage() {
     }
   };
 
-  const handleDeleteWebsite = async () => {
-    if (deleteWebsite) {
-      try {
-        await deleteWebsiteMutation.mutateAsync(deleteWebsite.id);
-        setDeleteWebsite(null);
-      } catch {
-        // Error handled by mutation
-      }
+  const handleDeleteWebsite = async (websiteId: string) => {
+    // Close dialog first to prevent race conditions
+    setDeleteWebsite(null);
+    try {
+      await deleteWebsiteMutation.mutateAsync(websiteId);
+      // Explicitly refetch to ensure UI updates
+      await refetchWebsites();
+    } catch {
+      // Error handled by mutation
     }
   };
 
   const handleSettingsWebsite = (website: WebsiteListItem) => {
-    router.push(`/websites/${website.id}/settings`);
+    // Navigate to the main website page which has settings tabs
+    router.push(`/websites/${website.id}`);
   };
 
   // Check for any website currently generating
@@ -262,10 +266,10 @@ export default function WebsitesPage() {
             websiteId={websites[0]?.id}
             onAddPage={() => router.push(`/websites/${websites[0]?.id}/pages/new`)}
             onUploadMedia={() => router.push('/media')}
-            onViewAnalytics={() => router.push(`/websites/${websites[0]?.id}/analytics`)}
-            onSeoSettings={() => router.push(`/websites/${websites[0]?.id}/settings/seo`)}
-            onThemeSettings={() => router.push(`/websites/${websites[0]?.id}/settings/theme`)}
-            onDomainSettings={() => router.push(`/websites/${websites[0]?.id}/settings/domains`)}
+            onViewAnalytics={() => router.push('/analytics')}
+            onSeoSettings={() => router.push(`/websites/${websites[0]?.id}/seo`)}
+            onThemeSettings={() => router.push(`/websites/${websites[0]?.id}/theme`)}
+            onDomainSettings={() => router.push(`/websites/${websites[0]?.id}/domains`)}
           />
         </motion.div>
       )}
@@ -276,7 +280,7 @@ export default function WebsitesPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: 0.4 }}
       >
-        <ActivityFeed onViewAll={() => router.push('/activity')} />
+        <ActivityFeed onViewAll={() => router.push('/dashboard')} />
       </motion.div>
 
       {/* Generate Website Modal */}
@@ -303,7 +307,11 @@ export default function WebsitesPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleDeleteWebsite}
+              onClick={() => {
+                if (deleteWebsite?.id) {
+                  handleDeleteWebsite(deleteWebsite.id);
+                }
+              }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Delete Website

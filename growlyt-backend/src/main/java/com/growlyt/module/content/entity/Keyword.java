@@ -7,8 +7,10 @@ import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.Type;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -49,7 +51,8 @@ public class Keyword {
     private BigDecimal cpc;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "search_intent")
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "search_intent", columnDefinition = "search_intent")
     private SearchIntent searchIntent;
 
     @Column
@@ -64,7 +67,8 @@ public class Keyword {
     private Integer serpPosition;
 
     @Enumerated(EnumType.STRING)
-    @Column
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(columnDefinition = "keyword_priority")
     private KeywordPriority priority;
 
     @ManyToOne(fetch = FetchType.LAZY)

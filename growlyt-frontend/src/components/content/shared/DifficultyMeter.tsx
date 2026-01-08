@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface DifficultyMeterProps {
-  value: number;
+  value: number | null | undefined;
   size?: 'sm' | 'default' | 'lg';
   showLabel?: boolean;
 }
@@ -23,7 +23,8 @@ function getDifficultyInfo(value: number) {
 }
 
 export function DifficultyMeter({ value, size = 'default', showLabel = false }: DifficultyMeterProps) {
-  const info = getDifficultyInfo(value);
+  const safeValue = value ?? 0;
+  const info = getDifficultyInfo(safeValue);
 
   const sizeConfig = {
     sm: { bar: 'h-1 w-12', text: 'text-xs' },
@@ -41,11 +42,11 @@ export function DifficultyMeter({ value, size = 'default', showLabel = false }: 
             <div className={cn('rounded-full bg-gray-200 overflow-hidden', config.bar)}>
               <div
                 className={cn('h-full rounded-full transition-all', info.bgColor)}
-                style={{ width: `${value}%` }}
+                style={{ width: `${safeValue}%` }}
               />
             </div>
             <span className={cn('font-medium tabular-nums', info.color, config.text)}>
-              {value}
+              {safeValue}
             </span>
             {showLabel && (
               <span className={cn('text-muted-foreground', config.text)}>
@@ -55,7 +56,7 @@ export function DifficultyMeter({ value, size = 'default', showLabel = false }: 
           </div>
         </TooltipTrigger>
         <TooltipContent>
-          <p>Keyword Difficulty: {value}/100 ({info.label})</p>
+          <p>Keyword Difficulty: {safeValue}/100 ({info.label})</p>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
