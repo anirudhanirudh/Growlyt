@@ -69,9 +69,15 @@ import { OvertakePlanView } from '@/components/competitor/OvertakePlanView';
 import { useRouter } from 'next/navigation';
 import { cn, formatNumber, formatPercent } from '@/lib/utils';
 import type { Competitor, CompetitorStatus } from '@/types/competitor';
+import { InlineSiteSelector } from '@/components/sites';
+import { useSelectedSite } from '@/lib/hooks/useSelectedSite';
 
 export default function CompetitorsPage() {
   const router = useRouter();
+  const { selectedSiteId, selectedSite, setSelectedSite, isAllSites } = useSelectedSite({
+    showAllSitesOption: true,
+  });
+
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<CompetitorStatus | 'all'>('all');
 
@@ -141,6 +147,11 @@ export default function CompetitorsPage() {
           </p>
         </div>
         <div className="flex items-center gap-3">
+          <InlineSiteSelector
+            selectedSiteId={selectedSiteId}
+            onSiteChange={setSelectedSite}
+            showAllSitesOption={true}
+          />
           <Button
             variant="outline"
             onClick={() => analyzeAll.mutate()}

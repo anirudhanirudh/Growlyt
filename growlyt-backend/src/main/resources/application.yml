@@ -213,3 +213,87 @@ springdoc:
     operations-sorter: alpha
     tags-sorter: alpha
     disable-swagger-default-url: true
+
+# =============================================================================
+# EXTERNAL INTEGRATION ENGINE CONFIGURATION (MOD-17)
+# =============================================================================
+
+# CMS Integration (INT-160, INT-161, INT-162)
+growlyt.cms:
+  # WordPress REST API
+  wordpress:
+    oauth:
+      client-id: ${GROWLYT_CMS_WORDPRESS_OAUTH_CLIENT_ID:}
+      client-secret: ${GROWLYT_CMS_WORDPRESS_OAUTH_CLIENT_SECRET:}
+
+  # Wix Headless CMS
+  wix:
+    client-id: ${GROWLYT_CMS_WIX_CLIENT_ID:}
+    client-secret: ${GROWLYT_CMS_WIX_CLIENT_SECRET:}
+
+  # Shopify Content API
+  shopify:
+    client-id: ${GROWLYT_CMS_SHOPIFY_CLIENT_ID:}
+    client-secret: ${GROWLYT_CMS_SHOPIFY_CLIENT_SECRET:}
+    api-version: ${GROWLYT_CMS_SHOPIFY_API_VERSION:2024-01}
+
+# Social Platform Integration (INT-163)
+growlyt.social:
+  # YouTube / Google OAuth
+  youtube:
+    client-id: ${GROWLYT_SOCIAL_YOUTUBE_CLIENT_ID:}
+    client-secret: ${GROWLYT_SOCIAL_YOUTUBE_CLIENT_SECRET:}
+
+  # TikTok OAuth
+  tiktok:
+    client-key: ${GROWLYT_SOCIAL_TIKTOK_CLIENT_KEY:}
+    client-secret: ${GROWLYT_SOCIAL_TIKTOK_CLIENT_SECRET:}
+
+  # Pinterest OAuth
+  pinterest:
+    client-id: ${GROWLYT_SOCIAL_PINTEREST_CLIENT_ID:}
+    client-secret: ${GROWLYT_SOCIAL_PINTEREST_CLIENT_SECRET:}
+
+  # Threads (Meta) OAuth
+  threads:
+    app-id: ${GROWLYT_SOCIAL_THREADS_APP_ID:}
+    app-secret: ${GROWLYT_SOCIAL_THREADS_APP_SECRET:}
+
+# Google APIs (INT-164)
+growlyt.google:
+  # PageSpeed Insights API
+  pagespeed:
+    api-key: ${GROWLYT_GOOGLE_PAGESPEED_API_KEY:}
+
+  # Search Console API (uses YouTube OAuth credentials)
+  search-console:
+    enabled: ${GROWLYT_GOOGLE_SEARCH_CONSOLE_ENABLED:false}
+
+# Embed Form Widget (INT-165)
+growlyt.embed:
+  base-url: ${GROWLYT_EMBED_BASE_URL:https://embed.growlyt.site}
+  script-url: ${GROWLYT_EMBED_SCRIPT_URL:https://cdn.growlyt.site/embed.js}
+  api-url: ${GROWLYT_EMBED_API_URL:https://api.growlyt.site}
+
+# Token Encryption (for OAuth token storage)
+growlyt.security:
+  token-encryption-key: ${GROWLYT_TOKEN_ENCRYPTION_KEY:default-dev-key-change-in-production-32bytes}
+
+# Webhook Secrets (for incoming webhooks)
+growlyt.webhooks:
+  wix-secret: ${GROWLYT_WEBHOOK_SECRET_WIX:}
+  shopify-secret: ${GROWLYT_WEBHOOK_SECRET_SHOPIFY:}
+
+# External Integration Rate Limits
+growlyt.external:
+  rate-limits:
+    pagespeed-per-minute: ${GROWLYT_RATE_LIMIT_PAGESPEED:10}
+    cms-api-per-minute: ${GROWLYT_RATE_LIMIT_CMS:60}
+    social-api-per-minute: ${GROWLYT_RATE_LIMIT_SOCIAL:30}
+
+# SEO Crawler Configuration
+growlyt.crawler:
+  user-agent: "GrowlytBot/1.0 (+https://growlyt.site/bot)"
+  default-delay-ms: ${GROWLYT_CRAWLER_DELAY_MS:1000}
+  max-pages-per-crawl: ${GROWLYT_CRAWLER_MAX_PAGES:100}
+  respect-robots-txt: ${GROWLYT_CRAWLER_RESPECT_ROBOTS:true}

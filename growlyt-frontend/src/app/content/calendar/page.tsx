@@ -46,10 +46,16 @@ import {
 } from '@/hooks/useContent';
 import { useContentStore } from '@/stores/contentStore';
 import type { ContentCalendarEntry, Article, ContentBrief } from '@/types/content';
+import { InlineSiteSelector } from '@/components/sites';
+import { useSelectedSite } from '@/lib/hooks/useSelectedSite';
 
 export default function ContentCalendarPage() {
   const calendarMonth = useContentStore((s) => s.calendarMonth);
   const setCalendarMonth = useContentStore((s) => s.setCalendarMonth);
+
+  const { selectedSiteId, selectedSite, setSelectedSite, isAllSites } = useSelectedSite({
+    showAllSitesOption: true,
+  });
 
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string>('');
@@ -119,7 +125,12 @@ export default function ContentCalendarPage() {
       title="Content Calendar"
       description="Plan and schedule your content publishing"
       actions={
-        <>
+        <div className="flex items-center gap-2">
+          <InlineSiteSelector
+            selectedSiteId={selectedSiteId}
+            onSiteChange={setSelectedSite}
+            showAllSitesOption={true}
+          />
           <Button variant="outline" className="gap-2">
             <Sparkles className="h-4 w-4" />
             AI Optimize
@@ -128,7 +139,7 @@ export default function ContentCalendarPage() {
             <Plus className="h-4 w-4" />
             Schedule Content
           </Button>
-        </>
+        </div>
       }
     >
 
