@@ -12,9 +12,18 @@ import {
   ExternalLink,
   RefreshCw,
   Loader2,
+  Palette,
+  Search,
+  ChevronDown,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   PageList,
   PageListSkeleton,
@@ -225,12 +234,35 @@ export default function WebsiteDetailPage() {
               <Eye className="h-4 w-4 mr-2" />
               Preview
             </Button>
-            <Button variant="outline" asChild>
-              <Link href={`/websites/${websiteId}/settings`}>
-                <Settings className="h-4 w-4 mr-2" />
-                Settings
-              </Link>
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                  <Settings className="h-4 w-4 mr-2" />
+                  Settings
+                  <ChevronDown className="h-4 w-4 ml-2" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                  <Link href={`/websites/${websiteId}/theme`}>
+                    <Palette className="h-4 w-4 mr-2" />
+                    Theme
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={`/websites/${websiteId}/domains`}>
+                    <Globe className="h-4 w-4 mr-2" />
+                    Domains
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={`/websites/${websiteId}/seo`}>
+                    <Search className="h-4 w-4 mr-2" />
+                    SEO
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </motion.div>

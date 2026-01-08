@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -21,18 +22,33 @@ import { KeywordResearchModal } from '@/components/content/keywords/KeywordResea
 import { KeywordTable } from '@/components/content/keywords/KeywordTable';
 import { KeywordStatsCards } from '@/components/content/keywords/KeywordStatsCards';
 import { EmptyContentState } from '@/components/content/shared/EmptyContentState';
-import { useKeywords, useQuickWinKeywords, useTrackedKeywords, useClusters } from '@/hooks/useContent';
+import { useKeywords, useQuickWinKeywords, useTrackedKeywords, useClusters, contentQueryKeys } from '@/hooks/useContent';
+import { useAuthStore } from '@/stores/authStore';
 import { formatNumber } from '@/lib/utils';
-import type { Keyword } from '@/types/content';
+import type { Keyword, KeywordResearchResult } from '@/types/content';
 
 export default function KeywordResearchPage() {
   const [showResearchModal, setShowResearchModal] = useState(false);
   const [activeTab, setActiveTab] = useState('all');
+  const queryClient = useQueryClient();
+  const organization = useAuthStore((s) => s.organization);
 
-  const { data: keywordsData, isLoading: keywordsLoading } = useKeywords({ size: 100 });
-  const { data: quickWins, isLoading: quickWinsLoading } = useQuickWinKeywords();
+  const { data: keywordsData, isLoading: keywordsLoading, refetch: refetchKeywords } = useKeywords({ size: 100 });
+  const { data: quickWins, isLoading: quickWinsLoading, refetch: refetchQuickWins } = useQuickWinKeywords();
   const { data: trackedKeywords, isLoading: trackedLoading } = useTrackedKeywords();
   const { data: clustersData, isLoading: clustersLoading } = useClusters();
+
+  // Handle research completion - refetch all keyword data
+  const handleResearchComplete = (result: KeywordResearchResult) => {
+    console.log('Research completed, refreshing keywords...', result);
+    // Invalidate all keyword-related queries to force refetch
+    if (organization?.id) {
+      queryClient.invalidateQueries({ queryKey: contentQueryKeys.keywords.all(organization.id) });
+    }
+    // Also directly refetch
+    refetchKeywords();
+    refetchQuickWins();
+  };
 
   const keywords = keywordsData?.content || [];
   const clusters = clustersData?.content || [];
@@ -310,6 +326,7 @@ export default function KeywordResearchPage() {
       <KeywordResearchModal
         open={showResearchModal}
         onOpenChange={setShowResearchModal}
+        onComplete={handleResearchComplete}
       />
     </PageLayout>
   );

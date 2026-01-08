@@ -274,6 +274,7 @@ export interface AssistantState {
 
   // Actions
   setCurrentConversation: (id: string | null) => void;
+  setCurrentMessages: (messages: Message[]) => void;
   addMessage: (message: Message) => void;
   updateStreamingContent: (content: string) => void;
   setIsStreaming: (streaming: boolean) => void;

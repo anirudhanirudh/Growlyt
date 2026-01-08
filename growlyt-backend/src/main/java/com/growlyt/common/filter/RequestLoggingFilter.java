@@ -39,6 +39,12 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
             "/favicon.ico"
     };
 
+    // Endpoints that should not use response wrapper (streaming/SSE endpoints)
+    private static final String[] NO_WRAP_ENDPOINTS = {
+            "/assistant/chat/stream",
+            "/stream"
+    };
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -69,19 +75,31 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
                 logRequest(request);
             }
 
-            // Wrap request/response for potential body logging
-            ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(request);
-            ContentCachingResponseWrapper wrappedResponse = new ContentCachingResponseWrapper(response);
+            // Skip wrapping for streaming/SSE endpoints
+            boolean skipWrapping = shouldSkipWrapping(request);
 
-            filterChain.doFilter(wrappedRequest, wrappedResponse);
+            if (skipWrapping) {
+                // Don't wrap response for SSE/streaming endpoints
+                filterChain.doFilter(request, response);
+                long duration = System.currentTimeMillis() - startTime;
+                if (!skipLogging) {
+                    log.info("Response: {} ({}ms) [streaming]", response.getStatus(), duration);
+                }
+            } else {
+                // Wrap request/response for potential body logging
+                ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(request);
+                ContentCachingResponseWrapper wrappedResponse = new ContentCachingResponseWrapper(response);
 
-            // Copy response body back to original response
-            wrappedResponse.copyBodyToResponse();
+                filterChain.doFilter(wrappedRequest, wrappedResponse);
 
-            long duration = System.currentTimeMillis() - startTime;
+                // Copy response body back to original response
+                wrappedResponse.copyBodyToResponse();
 
-            if (!skipLogging) {
-                logResponse(wrappedResponse, duration);
+                long duration = System.currentTimeMillis() - startTime;
+
+                if (!skipLogging) {
+                    logResponse(wrappedResponse, duration);
+                }
             }
 
         } catch (Exception e) {
@@ -131,6 +149,21 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
             if (uri.startsWith(skipEndpoint)) {
                 return true;
             }
+        }
+        return false;
+    }
+
+    private boolean shouldSkipWrapping(HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        for (String noWrapEndpoint : NO_WRAP_ENDPOINTS) {
+            if (uri.contains(noWrapEndpoint)) {
+                return true;
+            }
+        }
+        // Also check Accept header for SSE
+        String accept = request.getHeader("Accept");
+        if (accept != null && accept.contains("text/event-stream")) {
+            return true;
         }
         return false;
     }

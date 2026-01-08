@@ -128,13 +128,37 @@ export function useDeleteWebsite() {
 
   return useMutation({
     mutationFn: (id: string) => websiteApi.delete(id),
+    onMutate: async (id: string) => {
+      // Cancel any outgoing refetches to avoid race conditions
+      await queryClient.cancelQueries({ queryKey: websiteKeys.lists() });
+
+      // Snapshot the previous value for rollback
+      const previousWebsites = queryClient.getQueryData(websiteKeys.lists());
+
+      // Optimistically remove the website from the list
+      queryClient.setQueryData(websiteKeys.lists(), (old: unknown) => {
+        if (Array.isArray(old)) {
+          return old.filter((website: { id: string }) => website.id !== id);
+        }
+        return old;
+      });
+
+      return { previousWebsites };
+    },
+    onError: (error: Error, _id, context) => {
+      // Rollback to previous state on error
+      if (context?.previousWebsites) {
+        queryClient.setQueryData(websiteKeys.lists(), context.previousWebsites);
+      }
+      toast.error(error.message || 'Failed to delete website');
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: websiteKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: websiteKeys.count() });
       toast.success('Website deleted successfully');
     },
-    onError: (error: Error) => {
-      toast.error(error.message || 'Failed to delete website');
+    onSettled: () => {
+      // Always refetch to ensure we're in sync with server
+      queryClient.invalidateQueries({ queryKey: websiteKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: websiteKeys.count() });
     },
   });
 }

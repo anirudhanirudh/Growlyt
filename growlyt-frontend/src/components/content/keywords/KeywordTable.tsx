@@ -112,13 +112,13 @@ export function KeywordTable({
           comparison = a.keyword.localeCompare(b.keyword);
           break;
         case 'searchVolume':
-          comparison = a.searchVolume - b.searchVolume;
+          comparison = (a.searchVolume ?? 0) - (b.searchVolume ?? 0);
           break;
         case 'keywordDifficulty':
-          comparison = a.keywordDifficulty - b.keywordDifficulty;
+          comparison = (a.keywordDifficulty ?? 0) - (b.keywordDifficulty ?? 0);
           break;
         case 'cpc':
-          comparison = a.cpc - b.cpc;
+          comparison = (a.cpc ?? 0) - (b.cpc ?? 0);
           break;
         case 'serpPosition':
           comparison = (a.serpPosition || 101) - (b.serpPosition || 101);
@@ -343,7 +343,7 @@ export function KeywordTable({
                       <DifficultyMeter value={keyword.keywordDifficulty} size="sm" />
                     </TableCell>
                     <TableCell className="text-right font-medium tabular-nums">
-                      ${keyword.cpc.toFixed(2)}
+                      {keyword.cpc != null ? `$${keyword.cpc.toFixed(2)}` : '-'}
                     </TableCell>
                     <TableCell>
                       <IntentBadge intent={keyword.searchIntent} size="sm" />

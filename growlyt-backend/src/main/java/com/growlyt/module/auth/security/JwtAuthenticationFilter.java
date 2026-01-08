@@ -3,6 +3,7 @@ package com.growlyt.module.auth.security;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,12 +31,30 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final TokenBlacklistService tokenBlacklistService;
 
+    /**
+     * Don't filter async dispatches - the security context is already set from initial request.
+     */
+    @Override
+    protected boolean shouldNotFilterAsyncDispatch() {
+        return true;
+    }
+
+    /**
+     * Don't filter error dispatches.
+     */
+    @Override
+    protected boolean shouldNotFilterErrorDispatch() {
+        return true;
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
+        log.debug("JwtAuthenticationFilter processing: {} {}", request.getMethod(), request.getRequestURI());
         try {
             String token = extractToken(request);
+            log.debug("Token extracted: {}", token != null ? "yes (length=" + token.length() + ")" : "no");
 
             if (token != null) {
                 // Check if token is blacklisted
@@ -77,6 +96,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 JwtAuthenticationToken authentication = new JwtAuthenticationToken(
                         principal, token, principal.getAuthorities());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
+                log.debug("Authentication set for user: {} on {} {}", principal.getEmail(), request.getMethod(), request.getRequestURI());
 
                 // Add to MDC for logging
                 MDC.put("userId", userId.toString());
@@ -84,7 +104,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 MDC.put("email", email);
             }
 
+            log.debug("Passing request to filter chain for: {} {}", request.getMethod(), request.getRequestURI());
             filterChain.doFilter(request, response);
+            log.debug("Filter chain completed for: {} {} - response status: {}", request.getMethod(), request.getRequestURI(), response.getStatus());
 
         } catch (ExpiredJwtException e) {
             log.debug("JWT token expired: {}", e.getMessage());
