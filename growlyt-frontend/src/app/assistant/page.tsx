@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Send,
@@ -31,7 +31,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { useChat, useConversations, useConversationActions, useFeedback } from '@/hooks/assistant';
+import { useChat, useConversations, useConversation, useConversationActions, useFeedback } from '@/hooks/assistant';
 import { useAssistantStore } from '@/stores/assistantStore';
 import { ActionConfirmationModal } from '@/components/assistant/ActionConfirmationModal';
 import { SuggestionsPanel } from '@/components/assistant/SuggestionsPanel';
@@ -43,11 +43,17 @@ import ReactMarkdown from 'react-markdown';
  * AI Marketing Assistant Chat Interface
  */
 export default function AssistantPage() {
+  const [mounted, setMounted] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Prevent hydration mismatch
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const {
     sendMessage,
@@ -58,9 +64,15 @@ export default function AssistantPage() {
   } = useChat();
 
   const { data: conversationsData, isLoading: isLoadingConversations } = useConversations();
+  const { isLoading: isLoadingConversation } = useConversation(currentConversationId);
   const { deleteConversation, toggleStar, archiveConversation } = useConversationActions();
   const { submitFeedback } = useFeedback();
   const clearCurrentConversation = useAssistantStore((state) => state.clearCurrentConversation);
+
+  // Debug logging for streaming content
+  useEffect(() => {
+    console.log('[AssistantPage] isStreaming:', isStreaming, 'streamingContent:', streamingContent);
+  }, [isStreaming, streamingContent]);
 
   // Scroll to bottom on new messages
   useEffect(() => {
@@ -105,6 +117,18 @@ export default function AssistantPage() {
         c.title?.toLowerCase().includes(searchQuery.toLowerCase())
       )
     : conversations;
+
+  // Show loading skeleton until mounted to prevent hydration mismatch
+  if (!mounted) {
+    return (
+      <div className="flex h-[calc(100vh-64px)] bg-background">
+        <div className="w-[280px] border-r bg-muted/30" />
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-[calc(100vh-64px)] bg-background">
@@ -209,7 +233,11 @@ export default function AssistantPage() {
       <div className="flex-1 flex flex-col min-w-0">
         {/* Messages */}
         <div className="flex-1 overflow-auto p-4">
-          {currentMessages.length === 0 && !streamingContent ? (
+          {isLoadingConversation ? (
+            <div className="flex items-center justify-center h-full">
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+          ) : currentMessages.length === 0 && !streamingContent && !currentConversationId ? (
             <WelcomeScreen onSuggestionClick={(text) => {
               setInputValue(text);
               inputRef.current?.focus();

@@ -33,15 +33,22 @@ export const useAssistantStore = create<AssistantState>()(
       setCurrentConversation: (id: string | null) =>
         set({ currentConversationId: id, currentMessages: [], streamingContent: '' }),
 
+      setCurrentMessages: (messages: Message[]) =>
+        set({ currentMessages: messages }),
+
       addMessage: (message: Message) =>
         set((state) => ({
           currentMessages: [...state.currentMessages, message],
         })),
 
-      updateStreamingContent: (content: string) =>
-        set((state) => ({
-          streamingContent: state.streamingContent + content,
-        })),
+      updateStreamingContent: (content: string) => {
+        console.log('[Store] updateStreamingContent called with:', content);
+        set((state) => {
+          const newContent = state.streamingContent + content;
+          console.log('[Store] New streamingContent:', newContent);
+          return { streamingContent: newContent };
+        });
+      },
 
       setIsStreaming: (streaming: boolean) =>
         set({

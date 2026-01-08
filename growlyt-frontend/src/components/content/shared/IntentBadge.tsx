@@ -6,7 +6,7 @@ import { Info, ShoppingCart, CreditCard, Navigation } from 'lucide-react';
 import type { SearchIntent } from '@/types/content';
 
 interface IntentBadgeProps {
-  intent: SearchIntent;
+  intent: SearchIntent | null | undefined;
   showIcon?: boolean;
   size?: 'sm' | 'default';
 }
@@ -35,6 +35,19 @@ const intentConfig: Record<SearchIntent, { label: string; icon: typeof Info; cla
 };
 
 export function IntentBadge({ intent, showIcon = true, size = 'default' }: IntentBadgeProps) {
+  if (!intent) {
+    return (
+      <Badge
+        variant="secondary"
+        className={cn(
+          'bg-gray-100 text-gray-500 hover:bg-gray-100 gap-1',
+          size === 'sm' && 'text-xs px-1.5 py-0'
+        )}
+      >
+        Unknown
+      </Badge>
+    );
+  }
   const config = intentConfig[intent];
   const Icon = config.icon;
 

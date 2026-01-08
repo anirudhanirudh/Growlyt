@@ -59,7 +59,8 @@ export function formatRelativeTime(date: Date | string): string {
 /**
  * Format a number with abbreviations (e.g., 1.2K, 3.4M)
  */
-export function formatNumber(num: number, decimals = 1): string {
+export function formatNumber(num: number | null | undefined, decimals = 1): string {
+  if (num == null) return '0';
   if (num >= 1000000000) {
     return (num / 1000000000).toFixed(decimals) + 'B';
   }

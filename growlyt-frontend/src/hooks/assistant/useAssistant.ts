@@ -66,7 +66,7 @@ export function useChat() {
         return;
       }
 
-      // Add user message immediately
+      // Add user message immediately - use getState() to avoid stale closures
       const userMessage: Message = {
         id: `temp-${Date.now()}`,
         role: 'user',
@@ -74,8 +74,8 @@ export function useChat() {
         contentType: 'text',
         createdAt: new Date().toISOString(),
       };
-      addMessage(userMessage);
-      setIsStreaming(true);
+      useAssistantStore.getState().addMessage(userMessage);
+      useAssistantStore.getState().setIsStreaming(true);
 
       const request: ChatRequest = {
         conversationId: conversationId || currentConversationId || undefined,
@@ -83,28 +83,33 @@ export function useChat() {
         stream: true,
       };
 
-      // Use SSE streaming
+      // Use SSE streaming - access store directly in callbacks to avoid stale closures
       assistantApi.chatStream(orgId, request, {
         onStart: (event: SSEStartEvent) => {
-          setCurrentConversation(event.conversationId);
+          console.log('[useChat] onStart received:', event);
+          useAssistantStore.getState().setCurrentConversation(event.conversationId);
         },
         onChunk: (event: SSEChunkEvent) => {
-          updateStreamingContent(event.content);
+          console.log('[useChat] onChunk received:', event);
+          console.log('[useChat] event.content:', event.content);
+          useAssistantStore.getState().updateStreamingContent(event.content);
         },
         onComplete: (event: SSECompleteEvent) => {
-          setIsStreaming(false);
+          console.log('[useChat] onComplete received:', event);
+          const store = useAssistantStore.getState();
+          store.setIsStreaming(false);
 
           // Add assistant message
           const assistantMessage: Message = {
             id: event.messageId,
             role: 'assistant',
-            content: useAssistantStore.getState().streamingContent,
+            content: store.streamingContent,
             contentType: 'text',
             tokensUsed: event.tokensUsed,
             responseTimeMs: event.responseTimeMs,
             createdAt: new Date().toISOString(),
           };
-          addMessage(assistantMessage);
+          store.addMessage(assistantMessage);
 
           // Invalidate queries
           queryClient.invalidateQueries({ queryKey: assistantKeys.conversations(orgId) });
@@ -115,12 +120,13 @@ export function useChat() {
           }
         },
         onError: (event: SSEErrorEvent) => {
-          setIsStreaming(false);
+          console.log('[useChat] onError received:', event);
+          useAssistantStore.getState().setIsStreaming(false);
           toast.error(event.message || 'Failed to send message');
         },
       });
     },
-    [orgId, currentConversationId, addMessage, updateStreamingContent, setIsStreaming, setCurrentConversation, queryClient]
+    [orgId, currentConversationId, queryClient]
   );
 
   /**
@@ -199,8 +205,6 @@ export function useConversations(page = 0, size = 20) {
 export function useConversation(conversationId: string | null) {
   const organization = useAuthStore((state) => state.organization);
   const orgId = organization?.id;
-  const setCurrentConversation = useAssistantStore((state) => state.setCurrentConversation);
-  const addMessage = useAssistantStore((state) => state.addMessage);
 
   return useQuery({
     queryKey: assistantKeys.conversation(orgId || '', conversationId || ''),
@@ -208,8 +212,7 @@ export function useConversation(conversationId: string | null) {
       const conversation = await assistantApi.getConversation(orgId!, conversationId!);
       // Load messages into store
       if (conversation.messages) {
-        setCurrentConversation(conversationId!);
-        conversation.messages.forEach((msg) => addMessage(msg));
+        useAssistantStore.getState().setCurrentMessages(conversation.messages);
       }
       return conversation;
     },

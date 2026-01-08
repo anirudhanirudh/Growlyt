@@ -67,6 +67,8 @@ export const useUIStore = create<UIState>()(
         sidebarCollapsed: state.sidebarCollapsed,
         theme: state.theme,
       }),
+      // Skip hydration during SSR to avoid hydration mismatch
+      skipHydration: true,
     }
   )
 );

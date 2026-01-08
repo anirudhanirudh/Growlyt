@@ -15,6 +15,8 @@ import {
   Image,
   Users,
   Palette,
+  Globe,
+  AlertCircle,
 } from 'lucide-react';
 import {
   Dialog,
@@ -37,6 +39,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import { websiteApi } from '@/lib/api/website';
 import type { WebsiteType, WebsiteTheme, GenerationTask } from '@/types/models';
 
 interface GenerateWebsiteModalProps {
@@ -51,6 +54,7 @@ interface GenerateWebsiteModalProps {
 
 interface GenerationConfig {
   websiteType: WebsiteType;
+  subdomain: string;
   themeId?: string;
   generateImages: boolean;
   imageStyle: 'STOCK' | 'AI_GENERATED' | 'ILLUSTRATIONS';
@@ -58,7 +62,20 @@ interface GenerationConfig {
   testimonialCount: number;
 }
 
-type Step = 'type' | 'options' | 'generating';
+type Step = 'type' | 'subdomain' | 'options' | 'generating';
+
+// Subdomain validation helper
+const validateSubdomain = (value: string): string | null => {
+  if (!value) return 'Subdomain is required';
+  if (value.length < 3) return 'Minimum 3 characters required';
+  if (value.length > 63) return 'Maximum 63 characters allowed';
+  if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(value)) {
+    if (/[A-Z]/.test(value)) return 'Must be lowercase';
+    if (/^-/.test(value) || /-$/.test(value)) return 'Cannot start or end with hyphen';
+    return 'Only lowercase letters, numbers, and hyphens allowed';
+  }
+  return null;
+};
 
 export function GenerateWebsiteModal({
   open,
@@ -72,11 +89,18 @@ export function GenerateWebsiteModal({
   const [step, setStep] = React.useState<Step>('type');
   const [config, setConfig] = React.useState<GenerationConfig>({
     websiteType: 'COMPANY',
+    subdomain: '',
     generateImages: true,
     imageStyle: 'STOCK',
     generateTestimonials: true,
     testimonialCount: 5,
   });
+
+  // Subdomain validation state
+  const [subdomainError, setSubdomainError] = React.useState<string | null>(null);
+  const [isCheckingSubdomain, setIsCheckingSubdomain] = React.useState(false);
+  const [isSubdomainAvailable, setIsSubdomainAvailable] = React.useState<boolean | null>(null);
+  const checkTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
 
   // Reset step when modal opens
   React.useEffect(() => {
@@ -94,13 +118,53 @@ export function GenerateWebsiteModal({
 
   const handleSelectType = (type: WebsiteType) => {
     setConfig((prev) => ({ ...prev, websiteType: type }));
-    setStep('options');
+    setStep('subdomain');
   };
 
   const handleBack = () => {
-    if (step === 'options') {
+    if (step === 'subdomain') {
       setStep('type');
+    } else if (step === 'options') {
+      setStep('subdomain');
     }
+  };
+
+  // Subdomain change handler with debounced availability check
+  const handleSubdomainChange = (value: string) => {
+    const normalizedValue = value.toLowerCase().replace(/\s/g, '-');
+    setConfig((prev) => ({ ...prev, subdomain: normalizedValue }));
+    setIsSubdomainAvailable(null);
+
+    // Clear previous timeout
+    if (checkTimeoutRef.current) {
+      clearTimeout(checkTimeoutRef.current);
+    }
+
+    // Validate format first
+    const validationError = validateSubdomain(normalizedValue);
+    setSubdomainError(validationError);
+
+    // If format is valid, check availability
+    if (!validationError && normalizedValue.length >= 3) {
+      setIsCheckingSubdomain(true);
+      checkTimeoutRef.current = setTimeout(async () => {
+        try {
+          const result = await websiteApi.checkSubdomain(normalizedValue);
+          setIsSubdomainAvailable(result.available);
+          if (!result.available) {
+            setSubdomainError('This subdomain is already taken');
+          }
+        } catch {
+          setSubdomainError('Could not check availability');
+        } finally {
+          setIsCheckingSubdomain(false);
+        }
+      }, 500); // 500ms debounce
+    }
+  };
+
+  const canProceedToOptions = () => {
+    return config.subdomain.length >= 3 && !subdomainError && isSubdomainAvailable === true;
   };
 
   const handleGenerate = () => {
@@ -115,7 +179,12 @@ export function GenerateWebsiteModal({
     }
     onOpenChange(false);
     // Reset after close animation
-    setTimeout(() => setStep('type'), 300);
+    setTimeout(() => {
+      setStep('type');
+      setConfig((prev) => ({ ...prev, subdomain: '' }));
+      setSubdomainError(null);
+      setIsSubdomainAvailable(null);
+    }, 300);
   };
 
   return (
@@ -189,6 +258,105 @@ export function GenerateWebsiteModal({
                     </div>
                   </CardContent>
                 </Card>
+              </div>
+            </motion.div>
+          )}
+
+          {step === 'subdomain' && (
+            <motion.div
+              key="subdomain"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.2 }}
+            >
+              <DialogHeader className="mb-6">
+                <DialogTitle className="flex items-center gap-2 text-xl">
+                  <Globe className="h-5 w-5 text-primary" />
+                  Choose Your Subdomain
+                </DialogTitle>
+                <DialogDescription>
+                  Your website will be available at this address. You can add a custom domain later.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-6">
+                {/* Subdomain Input */}
+                <div className="space-y-3">
+                  <Label htmlFor="subdomain">Website Address</Label>
+                  <div className="flex items-center gap-0">
+                    <Input
+                      id="subdomain"
+                      value={config.subdomain}
+                      onChange={(e) => handleSubdomainChange(e.target.value)}
+                      placeholder="mycompany"
+                      className={cn(
+                        'rounded-r-none border-r-0 font-mono',
+                        subdomainError && 'border-red-500 focus-visible:ring-red-500',
+                        isSubdomainAvailable === true && 'border-green-500 focus-visible:ring-green-500'
+                      )}
+                    />
+                    <div className="flex items-center h-10 px-3 bg-muted border border-l-0 rounded-r-md text-sm text-muted-foreground">
+                      .growlyt.site
+                    </div>
+                  </div>
+
+                  {/* Status indicator */}
+                  <div className="flex items-center gap-2 text-sm">
+                    {isCheckingSubdomain ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                        <span className="text-muted-foreground">Checking availability...</span>
+                      </>
+                    ) : subdomainError ? (
+                      <>
+                        <AlertCircle className="h-4 w-4 text-red-500" />
+                        <span className="text-red-500">{subdomainError}</span>
+                      </>
+                    ) : isSubdomainAvailable === true ? (
+                      <>
+                        <CheckCircle2 className="h-4 w-4 text-green-500" />
+                        <span className="text-green-500">Available!</span>
+                      </>
+                    ) : config.subdomain.length > 0 && config.subdomain.length < 3 ? (
+                      <span className="text-muted-foreground">Enter at least 3 characters</span>
+                    ) : null}
+                  </div>
+
+                  {/* Preview URL */}
+                  {config.subdomain && !subdomainError && (
+                    <div className="p-3 bg-muted/50 rounded-lg">
+                      <p className="text-xs text-muted-foreground mb-1">Your website will be at:</p>
+                      <p className="font-mono text-sm text-primary">
+                        https://{config.subdomain}.growlyt.site
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Requirements */}
+                <div className="text-xs text-muted-foreground space-y-1">
+                  <p className="font-medium">Requirements:</p>
+                  <ul className="list-disc list-inside space-y-0.5">
+                    <li>3-63 characters</li>
+                    <li>Lowercase letters, numbers, and hyphens only</li>
+                    <li>Cannot start or end with a hyphen</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="flex justify-between mt-8">
+                <Button variant="outline" onClick={handleBack}>
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back
+                </Button>
+                <Button
+                  onClick={() => setStep('options')}
+                  disabled={!canProceedToOptions()}
+                >
+                  Next
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
               </div>
             </motion.div>
           )}

@@ -76,6 +76,7 @@ export const assistantApi = {
     // Note: EventSource doesn't support POST directly, so we use fetch with ReadableStream
     const url = `${API_BASE_URL}/api/v1/organizations/${orgId}/assistant/chat/stream`;
 
+    console.log('[SSE] Starting fetch to:', url);
     fetch(url, {
       method: 'POST',
       headers: {
@@ -85,6 +86,8 @@ export const assistantApi = {
       body: JSON.stringify(request),
     })
       .then((response) => {
+        console.log('[SSE] Response received, status:', response.status);
+        console.log('[SSE] Response headers:', response.headers.get('content-type'));
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
@@ -95,31 +98,64 @@ export const assistantApi = {
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
+        let currentEventType = '';
 
         function processChunk(chunk: string) {
+          console.log('[SSE] Raw chunk received:', JSON.stringify(chunk));
           buffer += chunk;
           const lines = buffer.split('\n');
           buffer = lines.pop() || '';
+          console.log('[SSE] Lines to process:', lines.length, 'Buffer remaining:', buffer.length);
 
           for (const line of lines) {
-            if (line.startsWith('event: ')) {
-              const eventType = line.slice(7).trim();
+            console.log('[SSE] Processing line:', JSON.stringify(line));
+            // Handle both "event:" and "event: " (with or without space)
+            if (line.startsWith('event:')) {
+              currentEventType = line.slice(6).trim();
+              console.log('[SSE] Set event type to:', currentEventType);
               continue;
             }
-            if (line.startsWith('data: ')) {
+            // Handle both "data:" and "data: " (with or without space)
+            if (line.startsWith('data:')) {
               try {
-                const data = JSON.parse(line.slice(6));
+                const jsonStr = line.slice(5).trim();
+                console.log('[SSE] Parsing JSON:', jsonStr);
+                const data = JSON.parse(jsonStr);
 
-                // Determine event type from data structure
-                if (data.conversationId && data.messageId && !data.tokensUsed) {
-                  callbacks.onStart?.(data as SSEStartEvent);
-                } else if (data.content !== undefined) {
-                  callbacks.onChunk?.(data as SSEChunkEvent);
-                } else if (data.tokensUsed !== undefined || data.responseTimeMs !== undefined) {
-                  callbacks.onComplete?.(data as SSECompleteEvent);
+                // Use the event type from the event: line
+                console.log('[SSE] Event type:', currentEventType, 'Data:', data);
+                switch (currentEventType) {
+                  case 'start':
+                    console.log('[SSE] Calling onStart');
+                    callbacks.onStart?.(data as SSEStartEvent);
+                    break;
+                  case 'chunk':
+                    console.log('[SSE] Calling onChunk with content:', data.content);
+                    callbacks.onChunk?.(data as SSEChunkEvent);
+                    break;
+                  case 'complete':
+                    console.log('[SSE] Calling onComplete');
+                    callbacks.onComplete?.(data as SSECompleteEvent);
+                    break;
+                  case 'error':
+                    console.log('[SSE] Calling onError');
+                    callbacks.onError?.(data as SSEErrorEvent);
+                    break;
+                  default:
+                    console.log('[SSE] Unknown event type, using fallback logic');
+                    // Fallback: determine event type from data structure
+                    if (data.conversationId && data.messageId && !data.tokensUsed && !data.content) {
+                      callbacks.onStart?.(data as SSEStartEvent);
+                    } else if (data.content !== undefined && !data.tokensUsed) {
+                      callbacks.onChunk?.(data as SSEChunkEvent);
+                    } else if (data.tokensUsed !== undefined || data.responseTimeMs !== undefined) {
+                      callbacks.onComplete?.(data as SSECompleteEvent);
+                    }
                 }
+                // Reset event type after processing
+                currentEventType = '';
               } catch (e) {
-                console.error('Error parsing SSE data:', e);
+                console.error('[SSE] Error parsing SSE data:', e, 'Line was:', line);
               }
             }
           }
@@ -127,17 +163,22 @@ export const assistantApi = {
 
         function readStream(): Promise<void> {
           return reader.read().then(({ done, value }) => {
+            console.log('[SSE] readStream called, done:', done, 'value length:', value?.length);
             if (done) {
+              console.log('[SSE] Stream done, processing remaining buffer:', buffer);
               if (buffer) {
                 processChunk(buffer);
               }
               return;
             }
-            processChunk(decoder.decode(value, { stream: true }));
+            const decoded = decoder.decode(value, { stream: true });
+            console.log('[SSE] Decoded value:', decoded);
+            processChunk(decoded);
             return readStream();
           });
         }
 
+        console.log('[SSE] Starting to read stream');
         return readStream();
       })
       .catch((error) => {

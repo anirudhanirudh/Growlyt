@@ -5,8 +5,10 @@ import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.Type;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.util.HashMap;
@@ -42,7 +44,8 @@ public class ContentGenerationTask {
     private Keyword targetKeyword;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "content_type")
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "content_type", columnDefinition = "content_type")
     private ContentType contentType;
 
     @Column(name = "target_word_count")
