@@ -77,4 +77,26 @@ public interface ContentBriefRepository extends JpaRepository<ContentBrief, UUID
            "AND b.status = 'APPROVED' " +
            "ORDER BY b.createdAt ASC")
     List<ContentBrief> findApprovedBriefsAwaitingContent(@Param("orgId") UUID organizationId);
+
+    // Find by external site ID
+    @Query("SELECT b FROM ContentBrief b WHERE b.organization.id = :orgId " +
+           "AND b.externalSiteId = :externalSiteId ORDER BY b.createdAt DESC")
+    List<ContentBrief> findByOrganizationIdAndExternalSiteId(
+            @Param("orgId") UUID organizationId,
+            @Param("externalSiteId") UUID externalSiteId);
+
+    // Find by external site with pagination
+    @Query("SELECT b FROM ContentBrief b WHERE b.organization.id = :orgId " +
+           "AND b.externalSiteId = :externalSiteId ORDER BY b.createdAt DESC")
+    Page<ContentBrief> findByOrganizationIdAndExternalSiteId(
+            @Param("orgId") UUID organizationId,
+            @Param("externalSiteId") UUID externalSiteId,
+            Pageable pageable);
+
+    // Count briefs for external site
+    @Query("SELECT COUNT(b) FROM ContentBrief b WHERE b.organization.id = :orgId " +
+           "AND b.externalSiteId = :externalSiteId")
+    long countByOrganizationIdAndExternalSiteId(
+            @Param("orgId") UUID organizationId,
+            @Param("externalSiteId") UUID externalSiteId);
 }

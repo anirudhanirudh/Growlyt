@@ -62,6 +62,8 @@ import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { useDashboard, useRefreshDashboard, useInsights, useDismissInsight, useActiveGoals, useAtRiskGoals } from '@/hooks/useAnalytics';
 import { useAnalyticsStore } from '@/stores/analyticsStore';
 import type { AiInsight, Goal } from '@/types/analytics';
+import { InlineSiteSelector } from '@/components/sites';
+import { useSelectedSite } from '@/lib/hooks/useSelectedSite';
 
 // Chart colors
 const CHART_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
@@ -242,6 +244,10 @@ export default function AnalyticsDashboardPage() {
   const dateRange = useAnalyticsStore((s) => s.dateRange);
   const setDateRange = useAnalyticsStore((s) => s.setDateRange);
 
+  const { selectedSiteId, selectedSite, setSelectedSite, isAllSites } = useSelectedSite({
+    showAllSitesOption: true,
+  });
+
   const [datePreset, setDatePreset] = useState('30d');
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
@@ -314,6 +320,11 @@ export default function AnalyticsDashboardPage() {
       tabs={<ModuleNav items={analyticsNavItems} />}
       actions={
         <div className="flex items-center gap-2">
+          <InlineSiteSelector
+            selectedSiteId={selectedSiteId}
+            onSiteChange={setSelectedSite}
+            showAllSitesOption={true}
+          />
           <Select value={datePreset} onValueChange={handleDatePresetChange}>
             <SelectTrigger className="w-40">
               <Calendar className="h-4 w-4 mr-2" />

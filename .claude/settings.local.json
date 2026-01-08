@@ -28,7 +28,9 @@
       "Bash(pandoc --version:*)",
       "Bash(brew install:*)",
       "Bash(pandoc:*)",
-      "Bash(/Applications/Google\\\\ Chrome.app/Contents/MacOS/Google\\\\ Chrome:*)"
+      "Bash(/Applications/Google\\\\ Chrome.app/Contents/MacOS/Google\\\\ Chrome:*)",
+      "Bash(./mvnw clean compile:*)",
+      "Bash(javac:*)"
     ]
   }
 }

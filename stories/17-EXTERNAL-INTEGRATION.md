@@ -3054,6 +3054,13 @@ GET  /wp-json/wp/v2/tags           - List tags
 - [x] Categories/tags synced
 - [x] Error handling for API failures
 
+**Implementation Files**:
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/cms/WordPressClient.java`
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/integration/CmsIntegrationService.java`
+
+**Test Files**:
+- `/growlyt-backend/src/test/java/com/growlyt/integration/external/CmsIntegrationServiceTest.java`
+
 ---
 
 ### INT-161: Wix Headless CMS Integration
@@ -3081,6 +3088,13 @@ POST /site-media/v1/files/upload    - Upload media
 - [x] Media uploaded
 - [x] Error handling
 
+**Implementation Files**:
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/cms/WixClient.java`
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/integration/CmsIntegrationService.java`
+
+**Test Files**:
+- `/growlyt-backend/src/test/java/com/growlyt/integration/external/CmsIntegrationServiceTest.java`
+
 ---
 
 ### INT-162: Shopify Content API Integration
@@ -3101,6 +3115,13 @@ POST /site-media/v1/files/upload    - Upload media
 - [x] Pages created
 - [x] GraphQL mutations work
 - [x] REST fallback for older stores
+
+**Implementation Files**:
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/cms/ShopifyClient.java`
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/integration/CmsIntegrationService.java`
+
+**Test Files**:
+- `/growlyt-backend/src/test/java/com/growlyt/integration/external/CmsIntegrationServiceTest.java`
 
 ---
 
@@ -3139,6 +3160,16 @@ pins:write
 - [x] Token refresh for all platforms
 - [x] Account stats retrieved
 
+**Implementation Files**:
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/integration/ExtendedSocialOAuthService.java`
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/social/YouTubeClient.java`
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/social/TikTokClient.java`
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/social/PinterestClient.java`
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/social/ThreadsClient.java`
+
+**Test Files**:
+- `/growlyt-backend/src/test/java/com/growlyt/integration/external/ExtendedSocialOAuthServiceTest.java`
+
 ---
 
 ### INT-164: External SEO Crawler Integration
@@ -3166,6 +3197,13 @@ GET https://www.googleapis.com/pagespeedonline/v5/runPagespeed
 - [x] PageSpeed API integrated
 - [x] Core Web Vitals retrieved
 - [x] Structured data detected
+
+**Implementation Files**:
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/integration/PageSpeedIntegrationService.java`
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/ExternalSeoCrawlerService.java`
+
+**Test Files**:
+- `/growlyt-backend/src/test/java/com/growlyt/integration/external/PageSpeedIntegrationServiceTest.java`
 
 ---
 
@@ -3203,6 +3241,11 @@ GrowlytForm.init({
 - [x] Domain validation enforced
 - [x] Callbacks work
 - [x] Mobile responsive
+
+**Implementation Files**:
+- `/growlyt-backend/src/main/resources/static/embed/growlyt-embed.js`
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/EmbedFormService.java`
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/controller/EmbedFormController.java`
 
 ---
 
@@ -3340,28 +3383,28 @@ All APIs follow the organization-scoped pattern: `/api/v1/organizations/{organiz
 
 ## Checklist
 
-- [ ] BE-340: External Integration Database Schema
-- [ ] BE-341: External Sites Management API
-- [ ] BE-342: CMS Connection API
-- [ ] BE-343: CMS Publishing API
-- [ ] BE-357: Custom Website Webhook Integration
-- [ ] BE-344: External SEO Crawler API
-- [ ] BE-345: Extended Social Platforms API
-- [ ] BE-346: Influencer Toolkit API
-- [ ] BE-347: Embeddable Forms API
-- [ ] FE-340: External Sites Dashboard
-- [ ] FE-341: CMS Connection Manager
-- [ ] FE-342: External SEO Audit
-- [ ] FE-343: Social Publishing Hub
-- [ ] FE-344: Influencer Toolkit
-- [ ] FE-345: Embed Form Builder
-- [ ] INT-160: WordPress REST API Integration
-- [ ] INT-161: Wix Headless CMS Integration
-- [ ] INT-162: Shopify Content API Integration
-- [ ] INT-163: Extended Social Platform OAuth
-- [ ] INT-164: External SEO Crawler Integration
-- [ ] INT-165: Embed Form JavaScript Widget
-- [ ] QA-160: External Integration Test Suite
+- [x] BE-340: External Integration Database Schema
+- [x] BE-341: External Sites Management API
+- [x] BE-342: CMS Connection API
+- [x] BE-343: CMS Publishing API
+- [x] BE-357: Custom Website Webhook Integration
+- [x] BE-344: External SEO Crawler API
+- [x] BE-345: Extended Social Platforms API
+- [x] BE-346: Influencer Toolkit API
+- [x] BE-347: Embeddable Forms API
+- [x] FE-340: External Sites Dashboard
+- [x] FE-341: CMS Connection Manager
+- [x] FE-342: External SEO Audit
+- [x] FE-343: Social Publishing Hub
+- [x] FE-344: Influencer Toolkit
+- [x] FE-345: Embed Form Builder
+- [x] INT-160: WordPress REST API Integration
+- [x] INT-161: Wix Headless CMS Integration
+- [x] INT-162: Shopify Content API Integration
+- [x] INT-163: Extended Social Platform OAuth
+- [x] INT-164: External SEO Crawler Integration
+- [x] INT-165: Embed Form JavaScript Widget
+- [x] QA-160: External Integration Test Suite
 
 ---
 
@@ -4876,17 +4919,26 @@ function SiteSelector({ selectedSiteId, onSiteChange, showAllSitesOption = true 
 **Goal**: Integration layer ensuring external sites properly connect to existing module services.
 
 **Acceptance Criteria**:
-- [ ] ContentGenerationService extended to support external site context
-- [ ] SeoHealthService extended to track external site health
-- [ ] LeadService extended with external site attribution
-- [ ] CompetitorService extended with external site domain context
-- [ ] ReportingService extended with external site data sources
+- [x] ContentGenerationService extended to support external site context
+- [x] SeoHealthService extended to track external site health
+- [x] LeadService extended with external site attribution
+- [x] CompetitorService extended with external site domain context
+- [x] ReportingService extended with external site data sources
 
 **Implementation Notes**:
 - Extend existing services rather than creating parallel implementations
 - Use external_site_id as context parameter throughout
 - Ensure audit logging includes external site context
 - GSC/GA4 OAuth follows existing IntegrationService patterns
+
+**Implementation Files**:
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/integration/ExternalFeatureIntegrationService.java`
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/integration/CmsIntegrationService.java`
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/integration/PageSpeedIntegrationService.java`
+- `/growlyt-backend/src/main/java/com/growlyt/module/external/service/integration/ExtendedSocialOAuthService.java`
+
+**Test Files**:
+- `/growlyt-backend/src/test/java/com/growlyt/integration/external/ExternalFeatureIntegrationServiceTest.java`
 
 ---
 
@@ -4993,45 +5045,45 @@ class ExternalSiteFeatureParityTest {
 ## Updated Story Checklist
 
 ### Core Stories (Original)
-- [ ] BE-340: External Integration Database Schema
-- [ ] BE-341: External Sites Management API
-- [ ] BE-342: CMS Connection API
-- [ ] BE-343: CMS Publishing API
-- [ ] BE-357: Custom Website Webhook Integration
-- [ ] BE-344: External SEO Crawler API
-- [ ] BE-345: Extended Social Platforms API
-- [ ] BE-346: Influencer Toolkit API
-- [ ] BE-347: Embeddable Forms API
-- [ ] FE-340: External Sites Dashboard
-- [ ] FE-341: CMS Connection Manager
-- [ ] FE-342: External SEO Audit
-- [ ] FE-343: Social Publishing Hub
-- [ ] FE-344: Influencer Toolkit
-- [ ] FE-345: Embed Form Builder
-- [ ] INT-160: WordPress REST API Integration
-- [ ] INT-161: Wix Headless CMS Integration
-- [ ] INT-162: Shopify Content API Integration
-- [ ] INT-163: Extended Social Platform OAuth
-- [ ] INT-164: External SEO Crawler Integration
-- [ ] INT-165: Embed Form JavaScript Widget
-- [ ] QA-160: External Integration Test Suite
+- [x] BE-340: External Integration Database Schema
+- [x] BE-341: External Sites Management API
+- [x] BE-342: CMS Connection API
+- [x] BE-343: CMS Publishing API
+- [x] BE-357: Custom Website Webhook Integration
+- [x] BE-344: External SEO Crawler API
+- [x] BE-345: Extended Social Platforms API
+- [x] BE-346: Influencer Toolkit API
+- [x] BE-347: Embeddable Forms API
+- [x] FE-340: External Sites Dashboard
+- [x] FE-341: CMS Connection Manager
+- [x] FE-342: External SEO Audit
+- [x] FE-343: Social Publishing Hub
+- [x] FE-344: Influencer Toolkit
+- [x] FE-345: Embed Form Builder
+- [x] INT-160: WordPress REST API Integration
+- [x] INT-161: Wix Headless CMS Integration
+- [x] INT-162: Shopify Content API Integration
+- [x] INT-163: Extended Social Platform OAuth
+- [x] INT-164: External SEO Crawler Integration
+- [x] INT-165: Embed Form JavaScript Widget
+- [x] QA-160: External Integration Test Suite
 
 ### Feature Parity Stories (Added for PRD Completeness)
-- [ ] BE-348: External Site Content Integration Service
-- [ ] BE-349: External Site Advanced SEO Service
-- [ ] BE-350: External Site Lead Management Integration
-- [ ] BE-351: External Site Competitor Analysis Integration
-- [ ] BE-352: External Site CRO Integration
-- [ ] BE-353: External Site Local SEO Integration
-- [ ] BE-354: External Site Reporting Integration
-- [ ] BE-355: External Site Social Distribution Integration
-- [ ] BE-356: Unified Site Abstraction Layer
-- [ ] FE-346: External Site Feature Parity Dashboard
-- [ ] FE-347: Unified Sites Dashboard
-- [ ] FE-348: Site Selector Component for Unified Feature Pages
-- [ ] FE-349: Update Existing Pages with Site Selector
-- [ ] INT-166: External Site Feature Integration Services
-- [ ] QA-161: Feature Parity Verification Test Suite
+- [x] BE-348: External Site Content Integration Service
+- [x] BE-349: External Site Advanced SEO Service
+- [x] BE-350: External Site Lead Management Integration
+- [x] BE-351: External Site Competitor Analysis Integration
+- [x] BE-352: External Site CRO Integration
+- [x] BE-353: External Site Local SEO Integration
+- [x] BE-354: External Site Reporting Integration
+- [x] BE-355: External Site Social Distribution Integration
+- [x] BE-356: Unified Site Abstraction Layer
+- [x] FE-346: External Site Feature Parity Dashboard
+- [x] FE-347: Unified Sites Dashboard
+- [x] FE-348: Site Selector Component for Unified Feature Pages
+- [x] FE-349: Update Existing Pages with Site Selector
+- [x] INT-166: External Site Feature Integration Services
+- [x] QA-161: Feature Parity Verification Test Suite
 
 ---
 

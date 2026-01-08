@@ -33,6 +33,8 @@ import { useDistributionDashboard, useSocialAccountsSummary, useUpcomingPosts } 
 import { formatNumber, cn } from '@/lib/utils';
 import { PageLayout } from '@/components/layouts/page-layout';
 import Link from 'next/link';
+import { InlineSiteSelector } from '@/components/sites';
+import { useSelectedSite } from '@/lib/hooks/useSelectedSite';
 
 const quickActions = [
   {
@@ -132,6 +134,10 @@ const platformColors: Record<string, string> = {
 };
 
 export default function DistributionDashboardPage() {
+  const { selectedSiteId, selectedSite, setSelectedSite, isAllSites } = useSelectedSite({
+    showAllSitesOption: true,
+  });
+
   const { data: dashboard, isLoading: isLoadingDashboard } = useDistributionDashboard();
   const { data: accountsSummary, isLoading: isLoadingAccounts } = useSocialAccountsSummary();
   const { data: upcomingPosts, isLoading: isLoadingPosts } = useUpcomingPosts(5);
@@ -141,7 +147,12 @@ export default function DistributionDashboardPage() {
       title="Distribution Hub"
       description="Distribute your content across social media, email, and syndication channels"
       actions={
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
+          <InlineSiteSelector
+            selectedSiteId={selectedSiteId}
+            onSiteChange={setSelectedSite}
+            showAllSitesOption={true}
+          />
           <Button variant="outline" asChild>
             <Link href="/distribution/accounts">
               <Users className="mr-2 h-4 w-4" />
