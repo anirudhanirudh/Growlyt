@@ -104,7 +104,7 @@ const navigation: NavGroup[] = [
   {
     items: [
       { title: 'Dashboard', href: '/dashboard', icon: Home },
-      { title: 'Websites', href: '/websites', icon: Globe },
+      { title: 'Sites', href: '/sites', icon: Globe },
       { title: 'Content', href: '/content', icon: FileText },
       { title: 'SEO', href: '/seo', icon: Search },
       { title: 'CRO Engine', href: '/cro', icon: Zap },

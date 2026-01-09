@@ -364,6 +364,77 @@ public class KeywordService {
     }
 
     /**
+     * Perform keyword research for a specific domain (for external sites).
+     */
+    @Transactional
+    public KeywordResearchResponse researchKeywords(UUID organizationId, String seedKeyword, String locale, int limit) {
+        log.info("Performing keyword research for org {} with seed: {} (locale: {}, limit: {})",
+                organizationId, seedKeyword, locale, limit);
+
+        KeywordResearchRequest request = new KeywordResearchRequest();
+        request.setSeedKeywords(List.of(seedKeyword));
+        // Parse locale to language (e.g., "en-US" -> "en")
+        String language = locale != null && locale.contains("-") ? locale.split("-")[0] : locale;
+        request.setLanguage(language);
+        request.setMaxKeywords(limit);
+
+        return startKeywordResearch(organizationId, request);
+    }
+
+    /**
+     * Get keyword clusters for an organization.
+     */
+    @Transactional(readOnly = true)
+    public List<KeywordClusterResponse> getClusters(UUID organizationId) {
+        log.info("Getting keyword clusters for organization: {}", organizationId);
+
+        List<KeywordCluster> clusters = clusterRepository.findByOrganizationIdOrderByTotalSearchVolumeDesc(organizationId);
+
+        return clusters.stream()
+                .map(c -> {
+                    // Build keyword summaries
+                    List<KeywordClusterResponse.KeywordSummary> keywordSummaries = c.getKeywords() != null ?
+                            c.getKeywords().stream()
+                                    .map(k -> KeywordClusterResponse.KeywordSummary.builder()
+                                            .id(k.getId())
+                                            .keyword(k.getKeyword())
+                                            .searchVolume(k.getSearchVolume())
+                                            .keywordDifficulty(k.getKeywordDifficulty())
+                                            .hasContent(false)
+                                            .build())
+                                    .toList() :
+                            Collections.emptyList();
+
+                    // Build metrics
+                    KeywordClusterResponse.ClusterMetrics metrics = KeywordClusterResponse.ClusterMetrics.builder()
+                            .totalSearchVolume(c.getTotalSearchVolume())
+                            .averageDifficulty(c.getAverageDifficulty())
+                            .keywordCount(keywordSummaries.size())
+                            .contentCoverage(0)
+                            .articlesPublished(0)
+                            .articlesInProgress(0)
+                            .build();
+
+                    return KeywordClusterResponse.builder()
+                            .id(c.getId())
+                            .name(c.getName())
+                            .pillarKeyword(c.getPillarKeyword() != null ?
+                                    KeywordClusterResponse.KeywordSummary.builder()
+                                            .id(c.getPillarKeyword().getId())
+                                            .keyword(c.getPillarKeyword().getKeyword())
+                                            .searchVolume(c.getPillarKeyword().getSearchVolume())
+                                            .keywordDifficulty(c.getPillarKeyword().getKeywordDifficulty())
+                                            .build() : null)
+                            .keywords(keywordSummaries)
+                            .metrics(metrics)
+                            .createdAt(c.getCreatedAt())
+                            .updatedAt(c.getUpdatedAt())
+                            .build();
+                })
+                .toList();
+    }
+
+    /**
      * Internal class to track research task state.
      */
     @lombok.Data

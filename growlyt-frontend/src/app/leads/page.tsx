@@ -20,6 +20,8 @@ import {
   Target,
   Activity,
   CheckCircle2,
+  Code,
+  Globe,
 } from 'lucide-react';
 import { useLeadStatsWithSeedData, useLeadsWithSeedData } from '@/hooks/useLeadsWithSeedData';
 import { formatNumber, formatDistanceToNow } from '@/lib/utils';
@@ -27,6 +29,8 @@ import Link from 'next/link';
 import { AlertTriangle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import type { LeadListItem, LeadTemperature } from '@/types/lead';
+import { InlineSiteSelector, HostingTypeBadge } from '@/components/sites';
+import { useSelectedSite } from '@/lib/hooks/useSelectedSite';
 
 const quickActions = [
   {
@@ -51,10 +55,10 @@ const quickActions = [
     color: 'bg-gradient-to-br from-emerald-500 to-teal-600',
   },
   {
-    name: 'Email Template',
-    description: 'Design email templates',
-    href: '/leads/templates/new',
-    icon: Mail,
+    name: 'Embed Forms',
+    description: 'Lead capture for external sites',
+    href: '/leads/embed-forms',
+    icon: Code,
     color: 'bg-gradient-to-br from-amber-500 to-orange-600',
   },
 ];
@@ -71,6 +75,12 @@ const leadSections = [
     description: 'Create and manage lead capture forms',
     href: '/leads/forms',
     icon: FormInput,
+  },
+  {
+    name: 'Embed Forms',
+    description: 'Lead capture forms for external websites',
+    href: '/leads/embed-forms',
+    icon: Code,
   },
   {
     name: 'Nurture Sequences',
@@ -140,8 +150,18 @@ function RecentLeadItem({ lead }: { lead: LeadListItem }) {
 }
 
 export default function LeadsDashboardPage() {
+  const { selectedSiteId, selectedSite, setSelectedSite, isAllSites } = useSelectedSite({
+    showAllSitesOption: true,
+  });
+
   const { data: statsResult, isLoading: isLoadingStats } = useLeadStatsWithSeedData();
-  const { data: recentLeadsResult, isLoading: isLoadingLeads } = useLeadsWithSeedData({ size: 5, sort: 'createdAt', direction: 'desc' });
+  const { data: recentLeadsResult, isLoading: isLoadingLeads } = useLeadsWithSeedData({
+    size: 5,
+    sort: 'createdAt',
+    direction: 'desc',
+    // When a site is selected, filter leads by source site (requires backend support)
+    // sourceSiteId: selectedSiteId || undefined,
+  });
   const stats = statsResult?.data;
   const recentLeads = recentLeadsResult?.data?.content || [];
   const isFromSeedData = statsResult?.isFromSeedData || recentLeadsResult?.isFromSeedData;
@@ -151,12 +171,19 @@ export default function LeadsDashboardPage() {
       title="Lead Management"
       description="Capture, nurture, and convert leads with automated workflows"
       actions={
-        <Link href="/leads/all?action=create">
-          <Button className="gap-2">
-            <UserPlus className="h-4 w-4" />
-            Add Lead
-          </Button>
-        </Link>
+        <div className="flex items-center gap-3">
+          <InlineSiteSelector
+            selectedSiteId={selectedSiteId}
+            onSiteChange={setSelectedSite}
+            showAllSitesOption={true}
+          />
+          <Link href="/leads/all?action=create">
+            <Button className="gap-2">
+              <UserPlus className="h-4 w-4" />
+              Add Lead
+            </Button>
+          </Link>
+        </div>
       }
     >
       {/* Seed Data Indicator */}

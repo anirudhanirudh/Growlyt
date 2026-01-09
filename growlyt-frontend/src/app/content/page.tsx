@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { useArticleStats } from '@/hooks/useContent';
 import Link from 'next/link';
+import { InlineSiteSelector } from '@/components/sites';
+import { useSelectedSite } from '@/lib/hooks/useSelectedSite';
 
 const quickActions = [
   {
@@ -98,6 +100,10 @@ const contentSections = [
 ];
 
 export default function ContentDashboardPage() {
+  const { selectedSiteId, selectedSite, setSelectedSite, isAllSites } = useSelectedSite({
+    showAllSitesOption: true,
+  });
+
   const { data: stats, isLoading: isLoadingStats } = useArticleStats();
 
   return (
@@ -105,10 +111,17 @@ export default function ContentDashboardPage() {
       title="Content Hub"
       description="Create, manage, and optimize your content for maximum impact"
       actions={
-        <Button onClick={() => window.location.href = '/content/create'} className="gap-2">
-          <Sparkles className="h-4 w-4" />
-          Generate Content
-        </Button>
+        <div className="flex items-center gap-3">
+          <InlineSiteSelector
+            selectedSiteId={selectedSiteId}
+            onSiteChange={setSelectedSite}
+            showAllSitesOption={true}
+          />
+          <Button onClick={() => window.location.href = '/content/create'} className="gap-2">
+            <Sparkles className="h-4 w-4" />
+            Generate Content
+          </Button>
+        </div>
       }
     >
       {/* Stats Overview */}

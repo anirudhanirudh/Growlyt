@@ -37,6 +37,17 @@ public class ContentBrief {
     @JoinColumn(name = "organization_id", nullable = false)
     private Organization organization;
 
+    // Direct organization ID for queries without join
+    @Column(name = "organization_id", insertable = false, updatable = false)
+    private UUID organizationId;
+
+    // External site reference for external site content briefs
+    @Column(name = "external_site_id")
+    private UUID externalSiteId;
+
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
+
     @Column(nullable = false, length = 500)
     private String title;
 
