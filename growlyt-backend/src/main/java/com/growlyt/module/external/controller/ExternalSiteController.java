@@ -27,7 +27,7 @@ import java.util.UUID;
  * Handles registration, management, and verification of external websites.
  */
 @RestController
-@RequestMapping("/api/v1/organizations/{organizationId}/external/sites")
+@RequestMapping("/api/v1/organizations/{organizationId}/external-sites")
 @RequiredArgsConstructor
 @Tag(name = "External Sites", description = "External website registration and management")
 public class ExternalSiteController {

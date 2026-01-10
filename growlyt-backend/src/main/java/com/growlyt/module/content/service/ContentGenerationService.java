@@ -1,5 +1,6 @@
 package com.growlyt.module.content.service;
 
+import com.growlyt.common.ai.AiService;
 import com.growlyt.module.content.dto.*;
 import com.growlyt.module.content.entity.*;
 import com.growlyt.module.content.mapper.ArticleMapper;
@@ -8,10 +9,15 @@ import com.growlyt.module.organization.entity.Organization;
 import com.growlyt.module.organization.repository.OrganizationRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Instant;
 import java.util.*;
@@ -29,6 +35,14 @@ public class ContentGenerationService {
     private final KeywordRepository keywordRepository;
     private final ArticleMapper articleMapper;
     private final SEOAnalysisService seoAnalysisService;
+    private final AiService aiService;
+
+    // Self-injection for @Async proxy to work
+    @Setter(onMethod_ = {@Autowired, @Lazy})
+    private ContentGenerationService self;
+
+    // Max tokens for article generation (16K allows for ~4000 words output)
+    private static final int ARTICLE_GENERATION_MAX_TOKENS = 16000;
 
     @Transactional
     public GenerationStatusResponse startGeneration(UUID organizationId, GenerateArticleRequest request) {
@@ -85,8 +99,8 @@ public class ContentGenerationService {
 
         task = taskRepository.save(task);
 
-        // Start async generation
-        processGenerationAsync(task.getId());
+        // Start async generation via self-proxy for @Async to work
+        self.processGenerationAsync(task.getId());
 
         return GenerationStatusResponse.builder()
                 .taskId(task.getId())
@@ -96,8 +110,365 @@ public class ContentGenerationService {
                 .build();
     }
 
-    @Async
+    /**
+     * Start article generation from a topic using AI.
+     * This is the main entry point for topic-based AI article generation.
+     */
     @Transactional
+    public GenerationStatusResponse startTopicGeneration(UUID organizationId, TopicGenerateArticleRequest request) {
+        Organization organization = organizationRepository.findById(organizationId)
+                .orElseThrow(() -> new EntityNotFoundException("Organization not found: " + organizationId));
+
+        // Build options map from request
+        Map<String, Object> options = new HashMap<>();
+        options.put("topic", request.getTopic());
+        options.put("includeImages", request.getIncludeImages());
+        options.put("imageStyle", request.getImageStyle());
+        options.put("generateImagesImmediately", request.getGenerateImagesImmediately());
+        options.put("includeFaq", request.getIncludeFaq());
+        options.put("faqCount", request.getFaqCount());
+        options.put("includeStats", request.getIncludeStats());
+        options.put("citeSources", request.getCiteSources());
+
+        // Create generation task
+        ContentGenerationTask task = ContentGenerationTask.builder()
+                .organization(organization)
+                .contentType(request.getContentType() != null ? request.getContentType() : ContentType.BLOG_POST)
+                .tone(request.getTone() != null ? request.getTone() : "professional")
+                .targetWordCount(Math.max(3000, request.getTargetWordCount() != null ? request.getTargetWordCount() : 3000))
+                .options(options)
+                .status(ContentGenerationTask.STATUS_PENDING)
+                .progress(0)
+                .build();
+
+        task = taskRepository.save(task);
+
+        // Start async generation AFTER transaction commits (to avoid race condition)
+        final UUID taskId = task.getId();
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                log.info("Transaction committed, starting async generation for taskId: {}", taskId);
+                self.processTopicGenerationAsync(taskId);
+            }
+        });
+
+        return GenerationStatusResponse.builder()
+                .taskId(task.getId())
+                .status("PROCESSING")
+                .message("AI article generation started. This may take 2-3 minutes for comprehensive content.")
+                .progress(0)
+                .build();
+    }
+
+    /**
+     * Async processing of topic-based AI article generation.
+     * Note: @Transactional removed - async methods run in separate thread,
+     * transactions are managed per-operation internally.
+     */
+    @Async
+    public void processTopicGenerationAsync(UUID taskId) {
+        log.info("=== ASYNC TOPIC GENERATION STARTED for taskId: {} ===", taskId);
+
+        ContentGenerationTask task = null;
+        try {
+            task = taskRepository.findById(taskId).orElse(null);
+            if (task == null) {
+                log.error("Task not found for ID: {}", taskId);
+                return;
+            }
+            log.info("Task loaded successfully, status: {}", task.getStatus());
+
+            task.start();
+            taskRepository.save(task);
+            log.info("Task started and saved, status: {}", task.getStatus());
+
+            String topic = (String) task.getOptions().get("topic");
+            log.info("Starting AI article generation for topic: {}", topic);
+
+            // Step 1: Analyzing topic
+            task.updateProgress(10, "Analyzing topic and planning structure");
+            taskRepository.save(task);
+
+            // Step 2: Generate article via AI
+            task.updateProgress(25, "Generating article outline");
+            taskRepository.save(task);
+
+            AiArticleResponse aiResponse = generateArticleWithAI(topic, task);
+
+            if (aiResponse == null) {
+                // Fallback to template-based generation if AI fails
+                log.warn("AI generation failed, falling back to template-based generation");
+                task.updateProgress(40, "Using template-based generation (AI unavailable)");
+                taskRepository.save(task);
+                processGenerationAsync(taskId);
+                return;
+            }
+
+            task.updateProgress(60, "Building article from AI response");
+            taskRepository.save(task);
+
+            // Step 3: Build article from AI response
+            Article article = buildArticleFromAiResponse(task, aiResponse);
+
+            task.updateProgress(80, "Analyzing SEO");
+            taskRepository.save(task);
+
+            // Step 4: Run SEO analysis
+            try {
+                SEOAnalysisResponse analysis = seoAnalysisService.analyzeContent(
+                        article.getContent(),
+                        article.getTitle(),
+                        article.getMetaTitle(),
+                        article.getMetaDescription(),
+                        aiResponse.getFocusKeyphrase()
+                );
+                article.setSeoScore(analysis.getOverallScore());
+            } catch (Exception e) {
+                log.warn("SEO analysis failed for generated article", e);
+            }
+
+            task.updateProgress(90, "Saving article");
+            article = articleRepository.save(article);
+
+            // Create initial version
+            ArticleVersion version = ArticleVersion.builder()
+                    .article(article)
+                    .version(1)
+                    .title(article.getTitle())
+                    .content(article.getContent())
+                    .changeSummary("AI-generated from topic: " + topic)
+                    .build();
+            versionRepository.save(version);
+
+            // Complete task
+            task.complete(article);
+            taskRepository.save(task);
+
+            log.info("AI article generation completed for task {}: article {} with {} words",
+                    taskId, article.getId(), article.getWordCount());
+
+        } catch (Exception e) {
+            log.error("AI article generation failed for task {}: {}", taskId, e.getMessage(), e);
+            if (task != null) {
+                task.fail(e.getMessage() != null ? e.getMessage() : "Unknown error: " + e.getClass().getSimpleName());
+                taskRepository.save(task);
+            }
+        }
+    }
+
+    /**
+     * Generate article content using AI service.
+     */
+    private AiArticleResponse generateArticleWithAI(String topic, ContentGenerationTask task) {
+        log.info("=== generateArticleWithAI called for topic: {} ===", topic);
+
+        if (!aiService.isAvailable()) {
+            log.warn("AI service is not available - check API key configuration");
+            return null;
+        }
+        log.info("AI service is available, building prompts...");
+
+        String systemPrompt = buildSystemPrompt(task);
+        String userPrompt = buildUserPrompt(topic, task);
+
+        log.info("Calling OpenAI API with max_tokens={} (this may take 90-180 seconds)...", ARTICLE_GENERATION_MAX_TOKENS);
+        long startTime = System.currentTimeMillis();
+
+        try {
+            AiArticleResponse response = aiService.completeAsJson(
+                    systemPrompt,
+                    userPrompt,
+                    AiArticleResponse.class,
+                    ARTICLE_GENERATION_MAX_TOKENS
+            );
+
+            long elapsed = System.currentTimeMillis() - startTime;
+            if (response != null) {
+                log.info("AI generated article with {} sections in {}ms",
+                        response.getSections() != null ? response.getSections().size() : 0, elapsed);
+            } else {
+                log.warn("AI returned null response after {}ms", elapsed);
+            }
+
+            return response;
+        } catch (Exception e) {
+            long elapsed = System.currentTimeMillis() - startTime;
+            log.error("OpenAI API call failed after {}ms: {}", elapsed, e.getMessage(), e);
+            return null;
+        }
+    }
+
+    /**
+     * Build system prompt for AI article generation.
+     */
+    private String buildSystemPrompt(ContentGenerationTask task) {
+        String tone = task.getTone() != null ? task.getTone() : "professional";
+        int targetWordCount = task.getTargetWordCount() != null ? task.getTargetWordCount() : 3000;
+
+        return """
+            You are an expert SEO content writer and strategist. Generate comprehensive, high-quality articles that rank well in search engines and provide genuine value to readers.
+
+            CRITICAL REQUIREMENTS:
+            1. WORD COUNT: Generate at least %d words of substantive content. Each H2 section should be 400-600 words.
+            2. STRUCTURE: Use a compelling H1 title, 6-10 H2 sections, and H3 subsections where appropriate.
+            3. SEO: Include focus keyphrase naturally in title, first paragraph, at least 2 H2 headings, and conclusion.
+            4. QUALITY: Provide actionable advice, specific examples, and statistics where appropriate.
+            5. IMAGE PROMPTS: For each section, provide a detailed DALL-E image prompt describing subject, style, composition, and mood.
+
+            TONE: %s
+            - professional: formal, business-appropriate, expert voice
+            - casual: friendly, approachable, conversational
+            - technical: detailed, precise, jargon-appropriate for experts
+            - conversational: like talking to a friend, relatable
+            - authoritative: confident, decisive, thought-leader voice
+
+            OUTPUT FORMAT: Return ONLY valid JSON matching this structure (no markdown, no explanation):
+            {
+              "title": "SEO-optimized article title with focus keyphrase",
+              "focusKeyphrase": "main keyword phrase for SEO",
+              "metaTitle": "SEO title under 60 characters",
+              "metaDescription": "Meta description 150-160 characters",
+              "excerpt": "Article summary 150-300 characters",
+              "sections": [
+                {
+                  "headingLevel": "H2",
+                  "heading": "Section heading with keyword variation",
+                  "content": "<p>Full section content in HTML...</p>",
+                  "imagePrompt": "Detailed DALL-E prompt: [describe scene, style, composition, mood, colors]",
+                  "suggestedImageAlt": "Descriptive alt text"
+                }
+              ],
+              "faq": [
+                {"question": "Question?", "answer": "Answer..."}
+              ],
+              "tags": ["tag1", "tag2"],
+              "category": "suggested category"
+            }
+            """.formatted(targetWordCount, tone);
+    }
+
+    /**
+     * Build user prompt for AI article generation.
+     */
+    private String buildUserPrompt(String topic, ContentGenerationTask task) {
+        Boolean includeFaq = (Boolean) task.getOptions().getOrDefault("includeFaq", true);
+        Integer faqCount = (Integer) task.getOptions().getOrDefault("faqCount", 5);
+        Boolean includeStats = (Boolean) task.getOptions().getOrDefault("includeStats", true);
+        Boolean citeSources = (Boolean) task.getOptions().getOrDefault("citeSources", true);
+        String imageStyle = (String) task.getOptions().getOrDefault("imageStyle", "AI_GENERATED");
+        int targetWordCount = task.getTargetWordCount() != null ? task.getTargetWordCount() : 3000;
+
+        return """
+            Generate a comprehensive SEO-optimized article about: "%s"
+
+            Requirements:
+            - Content Type: %s
+            - Minimum Word Count: %d words (IMPORTANT: content must be at least this long)
+            - Include FAQ Section: %s (generate %d questions if true)
+            - Include Statistics: %s
+            - Cite Sources: %s
+            - Image Style for prompts: %s (describe images in this style)
+
+            Remember:
+            - Each section should be 400-600 words minimum
+            - Include practical, actionable advice
+            - Use real-world examples where appropriate
+            - Make content engaging and valuable to readers
+            - Optimize for search intent behind the topic
+            """.formatted(
+                topic,
+                task.getContentType() != null ? task.getContentType().name() : "BLOG_POST",
+                targetWordCount,
+                includeFaq,
+                faqCount,
+                includeStats,
+                citeSources,
+                imageStyle
+        );
+    }
+
+    /**
+     * Build Article entity from AI response.
+     */
+    private Article buildArticleFromAiResponse(ContentGenerationTask task, AiArticleResponse aiResponse) {
+        StringBuilder fullContent = new StringBuilder();
+        List<Article.ArticleSection> sections = new ArrayList<>();
+        Map<String, String> imagePrompts = new HashMap<>();
+
+        // Build HTML content from sections
+        int order = 0;
+        if (aiResponse.getSections() != null) {
+            for (AiArticleResponse.Section section : aiResponse.getSections()) {
+                String sectionId = UUID.randomUUID().toString();
+                String headingTag = section.getHeadingLevel() != null ?
+                        section.getHeadingLevel().toLowerCase() : "h2";
+
+                // Add heading and content to full HTML
+                fullContent.append("<").append(headingTag).append(">")
+                        .append(escapeHtml(section.getHeading()))
+                        .append("</").append(headingTag).append(">\n\n");
+                fullContent.append(section.getContent()).append("\n\n");
+
+                // Create section object
+                int sectionWordCount = countWords(section.getContent());
+                sections.add(Article.ArticleSection.builder()
+                        .id(sectionId)
+                        .headingLevel(section.getHeadingLevel())
+                        .heading(section.getHeading())
+                        .content(section.getContent())
+                        .imagePrompt(section.getImagePrompt())
+                        .wordCount(sectionWordCount)
+                        .order(order++)
+                        .build());
+
+                // Store image prompt mapping
+                if (section.getImagePrompt() != null && !section.getImagePrompt().isBlank()) {
+                    imagePrompts.put(sectionId, section.getImagePrompt());
+                }
+            }
+        }
+
+        // Add FAQ section if present
+        if (aiResponse.getFaq() != null && !aiResponse.getFaq().isEmpty()) {
+            fullContent.append("<h2>Frequently Asked Questions</h2>\n\n");
+            fullContent.append("<div class=\"faq-section\">\n");
+            for (AiArticleResponse.FaqItem faq : aiResponse.getFaq()) {
+                fullContent.append("<div class=\"faq-item\">\n")
+                        .append("<h3>").append(escapeHtml(faq.getQuestion())).append("</h3>\n")
+                        .append("<p>").append(faq.getAnswer()).append("</p>\n")
+                        .append("</div>\n");
+            }
+            fullContent.append("</div>\n\n");
+        }
+
+        String content = fullContent.toString();
+        int wordCount = countWords(content);
+
+        return Article.builder()
+                .organization(task.getOrganization())
+                .title(aiResponse.getTitle())
+                .slug(generateSlug(aiResponse.getTitle()))
+                .excerpt(aiResponse.getExcerpt())
+                .content(content)
+                .contentType(task.getContentType())
+                .status(ContentStatus.DRAFT)
+                .wordCount(wordCount)
+                .readingTimeMinutes(Math.max(1, wordCount / 200))
+                .metaTitle(aiResponse.getMetaTitle())
+                .metaDescription(aiResponse.getMetaDescription())
+                .focusKeyphrase(aiResponse.getFocusKeyphrase())
+                .sections(sections)
+                .imagePrompts(imagePrompts)
+                .tags(aiResponse.getTags() != null ? aiResponse.getTags() : new ArrayList<>())
+                .category(aiResponse.getCategory())
+                .aiGenerated(true)
+                .aiModel(aiService.isAvailable() ? "ai-generated" : "template")
+                .version(1)
+                .build();
+    }
+
+    @Async
     public void processGenerationAsync(UUID taskId) {
         ContentGenerationTask task = taskRepository.findById(taskId).orElse(null);
         if (task == null) return;

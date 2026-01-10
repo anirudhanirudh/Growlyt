@@ -22,6 +22,7 @@ import {
   type CreateArticleRequest,
   type UpdateArticleRequest,
   type GenerateArticleRequest,
+  type TopicGenerateArticleRequest,
   type CreateCalendarEntryRequest,
   type UpdateCalendarEntryRequest,
   type ApplyRefreshRequest,
@@ -449,6 +450,53 @@ export function useDeleteBrief() {
 // Article Hooks
 // ============================================
 
+/**
+ * Transform API response to flatten nested objects into the Article type expected by frontend.
+ * Backend returns: { seo: { metaTitle, ... }, scores: { seoScore, ... }, ... }
+ * Frontend expects: { metaTitle, seoScore, ... } (flat structure)
+ */
+function transformArticleResponse(apiResponse: any): any {
+  if (!apiResponse) return apiResponse;
+
+  return {
+    ...apiResponse,
+    // Flatten SEO fields
+    metaTitle: apiResponse.seo?.metaTitle ?? apiResponse.metaTitle,
+    metaDescription: apiResponse.seo?.metaDescription ?? apiResponse.metaDescription,
+    focusKeyphrase: apiResponse.seo?.focusKeyphrase ?? apiResponse.focusKeyphrase,
+    targetKeyword: apiResponse.seo?.targetKeyword ?? apiResponse.targetKeyword,
+    // Flatten scores
+    seoScore: apiResponse.scores?.seoScore ?? apiResponse.seoScore ?? 0,
+    readabilityScore: apiResponse.scores?.readabilityScore ?? apiResponse.readabilityScore ?? 0,
+    contentScore: apiResponse.scores?.contentScore ?? apiResponse.contentScore ?? 0,
+    seoAnalysis: apiResponse.scores?.seoAnalysis ?? apiResponse.seoAnalysis ?? {},
+    // Flatten publishing
+    status: apiResponse.publishing?.status ?? apiResponse.status ?? 'DRAFT',
+    scheduledAt: apiResponse.publishing?.scheduledAt ?? apiResponse.scheduledAt,
+    publishedAt: apiResponse.publishing?.publishedAt ?? apiResponse.publishedAt,
+    lastModifiedAt: apiResponse.publishing?.lastModifiedAt ?? apiResponse.lastModifiedAt,
+    // Flatten organization info
+    category: apiResponse.organization?.category ?? apiResponse.category,
+    tags: apiResponse.organization?.tags ?? apiResponse.tags ?? [],
+    cluster: apiResponse.organization?.cluster ?? apiResponse.cluster,
+    // Flatten media
+    featuredImage: apiResponse.media?.featuredImage ?? apiResponse.featuredImage,
+    images: apiResponse.media?.images ?? apiResponse.images ?? [],
+    // Flatten generation
+    briefId: apiResponse.generation?.briefId ?? apiResponse.briefId,
+    aiGenerated: apiResponse.generation?.aiGenerated ?? apiResponse.aiGenerated ?? false,
+    aiModel: apiResponse.generation?.aiModel ?? apiResponse.aiModel,
+    // Flatten versioning
+    version: apiResponse.versioning?.version ?? apiResponse.version ?? 1,
+    publishedVersion: apiResponse.versioning?.publishedVersion ?? apiResponse.publishedVersion,
+    // Flatten performance
+    totalViews: apiResponse.performance?.totalViews ?? apiResponse.totalViews ?? 0,
+    uniqueViews: apiResponse.performance?.uniqueViews ?? apiResponse.uniqueViews ?? 0,
+    avgTimeOnPage: apiResponse.performance?.avgTimeOnPage ?? apiResponse.avgTimeOnPage,
+    bounceRate: apiResponse.performance?.bounceRate ?? apiResponse.bounceRate,
+  };
+}
+
 export function useArticles(params?: {
   page?: number;
   size?: number;
@@ -465,12 +513,12 @@ export function useArticles(params?: {
     queryKey: contentQueryKeys.articles.list(organization?.id || '', params),
     queryFn: async () => {
       if (!organization?.id) throw new Error('No organization');
-      console.log('Fetching articles for org:', organization.id);
       const result = await articleApi.list(organization.id, params);
-      console.log('Articles API result:', result);
-      setArticles(result.content);
+      // Transform each article to flatten nested objects
+      const transformedContent = result.content.map(transformArticleResponse);
+      setArticles(transformedContent);
       setArticlesTotalCount(result.totalElements);
-      return result;
+      return { ...result, content: transformedContent };
     },
     enabled: !!organization?.id,
   });
@@ -484,7 +532,8 @@ export function useArticle(articleId: string) {
     queryKey: contentQueryKeys.articles.detail(organization?.id || '', articleId),
     queryFn: async () => {
       if (!organization?.id) throw new Error('No organization');
-      const article = await articleApi.get(organization.id, articleId);
+      const apiResponse = await articleApi.get(organization.id, articleId);
+      const article = transformArticleResponse(apiResponse);
       setSelectedArticle(article);
       return article;
     },
@@ -606,6 +655,28 @@ export function useGenerateArticle() {
     onError: () => {
       setIsGenerating(false);
       toast.error('Failed to start article generation');
+    },
+  });
+}
+
+export function useGenerateArticleFromTopic() {
+  const organization = useAuthStore((s) => s.organization);
+  const setIsGenerating = useContentStore((s) => s.setIsGenerating);
+  const setGenerationTask = useContentStore((s) => s.setGenerationTask);
+
+  return useMutation({
+    mutationFn: async (data: TopicGenerateArticleRequest) => {
+      if (!organization?.id) throw new Error('No organization');
+      setIsGenerating(true);
+      return articleApi.generateFromTopic(organization.id, data);
+    },
+    onSuccess: (task) => {
+      setGenerationTask(task.taskId, task.progress, task.currentStep || 'Analyzing topic...');
+      toast.success('AI article generation started');
+    },
+    onError: () => {
+      setIsGenerating(false);
+      toast.error('Failed to start AI article generation');
     },
   });
 }

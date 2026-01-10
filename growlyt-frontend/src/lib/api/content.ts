@@ -160,6 +160,20 @@ export interface GenerateArticleRequest {
   };
 }
 
+export interface TopicGenerateArticleRequest {
+  topic: string;
+  contentType?: ContentType;
+  tone?: 'professional' | 'casual' | 'technical' | 'conversational' | 'authoritative';
+  targetWordCount?: number;
+  includeImages?: boolean;
+  imageStyle?: 'STOCK' | 'AI_GENERATED' | 'ILLUSTRATIONS';
+  generateImagesImmediately?: boolean;
+  includeFaq?: boolean;
+  faqCount?: number;
+  includeStats?: boolean;
+  citeSources?: boolean;
+}
+
 export interface CreateCalendarEntryRequest {
   articleId?: string;
   briefId?: string;
@@ -236,7 +250,9 @@ const CONTENT_ENDPOINTS = {
   ARTICLES_TOP: (orgId: string) => `/organizations/${orgId}/articles/top-performing`,
   ARTICLES_NEEDING_REFRESH: (orgId: string) => `/organizations/${orgId}/articles/needing-refresh`,
   ARTICLE_GENERATE: (orgId: string) => `/organizations/${orgId}/articles/generate`,
+  ARTICLE_GENERATE_FROM_TOPIC: (orgId: string) => `/organizations/${orgId}/articles/generate-from-topic`,
   ARTICLE_GENERATE_STATUS: (orgId: string, taskId: string) => `/organizations/${orgId}/articles/generate/${taskId}/status`,
+  ARTICLE_CANCEL_GENERATION: (orgId: string, taskId: string) => `/organizations/${orgId}/articles/generate/${taskId}`,
   ARTICLE_PUBLISH: (orgId: string, id: string) => `/organizations/${orgId}/articles/${id}/publish`,
   ARTICLE_UNPUBLISH: (orgId: string, id: string) => `/organizations/${orgId}/articles/${id}/unpublish`,
   ARTICLE_SCHEDULE: (orgId: string, id: string) => `/organizations/${orgId}/articles/${id}/schedule`,
@@ -401,11 +417,14 @@ export const articleApi = {
   generate: (organizationId: string, data: GenerateArticleRequest) =>
     api.post<GenerationTask>(CONTENT_ENDPOINTS.ARTICLE_GENERATE(organizationId), data),
 
+  generateFromTopic: (organizationId: string, data: TopicGenerateArticleRequest) =>
+    api.post<GenerationTask>(CONTENT_ENDPOINTS.ARTICLE_GENERATE_FROM_TOPIC(organizationId), data),
+
   getGenerationStatus: (organizationId: string, taskId: string) =>
     api.get<GenerationTask>(CONTENT_ENDPOINTS.ARTICLE_GENERATE_STATUS(organizationId, taskId)),
 
   cancelGeneration: (organizationId: string, taskId: string) =>
-    api.delete<void>(CONTENT_ENDPOINTS.ARTICLE_GENERATE_STATUS(organizationId, taskId)),
+    api.delete<void>(CONTENT_ENDPOINTS.ARTICLE_CANCEL_GENERATION(organizationId, taskId)),
 
   publish: (organizationId: string, articleId: string) =>
     api.post<Article>(CONTENT_ENDPOINTS.ARTICLE_PUBLISH(organizationId, articleId)),

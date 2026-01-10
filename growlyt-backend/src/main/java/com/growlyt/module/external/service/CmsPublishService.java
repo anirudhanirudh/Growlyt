@@ -19,10 +19,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 import java.time.Instant;
 import java.util.*;
@@ -86,8 +88,50 @@ public class CmsPublishService {
 
         publishLog = publishLogRepository.save(publishLog);
 
-        // Execute publish
-        CmsPublishDto.Response response = executePublish(publishLog, article, request.getPublishOptions());
+        // Build merged publish options - use request's direct fields, then options overrides
+        CmsPublishDto.PublishOptions mergedOptions = CmsPublishDto.PublishOptions.builder()
+                .title(request.getTitle() != null ? request.getTitle() : article.getTitle())
+                .excerpt(request.getExcerpt() != null ? request.getExcerpt() : article.getMetaDescription())
+                .slug(request.getSlug() != null ? request.getSlug() : article.getSlug())
+                .status(request.getStatus() != null ? request.getStatus() : "publish")
+                .featuredImageUrl(request.getFeaturedImageUrl())
+                .categories(request.getCategories())
+                .tags(request.getTags())
+                .meta(request.getMeta())
+                .build();
+
+        // Override with publishOptions if provided
+        if (request.getPublishOptions() != null) {
+            CmsPublishDto.PublishOptions opts = request.getPublishOptions();
+            if (opts.getTitle() != null) mergedOptions.setTitle(opts.getTitle());
+            if (opts.getExcerpt() != null) mergedOptions.setExcerpt(opts.getExcerpt());
+            if (opts.getSlug() != null) mergedOptions.setSlug(opts.getSlug());
+            if (opts.getStatus() != null) mergedOptions.setStatus(opts.getStatus());
+            if (opts.getFeaturedImageUrl() != null) mergedOptions.setFeaturedImageUrl(opts.getFeaturedImageUrl());
+            if (opts.getCategories() != null) mergedOptions.setCategories(opts.getCategories());
+            if (opts.getTags() != null) mergedOptions.setTags(opts.getTags());
+            if (opts.getMeta() != null) mergedOptions.setMeta(opts.getMeta());
+        }
+
+        // Use request's content if provided and not empty, otherwise use article's content
+        String contentToPublish = (request.getContent() != null && !request.getContent().isBlank())
+                ? request.getContent()
+                : article.getContent();
+
+        // Debug logging
+        log.info("=== CMS PUBLISH DEBUG ===");
+        log.info("Request content null: {}, Request content length: {}",
+                request.getContent() == null,
+                request.getContent() != null ? request.getContent().length() : 0);
+        log.info("Article content null: {}, Article content length: {}",
+                article.getContent() == null,
+                article.getContent() != null ? article.getContent().length() : 0);
+        log.info("Final content to publish length: {}", contentToPublish != null ? contentToPublish.length() : 0);
+        log.info("Title from mergedOptions: '{}'", mergedOptions.getTitle());
+        log.info("Excerpt from mergedOptions: '{}'", mergedOptions.getExcerpt());
+
+        // Execute publish with merged options and content
+        CmsPublishDto.Response response = executePublishWithContent(publishLog, contentToPublish, mergedOptions);
 
         // Update site last publish timestamp
         site.setLastPublishAt(Instant.now());
@@ -378,7 +422,237 @@ public class CmsPublishService {
         executePublish(publishLog, article, null);
     }
 
+    // ==================== WordPress Taxonomy Operations ====================
+
+    /**
+     * Get WordPress categories from an external site.
+     */
+    @Transactional(readOnly = true)
+    public List<CmsPublishDto.WordPressCategory> getWordPressCategories(UUID organizationId, UUID siteId) {
+        ExternalSite site = findSiteOrThrow(organizationId, siteId);
+        CmsConnection connection = findConnectionOrThrow(siteId);
+        CmsConnection decryptedConnection = connectionService.decryptConnectionForUse(connection);
+
+        CmsClient client = cmsClientFactory.getClient(connection.getCmsType());
+        List<CmsClient.CmsCategory> categories = client.getCategories(decryptedConnection);
+
+        return categories.stream()
+                .map(cat -> CmsPublishDto.WordPressCategory.builder()
+                        .id(cat.id())
+                        .name(cat.name())
+                        .slug(cat.slug())
+                        .parentId(cat.parentId())
+                        .build())
+                .toList();
+    }
+
+    /**
+     * Get WordPress tags from an external site.
+     */
+    @Transactional(readOnly = true)
+    public List<CmsPublishDto.WordPressTag> getWordPressTags(UUID organizationId, UUID siteId) {
+        ExternalSite site = findSiteOrThrow(organizationId, siteId);
+        CmsConnection connection = findConnectionOrThrow(siteId);
+        CmsConnection decryptedConnection = connectionService.decryptConnectionForUse(connection);
+
+        CmsClient client = cmsClientFactory.getClient(connection.getCmsType());
+        List<CmsClient.CmsTag> tags = client.getTags(decryptedConnection);
+
+        return tags.stream()
+                .map(tag -> CmsPublishDto.WordPressTag.builder()
+                        .id(tag.id())
+                        .name(tag.name())
+                        .slug(tag.slug())
+                        .build())
+                .toList();
+    }
+
+    /**
+     * Create a new WordPress category.
+     */
+    @Transactional
+    public CmsPublishDto.WordPressCategory createWordPressCategory(
+            UUID organizationId,
+            UUID siteId,
+            CmsPublishDto.CreateCategoryRequest request) {
+
+        ExternalSite site = findSiteOrThrow(organizationId, siteId);
+        CmsConnection connection = findConnectionOrThrow(siteId);
+        CmsConnection decryptedConnection = connectionService.decryptConnectionForUse(connection);
+
+        // Use the internal method in WordPressClient to create category
+        // For now, we'll publish a dummy request that triggers category creation
+        // and then fetch the category
+        CmsClient client = cmsClientFactory.getClient(connection.getCmsType());
+
+        // First, check if category already exists
+        List<CmsClient.CmsCategory> existing = client.getCategories(decryptedConnection);
+        String normalizedName = request.getName().trim().toLowerCase();
+
+        for (CmsClient.CmsCategory cat : existing) {
+            if (cat.name().toLowerCase().equals(normalizedName) ||
+                cat.slug().toLowerCase().equals(normalizedName)) {
+                return CmsPublishDto.WordPressCategory.builder()
+                        .id(cat.id())
+                        .name(cat.name())
+                        .slug(cat.slug())
+                        .parentId(cat.parentId())
+                        .build();
+            }
+        }
+
+        // Category doesn't exist - we'll create it by publishing a post with this category
+        // then immediately fetch categories again
+        // This is a workaround since CmsClient interface doesn't have createCategory method
+        // The WordPressClient.buildPostBody method will create the category
+
+        // For now, return null to indicate creation wasn't possible through this path
+        // The frontend will send category names during publish, and they'll be created then
+        throw new BusinessException("CATEGORY_CREATION_DEFERRED",
+                "Category will be created automatically when publishing. Use category name in publish request.");
+    }
+
+    /**
+     * Upload media to WordPress from URL.
+     */
+    @Transactional
+    public CmsPublishDto.MediaUploadResponse uploadMediaFromUrl(
+            UUID organizationId,
+            UUID siteId,
+            String imageUrl) {
+
+        ExternalSite site = findSiteOrThrow(organizationId, siteId);
+        CmsConnection connection = findConnectionOrThrow(siteId);
+        CmsConnection decryptedConnection = connectionService.decryptConnectionForUse(connection);
+
+        CmsClient client = cmsClientFactory.getClient(connection.getCmsType());
+
+        try {
+            // Download image from URL
+            RestTemplate restTemplate = new RestTemplate();
+            ResponseEntity<byte[]> imageResponse = restTemplate.exchange(
+                    imageUrl,
+                    org.springframework.http.HttpMethod.GET,
+                    null,
+                    byte[].class
+            );
+
+            if (!imageResponse.getStatusCode().is2xxSuccessful() || imageResponse.getBody() == null) {
+                return CmsPublishDto.MediaUploadResponse.builder()
+                        .success(false)
+                        .errorMessage("Failed to download image from URL")
+                        .build();
+            }
+
+            byte[] imageData = imageResponse.getBody();
+            String contentType = imageResponse.getHeaders().getContentType() != null
+                    ? imageResponse.getHeaders().getContentType().toString()
+                    : "image/jpeg";
+
+            // Extract filename from URL
+            String fileName = imageUrl.substring(imageUrl.lastIndexOf('/') + 1);
+            if (fileName.contains("?")) {
+                fileName = fileName.substring(0, fileName.indexOf('?'));
+            }
+            if (!fileName.contains(".")) {
+                fileName = fileName + ".jpg";
+            }
+
+            CmsClient.MediaUploadResult result = client.uploadMedia(
+                    decryptedConnection,
+                    new CmsClient.MediaUploadRequest(fileName, contentType, imageData, null, null)
+            );
+
+            return CmsPublishDto.MediaUploadResponse.builder()
+                    .success(result.success())
+                    .mediaId(result.mediaId())
+                    .mediaUrl(result.mediaUrl())
+                    .errorMessage(result.errorMessage())
+                    .build();
+
+        } catch (Exception e) {
+            log.error("Failed to upload media from URL: {}", e.getMessage());
+            return CmsPublishDto.MediaUploadResponse.builder()
+                    .success(false)
+                    .errorMessage("Failed to upload media: " + e.getMessage())
+                    .build();
+        }
+    }
+
     // ==================== Internal Helpers ====================
+
+    /**
+     * Execute publish with explicit content (used when content comes from request, not article).
+     */
+    private CmsPublishDto.Response executePublishWithContent(CmsPublishLog publishLog, String content, CmsPublishDto.PublishOptions options) {
+        try {
+            CmsConnection connection = publishLog.getCmsConnection();
+            CmsConnection decryptedConnection = connectionService.decryptConnectionForUse(connection);
+
+            CmsClient client = cmsClientFactory.getClient(connection.getCmsType());
+
+            // Build publish request directly from options and content
+            CmsClient.PublishRequest publishRequest = new CmsClient.PublishRequest(
+                    options.getTitle(),
+                    content,
+                    options.getExcerpt(),
+                    options.getSlug(),
+                    options.getStatus(),
+                    options.getFeaturedImageUrl(),
+                    options.getCategories(),
+                    options.getTags(),
+                    options.getMeta(),
+                    null // scheduledAt
+            );
+
+            log.info("Publishing to WordPress - title: '{}', content length: {}, excerpt: '{}'",
+                    options.getTitle(),
+                    content != null ? content.length() : 0,
+                    options.getExcerpt() != null ? options.getExcerpt().substring(0, Math.min(50, options.getExcerpt().length())) : "null");
+
+            // Check if already published (for updates)
+            Article sourceArticle = publishLog.getSourceArticle();
+            Optional<CmsPublishLog> existingPublish = Optional.empty();
+            if (sourceArticle != null) {
+                existingPublish = publishLogRepository
+                        .findFirstBySourceArticle_IdAndExternalSite_IdAndStatusInOrderByCreatedAtDesc(
+                                sourceArticle.getId(),
+                                publishLog.getExternalSiteId(),
+                                List.of(CmsPublishStatus.PUBLISHED.name(), CmsPublishStatus.UPDATED.name()));
+            }
+
+            CmsClient.PublishResult result;
+            if (existingPublish.isPresent() && existingPublish.get().getExternalPostId() != null
+                    && existingPublish.get().isSuccess()) {
+                // Update existing
+                result = client.updatePost(decryptedConnection, existingPublish.get().getExternalPostId(), publishRequest);
+                if (result.success()) {
+                    publishLog.markUpdated(result.publishedUrl(), result.responseData());
+                }
+            } else {
+                // Create new
+                result = client.publishPost(decryptedConnection, publishRequest);
+                if (result.success()) {
+                    publishLog.markPublished(result.publishedUrl(), result.externalId(), result.responseData());
+                }
+            }
+
+            if (!result.success()) {
+                publishLog.markFailed(result.errorMessage(), null);
+            }
+
+            publishLogRepository.save(publishLog);
+
+            return mapToResponse(publishLog, result.success() ?
+                    "Content published successfully" : result.errorMessage());
+
+        } catch (Exception e) {
+            log.error("Publish execution failed: {}", e.getMessage(), e);
+            publishLog.markFailed(e.getMessage(), null);
+            publishLogRepository.save(publishLog);
+            return mapToResponse(publishLog, "Publish failed: " + e.getMessage());
+        }
+    }
 
     private CmsPublishDto.Response executePublish(CmsPublishLog publishLog, Article article, CmsPublishDto.PublishOptions options) {
         try {
@@ -390,9 +664,12 @@ public class CmsPublishService {
             // Build publish request from article and options
             CmsClient.PublishRequest publishRequest = buildPublishRequest(article, options);
 
-            // Check if already published (for updates)
+            // Check if already published (for updates) - only look at successful publishes
             Optional<CmsPublishLog> existingPublish = publishLogRepository
-                    .findBySourceArticleIdAndExternalSiteId(article.getId(), publishLog.getExternalSiteId());
+                    .findFirstBySourceArticle_IdAndExternalSite_IdAndStatusInOrderByCreatedAtDesc(
+                            article.getId(),
+                            publishLog.getExternalSiteId(),
+                            List.of(CmsPublishStatus.PUBLISHED.name(), CmsPublishStatus.UPDATED.name()));
 
             CmsClient.PublishResult result;
             if (existingPublish.isPresent() && existingPublish.get().getExternalPostId() != null

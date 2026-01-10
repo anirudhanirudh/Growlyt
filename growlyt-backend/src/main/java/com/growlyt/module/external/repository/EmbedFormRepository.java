@@ -29,6 +29,8 @@ public interface EmbedFormRepository extends JpaRepository<EmbedForm, UUID> {
 
     List<EmbedForm> findByOrganizationIdAndExternalSiteId(UUID organizationId, UUID externalSiteId);
 
+    List<EmbedForm> findByExternalSiteId(UUID externalSiteId);
+
     List<EmbedForm> findByOrganizationIdAndFormType(UUID organizationId, String formType);
 
     @Query("SELECT ef FROM EmbedForm ef WHERE ef.organizationId = :organizationId " +

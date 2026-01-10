@@ -533,10 +533,16 @@ public class CmsConnectionService {
         Map<String, Object> decryptedCredentials = new HashMap<>();
         for (Map.Entry<String, Object> entry : connection.getCredentials().entrySet()) {
             String value = String.valueOf(entry.getValue());
-            // Try to decrypt, fall back to original value if not encrypted
-            try {
-                decryptedCredentials.put(entry.getKey(), encryptionService.decrypt(value));
-            } catch (Exception e) {
+            // Only decrypt if the value appears to be encrypted (valid base64 with sufficient length)
+            if (encryptionService.isEncrypted(value)) {
+                try {
+                    decryptedCredentials.put(entry.getKey(), encryptionService.decrypt(value));
+                } catch (Exception e) {
+                    log.warn("Failed to decrypt credential '{}', using original value", entry.getKey());
+                    decryptedCredentials.put(entry.getKey(), value);
+                }
+            } else {
+                // Value is not encrypted (e.g., username), use as-is
                 decryptedCredentials.put(entry.getKey(), value);
             }
         }
@@ -548,9 +554,10 @@ public class CmsConnectionService {
                 .cmsType(connection.getCmsType())
                 .authType(connection.getAuthType())
                 .credentials(decryptedCredentials)
-                .accessToken(connection.getAccessToken() != null ?
-                        encryptionService.decrypt(connection.getAccessToken()) : null)
-                .refreshToken(connection.getRefreshToken())
+                .accessToken(connection.getAccessToken() != null && encryptionService.isEncrypted(connection.getAccessToken()) ?
+                        encryptionService.decrypt(connection.getAccessToken()) : connection.getAccessToken())
+                .refreshToken(connection.getRefreshToken() != null && encryptionService.isEncrypted(connection.getRefreshToken()) ?
+                        encryptionService.decrypt(connection.getRefreshToken()) : connection.getRefreshToken())
                 .tokenExpiresAt(connection.getTokenExpiresAt())
                 .apiBaseUrl(connection.getApiBaseUrl())
                 .apiVersion(connection.getApiVersion())

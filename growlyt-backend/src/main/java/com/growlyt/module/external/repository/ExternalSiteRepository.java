@@ -21,93 +21,108 @@ public interface ExternalSiteRepository extends JpaRepository<ExternalSite, UUID
     /**
      * Find all external sites for an organization.
      */
-    List<ExternalSite> findByOrganizationId(UUID organizationId);
+    @Query("SELECT e FROM ExternalSite e WHERE e.organization.id = :orgId")
+    List<ExternalSite> findByOrganizationId(@Param("orgId") UUID organizationId);
 
     /**
      * Find all external sites for an organization with pagination.
      */
-    Page<ExternalSite> findByOrganizationId(UUID organizationId, Pageable pageable);
+    @Query("SELECT e FROM ExternalSite e WHERE e.organization.id = :orgId")
+    Page<ExternalSite> findByOrganizationId(@Param("orgId") UUID organizationId, Pageable pageable);
 
     /**
      * Find active external sites for an organization.
      */
-    List<ExternalSite> findByOrganizationIdAndIsActiveTrue(UUID organizationId);
+    @Query("SELECT e FROM ExternalSite e WHERE e.organization.id = :orgId AND e.isActive = true")
+    List<ExternalSite> findByOrganizationIdAndIsActiveTrue(@Param("orgId") UUID organizationId);
 
     /**
      * Find active external sites for an organization with pagination.
      */
-    Page<ExternalSite> findByOrganizationIdAndIsActiveTrue(UUID organizationId, Pageable pageable);
+    @Query("SELECT e FROM ExternalSite e WHERE e.organization.id = :orgId AND e.isActive = true")
+    Page<ExternalSite> findByOrganizationIdAndIsActiveTrue(@Param("orgId") UUID organizationId, Pageable pageable);
 
     /**
      * Find external site by ID and organization.
      */
-    Optional<ExternalSite> findByIdAndOrganizationId(UUID id, UUID organizationId);
+    @Query("SELECT e FROM ExternalSite e WHERE e.id = :id AND e.organization.id = :orgId")
+    Optional<ExternalSite> findByIdAndOrganizationId(@Param("id") UUID id, @Param("orgId") UUID organizationId);
 
     /**
      * Find external site by organization and ID.
      */
-    Optional<ExternalSite> findByOrganizationIdAndId(UUID organizationId, UUID id);
+    @Query("SELECT e FROM ExternalSite e WHERE e.organization.id = :orgId AND e.id = :id")
+    Optional<ExternalSite> findByOrganizationIdAndId(@Param("orgId") UUID organizationId, @Param("id") UUID id);
 
     /**
      * Check if external site exists by organization and ID.
      */
-    boolean existsByOrganizationIdAndId(UUID organizationId, UUID id);
+    @Query("SELECT CASE WHEN COUNT(e) > 0 THEN true ELSE false END FROM ExternalSite e WHERE e.organization.id = :orgId AND e.id = :id")
+    boolean existsByOrganizationIdAndId(@Param("orgId") UUID organizationId, @Param("id") UUID id);
 
     /**
      * Find external site by URL and organization.
      */
-    Optional<ExternalSite> findByOrganizationIdAndSiteUrl(UUID organizationId, String siteUrl);
+    @Query("SELECT e FROM ExternalSite e WHERE e.organization.id = :orgId AND e.siteUrl = :siteUrl")
+    Optional<ExternalSite> findByOrganizationIdAndSiteUrl(@Param("orgId") UUID organizationId, @Param("siteUrl") String siteUrl);
 
     /**
      * Find external sites by type for an organization.
      */
-    List<ExternalSite> findByOrganizationIdAndSiteType(UUID organizationId, String siteType);
+    @Query("SELECT e FROM ExternalSite e WHERE e.organization.id = :orgId AND e.siteType = :siteType")
+    List<ExternalSite> findByOrganizationIdAndSiteType(@Param("orgId") UUID organizationId, @Param("siteType") String siteType);
 
     /**
      * Find external sites by type for an organization with pagination.
      */
-    Page<ExternalSite> findByOrganizationIdAndSiteType(UUID organizationId, String siteType, Pageable pageable);
+    @Query("SELECT e FROM ExternalSite e WHERE e.organization.id = :orgId AND e.siteType = :siteType")
+    Page<ExternalSite> findByOrganizationIdAndSiteType(@Param("orgId") UUID organizationId, @Param("siteType") String siteType, Pageable pageable);
 
     /**
      * Check if a site URL already exists for an organization.
      */
-    boolean existsByOrganizationIdAndSiteUrl(UUID organizationId, String siteUrl);
+    @Query("SELECT CASE WHEN COUNT(e) > 0 THEN true ELSE false END FROM ExternalSite e WHERE e.organization.id = :orgId AND e.siteUrl = :siteUrl")
+    boolean existsByOrganizationIdAndSiteUrl(@Param("orgId") UUID organizationId, @Param("siteUrl") String siteUrl);
 
     /**
      * Count external sites for an organization.
      */
-    long countByOrganizationId(UUID organizationId);
+    @Query("SELECT COUNT(e) FROM ExternalSite e WHERE e.organization.id = :orgId")
+    long countByOrganizationId(@Param("orgId") UUID organizationId);
 
     /**
      * Count active external sites for an organization.
      */
-    long countByOrganizationIdAndIsActiveTrue(UUID organizationId);
+    @Query("SELECT COUNT(e) FROM ExternalSite e WHERE e.organization.id = :orgId AND e.isActive = true")
+    long countByOrganizationIdAndIsActiveTrue(@Param("orgId") UUID organizationId);
 
     /**
      * Find verified external sites for an organization.
      */
-    List<ExternalSite> findByOrganizationIdAndIsVerifiedTrue(UUID organizationId);
+    @Query("SELECT e FROM ExternalSite e WHERE e.organization.id = :orgId AND e.isVerified = true")
+    List<ExternalSite> findByOrganizationIdAndIsVerifiedTrue(@Param("orgId") UUID organizationId);
 
     /**
      * Find unverified external sites for an organization.
      */
-    List<ExternalSite> findByOrganizationIdAndIsVerifiedFalse(UUID organizationId);
+    @Query("SELECT e FROM ExternalSite e WHERE e.organization.id = :orgId AND e.isVerified = false")
+    List<ExternalSite> findByOrganizationIdAndIsVerifiedFalse(@Param("orgId") UUID organizationId);
 
     /**
      * Find external sites with analytics connected.
      */
-    @Query("SELECT e FROM ExternalSite e WHERE e.organizationId = :orgId AND (e.ga4Connected = true OR e.gscConnected = true)")
+    @Query("SELECT e FROM ExternalSite e WHERE e.organization.id = :orgId AND (e.ga4Connected = true OR e.gscConnected = true)")
     List<ExternalSite> findWithAnalyticsConnected(@Param("orgId") UUID organizationId);
 
     /**
      * Search external sites by name.
      */
-    @Query("SELECT e FROM ExternalSite e WHERE e.organizationId = :orgId AND LOWER(e.name) LIKE LOWER(CONCAT('%', :query, '%'))")
+    @Query("SELECT e FROM ExternalSite e WHERE e.organization.id = :orgId AND LOWER(e.name) LIKE LOWER(CONCAT('%', :query, '%'))")
     Page<ExternalSite> searchByName(@Param("orgId") UUID organizationId, @Param("query") String query, Pageable pageable);
 
     /**
      * Get site counts by type for an organization.
      */
-    @Query("SELECT e.siteType, COUNT(e) FROM ExternalSite e WHERE e.organizationId = :orgId GROUP BY e.siteType")
+    @Query("SELECT e.siteType, COUNT(e) FROM ExternalSite e WHERE e.organization.id = :orgId GROUP BY e.siteType")
     List<Object[]> countBySiteType(@Param("orgId") UUID organizationId);
 }

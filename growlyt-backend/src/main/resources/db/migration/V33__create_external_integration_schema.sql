@@ -897,38 +897,41 @@ COMMENT ON COLUMN external_content.sync_status IS 'SYNCED, MODIFIED, OUT_OF_SYNC
 -- ADD PERMISSIONS FOR EXTERNAL MODULE
 -- =====================================================
 
--- Insert new permissions for the external module
-INSERT INTO permissions (id, name, description, category, created_at) VALUES
-    (gen_random_uuid(), 'EXTERNAL_READ', 'View external sites and integrations', 'EXTERNAL', NOW()),
-    (gen_random_uuid(), 'EXTERNAL_WRITE', 'Manage external sites and integrations', 'EXTERNAL', NOW()),
-    (gen_random_uuid(), 'EXTERNAL_ADMIN', 'Full admin access to external integrations', 'EXTERNAL', NOW())
-ON CONFLICT (name) DO NOTHING;
+-- First, add the external permission category if it doesn't exist
+INSERT INTO permission_categories (category, display_name, description, sort_order)
+VALUES ('external', 'External', 'External website integration permissions', 11)
+ON CONFLICT (category) DO NOTHING;
 
--- Grant permissions to default roles
-INSERT INTO role_permissions (id, role_id, permission_id, created_at)
-SELECT gen_random_uuid(), r.id, p.id, NOW()
-FROM roles r
-CROSS JOIN permissions p
-WHERE r.name = 'OWNER' AND p.name IN ('EXTERNAL_READ', 'EXTERNAL_WRITE', 'EXTERNAL_ADMIN')
-ON CONFLICT DO NOTHING;
+-- Insert new permissions for the external module using the correct schema
+INSERT INTO permissions (category_id, code, display_name, description, is_sensitive, sort_order)
+SELECT
+    pc.id,
+    p.code,
+    p.display_name,
+    p.description,
+    p.is_sensitive,
+    p.sort_order
+FROM permission_categories pc
+CROSS JOIN (VALUES
+    ('external', 'external.view', 'View external sites', 'View external sites and integrations', FALSE, 1),
+    ('external', 'external.manage', 'Manage external sites', 'Manage external sites and integrations', FALSE, 2),
+    ('external', 'external.admin', 'Admin external sites', 'Full admin access to external integrations', TRUE, 3)
+) AS p(category, code, display_name, description, is_sensitive, sort_order)
+WHERE pc.category = p.category
+ON CONFLICT (code) DO NOTHING;
 
-INSERT INTO role_permissions (id, role_id, permission_id, created_at)
-SELECT gen_random_uuid(), r.id, p.id, NOW()
-FROM roles r
-CROSS JOIN permissions p
-WHERE r.name = 'ADMIN' AND p.name IN ('EXTERNAL_READ', 'EXTERNAL_WRITE')
-ON CONFLICT DO NOTHING;
+-- Update system roles to include external permissions (roles use TEXT[] permissions array)
+UPDATE roles
+SET permissions = array_append(permissions, 'external:read')
+WHERE name IN ('OWNER', 'ADMIN', 'EDITOR', 'VIEWER')
+  AND NOT (permissions @> ARRAY['external:read']);
 
-INSERT INTO role_permissions (id, role_id, permission_id, created_at)
-SELECT gen_random_uuid(), r.id, p.id, NOW()
-FROM roles r
-CROSS JOIN permissions p
-WHERE r.name = 'EDITOR' AND p.name IN ('EXTERNAL_READ', 'EXTERNAL_WRITE')
-ON CONFLICT DO NOTHING;
+UPDATE roles
+SET permissions = array_append(permissions, 'external:write')
+WHERE name IN ('OWNER', 'ADMIN', 'EDITOR')
+  AND NOT (permissions @> ARRAY['external:write']);
 
-INSERT INTO role_permissions (id, role_id, permission_id, created_at)
-SELECT gen_random_uuid(), r.id, p.id, NOW()
-FROM roles r
-CROSS JOIN permissions p
-WHERE r.name = 'VIEWER' AND p.name = 'EXTERNAL_READ'
-ON CONFLICT DO NOTHING;
+UPDATE roles
+SET permissions = array_append(permissions, 'external:admin')
+WHERE name = 'OWNER'
+  AND NOT (permissions @> ARRAY['external:admin']);

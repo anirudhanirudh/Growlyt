@@ -265,20 +265,28 @@ export function CmsConnectionWizard({
     setError(null);
 
     try {
-      await connectCredentialsMutation.mutateAsync({
+      // Create the connection - backend will verify automatically
+      const connectionResult = await connectCredentialsMutation.mutateAsync({
         cmsType: 'WORDPRESS',
-        authType: 'application_password',
-        credentials: {
-          username: data.username,
-          applicationPassword: data.applicationPassword,
-        },
-        apiBaseUrl: `${site.url}/wp-json`,
+        username: data.username,
+        applicationPassword: data.applicationPassword,
+        // Let backend use default: site.url + /wp-json/wp/v2
       });
+
+      // Check if connection was actually successful (status is CONNECTED, not ERROR)
+      if (connectionResult?.status === 'ERROR') {
+        throw new Error(connectionResult?.errorMessage || 'WordPress rejected the credentials. Please verify your username and Application Password.');
+      }
 
       setStep('verifying');
 
-      // Verify the connection
-      await verifyMutation.mutateAsync();
+      // Additional verification
+      const verifyResult = await verifyMutation.mutateAsync();
+
+      // Check verification result
+      if (!verifyResult?.valid) {
+        throw new Error(verifyResult?.message || 'Connection verification failed');
+      }
 
       setStep('success');
       toast.success('CMS connected successfully!');

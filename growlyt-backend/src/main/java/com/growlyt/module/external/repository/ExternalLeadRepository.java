@@ -81,4 +81,24 @@ public interface ExternalLeadRepository extends JpaRepository<ExternalLead, UUID
     long countByOrganizationIdAndExternalSiteId(UUID organizationId, UUID externalSiteId);
 
     long countByExternalSiteIdAndStatus(UUID externalSiteId, String status);
+
+    /**
+     * Find leads by external site and date range.
+     */
+    @Query("SELECT el FROM ExternalLead el WHERE el.externalSiteId = :siteId " +
+            "AND el.createdAt BETWEEN :startDate AND :endDate")
+    List<ExternalLead> findByExternalSiteIdAndDateRange(
+            @Param("siteId") UUID siteId,
+            @Param("startDate") Instant startDate,
+            @Param("endDate") Instant endDate);
+
+    /**
+     * Get leads by day for a specific site.
+     */
+    @Query("SELECT DATE(el.createdAt), COUNT(el) FROM ExternalLead el " +
+            "WHERE el.externalSiteId = :siteId AND el.createdAt >= :since " +
+            "GROUP BY DATE(el.createdAt) ORDER BY DATE(el.createdAt)")
+    List<Object[]> getLeadsByDayForSite(
+            @Param("siteId") UUID siteId,
+            @Param("since") Instant since);
 }

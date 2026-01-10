@@ -18,14 +18,14 @@ import java.util.UUID;
  * Handles YouTube, TikTok, Pinterest, and Threads connections.
  */
 @RestController
-@RequestMapping("/api/v1/organizations/{organizationId}/distribution/extended")
+@RequestMapping("/api/v1/organizations/{organizationId}/social/extended")
 @RequiredArgsConstructor
 @Tag(name = "Extended Social Platforms", description = "YouTube, TikTok, Pinterest, and Threads account management")
 public class ExtendedSocialController {
 
     private final ExtendedSocialService extendedSocialService;
 
-    @GetMapping
+    @GetMapping("/accounts")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'DISTRIBUTION_READ')")
     @Operation(summary = "List extended social accounts", description = "Get all connected extended social accounts")
     public ResponseEntity<List<ExtendedSocialAccountDto.Response>> getAccounts(
@@ -46,7 +46,7 @@ public class ExtendedSocialController {
         return ResponseEntity.ok(accounts);
     }
 
-    @GetMapping("/summary")
+    @GetMapping("/accounts/summary")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'DISTRIBUTION_READ')")
     @Operation(summary = "Get accounts summary", description = "Get summary of extended social accounts")
     public ResponseEntity<ExtendedSocialAccountDto.AccountsSummary> getAccountsSummary(
@@ -54,7 +54,7 @@ public class ExtendedSocialController {
         return ResponseEntity.ok(extendedSocialService.getAccountsSummary(organizationId));
     }
 
-    @GetMapping("/{accountId}")
+    @GetMapping("/accounts/{accountId}")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'DISTRIBUTION_READ')")
     @Operation(summary = "Get account details", description = "Get details of a specific extended social account")
     public ResponseEntity<ExtendedSocialAccountDto.Response> getAccount(
@@ -63,40 +63,29 @@ public class ExtendedSocialController {
         return ResponseEntity.ok(extendedSocialService.getAccount(organizationId, accountId));
     }
 
-    @PostMapping("/connect/{platform}")
+    @PostMapping("/{platform}/connect")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'DISTRIBUTION_WRITE')")
     @Operation(summary = "Initiate platform connection", description = "Start OAuth flow to connect a platform")
     public ResponseEntity<ExtendedSocialAccountDto.AuthorizationUrl> initiateConnection(
             @PathVariable UUID organizationId,
             @PathVariable String platform,
-            @Valid @RequestBody ExtendedSocialAccountDto.ConnectRequest request,
+            @Valid @RequestBody(required = false) ExtendedSocialAccountDto.ConnectRequest request,
             @RequestAttribute("userId") UUID userId) {
+        ExtendedSocialAccountDto.ConnectRequest req = request != null ? request : new ExtendedSocialAccountDto.ConnectRequest();
         return ResponseEntity.ok(
-                extendedSocialService.initiateConnection(organizationId, platform, request, userId));
+                extendedSocialService.initiateConnection(organizationId, platform, req, userId));
     }
 
-    @GetMapping("/callback/{platform}")
+    @PostMapping("/{platform}/callback")
     @Operation(summary = "OAuth callback", description = "Handle OAuth callback from platform")
     public ResponseEntity<ExtendedSocialAccountDto.Response> handleCallback(
             @PathVariable UUID organizationId,
             @PathVariable String platform,
-            @RequestParam(required = false) String code,
-            @RequestParam(required = false) String state,
-            @RequestParam(required = false) String error,
-            @RequestParam(name = "error_description", required = false) String errorDescription) {
-
-        ExtendedSocialAccountDto.OAuthCallbackRequest callbackRequest =
-                ExtendedSocialAccountDto.OAuthCallbackRequest.builder()
-                        .code(code)
-                        .state(state)
-                        .error(error)
-                        .errorDescription(errorDescription)
-                        .build();
-
+            @RequestBody ExtendedSocialAccountDto.OAuthCallbackRequest callbackRequest) {
         return ResponseEntity.ok(extendedSocialService.handleCallback(platform, callbackRequest));
     }
 
-    @PostMapping("/{accountId}/disconnect")
+    @PostMapping("/accounts/{accountId}/disconnect")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'DISTRIBUTION_WRITE')")
     @Operation(summary = "Disconnect account", description = "Disconnect an extended social account")
     public ResponseEntity<ExtendedSocialAccountDto.DisconnectResponse> disconnectAccount(
@@ -105,7 +94,7 @@ public class ExtendedSocialController {
         return ResponseEntity.ok(extendedSocialService.disconnectAccount(organizationId, accountId));
     }
 
-    @PostMapping("/{accountId}/refresh")
+    @PostMapping("/accounts/{accountId}/refresh")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'DISTRIBUTION_WRITE')")
     @Operation(summary = "Refresh account stats", description = "Refresh statistics for an account")
     public ResponseEntity<ExtendedSocialAccountDto.RefreshStatsResponse> refreshStats(
@@ -114,7 +103,7 @@ public class ExtendedSocialController {
         return ResponseEntity.ok(extendedSocialService.refreshAccountStats(organizationId, accountId));
     }
 
-    @PostMapping("/{accountId}/verify")
+    @PostMapping("/accounts/{accountId}/verify")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'DISTRIBUTION_WRITE')")
     @Operation(summary = "Verify connection", description = "Verify that the account connection is still valid")
     public ResponseEntity<VerificationResponse> verifyConnection(

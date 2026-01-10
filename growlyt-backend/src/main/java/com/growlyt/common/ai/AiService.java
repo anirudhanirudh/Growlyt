@@ -27,18 +27,26 @@ public class AiService {
     private final ObjectMapper objectMapper;
 
     /**
-     * Generate AI completion with the configured provider.
+     * Generate AI completion with the configured provider using default max tokens (4096).
      */
     public String complete(String systemPrompt, String userPrompt) {
+        return complete(systemPrompt, userPrompt, 4096);
+    }
+
+    /**
+     * Generate AI completion with the configured provider and custom max tokens.
+     * Use higher values for long-form content generation.
+     */
+    public String complete(String systemPrompt, String userPrompt, int maxTokens) {
         if (!aiConfig.isConfigured()) {
             log.warn("AI is not configured, returning empty response");
             return "";
         }
 
         if ("openai".equalsIgnoreCase(aiConfig.getProvider())) {
-            return completeWithOpenAi(systemPrompt, userPrompt);
+            return completeWithOpenAi(systemPrompt, userPrompt, maxTokens);
         } else if ("anthropic".equalsIgnoreCase(aiConfig.getProvider())) {
-            return completeWithAnthropic(systemPrompt, userPrompt);
+            return completeWithAnthropic(systemPrompt, userPrompt, maxTokens);
         }
 
         log.warn("Unknown AI provider: {}", aiConfig.getProvider());
@@ -46,10 +54,18 @@ public class AiService {
     }
 
     /**
-     * Generate AI completion and parse as JSON.
+     * Generate AI completion and parse as JSON using default max tokens.
      */
     public <T> T completeAsJson(String systemPrompt, String userPrompt, Class<T> responseType) {
-        String response = complete(systemPrompt, userPrompt);
+        return completeAsJson(systemPrompt, userPrompt, responseType, 4096);
+    }
+
+    /**
+     * Generate AI completion and parse as JSON with custom max tokens.
+     * Use higher values for long-form content generation.
+     */
+    public <T> T completeAsJson(String systemPrompt, String userPrompt, Class<T> responseType, int maxTokens) {
+        String response = complete(systemPrompt, userPrompt, maxTokens);
         if (response.isBlank()) {
             return null;
         }
@@ -59,7 +75,8 @@ public class AiService {
             response = cleanJsonResponse(response);
             return objectMapper.readValue(response, responseType);
         } catch (JsonProcessingException e) {
-            log.error("Failed to parse AI response as JSON", e);
+            log.error("Failed to parse AI response as JSON: {}", e.getMessage());
+            log.debug("Raw response: {}", response);
             return null;
         }
     }
@@ -83,7 +100,7 @@ public class AiService {
         }
     }
 
-    private String completeWithOpenAi(String systemPrompt, String userPrompt) {
+    private String completeWithOpenAi(String systemPrompt, String userPrompt, int maxTokens) {
         try {
             AiConfig.OpenAiConfig config = aiConfig.getOpenai();
 
@@ -94,7 +111,7 @@ public class AiService {
                             Map.of("role", "user", "content", userPrompt)
                     ),
                     "temperature", 0.7,
-                    "max_tokens", 4096
+                    "max_tokens", maxTokens
             );
 
             String response = aiWebClient.post()
@@ -122,13 +139,13 @@ public class AiService {
         }
     }
 
-    private String completeWithAnthropic(String systemPrompt, String userPrompt) {
+    private String completeWithAnthropic(String systemPrompt, String userPrompt, int maxTokens) {
         try {
             AiConfig.AnthropicConfig config = aiConfig.getAnthropic();
 
             Map<String, Object> request = Map.of(
                     "model", config.getModel(),
-                    "max_tokens", 4096,
+                    "max_tokens", maxTokens,
                     "system", systemPrompt,
                     "messages", List.of(
                             Map.of("role", "user", "content", userPrompt)
