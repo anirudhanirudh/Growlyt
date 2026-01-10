@@ -27,8 +27,23 @@ import {
   TabsTrigger,
 } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { ContentStatusBadge } from '@/components/content/shared/ContentStatusBadge';
 import { SEOScoreRing } from '@/components/content/shared/SEOScoreRing';
+import { PublishToWordPressDialog, PublishStatusBadge } from '@/components/content/publish';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   Save,
   ArrowLeft,
@@ -47,6 +62,8 @@ import {
   BarChart3,
   History,
   ChevronRight,
+  Globe,
+  ChevronDown,
 } from 'lucide-react';
 import { useArticle, useUpdateArticle, usePublishArticle, useArticleVersions } from '@/hooks/useContent';
 import { formatRelativeTime, debounce } from '@/lib/utils';
@@ -71,12 +88,20 @@ export default function ArticleEditorPage() {
   const router = useRouter();
   const articleId = params.articleId as string;
 
+  // Mounted state to prevent hydration mismatch between server and client
+  const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState('content');
   const [isSaving, setIsSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [wordCount, setWordCount] = useState(0);
   const [readingTime, setReadingTime] = useState(0);
+  const [showWordPressDialog, setShowWordPressDialog] = useState(false);
+
+  // Set mounted to true after hydration completes
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const { data: article, isLoading: articleLoading } = useArticle(articleId);
   const { data: versions } = useArticleVersions(articleId);
@@ -226,7 +251,9 @@ export default function ArticleEditorPage() {
     return article.seoAnalysis.checks[check].status;
   };
 
-  if (articleLoading) {
+  // Show loading skeleton until mounted and data is loaded
+  // This prevents hydration mismatch between server (no cache) and client (with cache)
+  if (!mounted || articleLoading) {
     return (
       <div className="p-6 space-y-6">
         <Skeleton className="h-12 w-full" />
@@ -266,6 +293,7 @@ export default function ArticleEditorPage() {
                   {title || 'Untitled Article'}
                 </h1>
                 <ContentStatusBadge status={article.status} size="sm" />
+                <PublishStatusBadge articleId={articleId} variant="compact" />
               </div>
               <div className="flex items-center gap-3 text-sm text-muted-foreground">
                 <span>{wordCount} words</span>
@@ -314,6 +342,22 @@ export default function ArticleEditorPage() {
                 Publish
               </Button>
             )}
+            {/* External Publishing Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-1">
+                  <Globe className="h-4 w-4" />
+                  External
+                  <ChevronDown className="h-3 w-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setShowWordPressDialog(true)}>
+                  <Globe className="mr-2 h-4 w-4" />
+                  Publish to WordPress
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </motion.div>
 
@@ -573,6 +617,63 @@ export default function ArticleEditorPage() {
             </Button>
           </div>
 
+          {/* Section Images Panel */}
+          {article.sections && article.sections.length > 0 && (
+            <>
+              <Separator />
+              <div className="space-y-3">
+                <h3 className="font-medium text-sm flex items-center gap-2">
+                  <ImageIcon className="h-4 w-4" />
+                  Section Images
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  {article.sections.length} sections with image prompts
+                </p>
+                <div className="space-y-3">
+                  {article.sections.map((section) => (
+                    <div
+                      key={section.id}
+                      className="rounded-lg border bg-background p-3 space-y-2"
+                    >
+                      <p className="font-medium text-sm line-clamp-1">
+                        {section.heading}
+                      </p>
+                      {section.imageUrl ? (
+                        <div className="relative rounded overflow-hidden">
+                          <img
+                            src={section.imageUrl}
+                            alt={section.heading}
+                            className="w-full h-20 object-cover"
+                          />
+                          <div className="absolute inset-0 bg-black/50 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <Button size="sm" variant="secondary" className="gap-1">
+                              <Wand2 className="h-3 w-3" />
+                              Regenerate
+                            </Button>
+                          </div>
+                        </div>
+                      ) : section.imagePrompt ? (
+                        <div className="space-y-2">
+                          <p className="text-xs text-muted-foreground line-clamp-2">
+                            {section.imagePrompt}
+                          </p>
+                          <Button size="sm" variant="outline" className="w-full gap-1">
+                            <Wand2 className="h-3 w-3" />
+                            Generate Image
+                          </Button>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-muted-foreground italic">
+                          No image prompt available
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
           {/* Target Keyword */}
           {article.targetKeyword && (
             <>
@@ -591,6 +692,98 @@ export default function ArticleEditorPage() {
           )}
         </div>
       </motion.div>
+
+      {/* Publish to WordPress Dialog */}
+      <PublishToWordPressDialog
+        open={showWordPressDialog}
+        onOpenChange={setShowWordPressDialog}
+        article={{
+          id: articleId,
+          title: watch('title') || article.title,
+          content: watch('content') || article.content,
+          excerpt: watch('excerpt') || article.excerpt,
+          slug: watch('slug') || article.slug,
+          featuredImageUrl: article.featuredImage?.url,
+        }}
+        onSuccess={(url) => {
+          // Optionally refresh article status after publishing
+        }}
+      />
+
+      {/* Article Preview Sheet */}
+      <Sheet open={showPreview} onOpenChange={setShowPreview}>
+        <SheetContent side="right" className="w-full sm:max-w-2xl p-0">
+          <SheetHeader className="px-6 py-4 border-b">
+            <SheetTitle className="flex items-center gap-2">
+              <Eye className="h-5 w-5" />
+              Article Preview
+            </SheetTitle>
+            <SheetDescription>
+              Preview how your article will appear when published
+            </SheetDescription>
+          </SheetHeader>
+          <ScrollArea className="h-[calc(100vh-100px)]">
+            <div className="p-6">
+              {/* Featured Image */}
+              {article.featuredImage?.url && (
+                <div className="mb-6 rounded-lg overflow-hidden">
+                  <img
+                    src={article.featuredImage.url}
+                    alt={article.featuredImage.alt || watch('title') || article.title}
+                    className="w-full h-48 object-cover"
+                  />
+                </div>
+              )}
+
+              {/* Article Header */}
+              <div className="mb-6 space-y-3">
+                <div className="flex items-center gap-2">
+                  <ContentStatusBadge status={article.status} />
+                  {article.category && (
+                    <Badge variant="outline">{article.category}</Badge>
+                  )}
+                </div>
+                <h1 className="text-3xl font-bold leading-tight">
+                  {watch('title') || article.title || 'Untitled Article'}
+                </h1>
+                {(watch('excerpt') || article.excerpt) && (
+                  <p className="text-lg text-muted-foreground">
+                    {watch('excerpt') || article.excerpt}
+                  </p>
+                )}
+                <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                  <span>{wordCount} words</span>
+                  <span>{readingTime} min read</span>
+                </div>
+              </div>
+
+              <Separator className="my-6" />
+
+              {/* Article Content */}
+              <div
+                className="prose prose-sm sm:prose max-w-none dark:prose-invert"
+                dangerouslySetInnerHTML={{
+                  __html: watch('content') || article.content || '<p class="text-muted-foreground">No content yet...</p>'
+                }}
+              />
+
+              {/* Tags */}
+              {article.tags && article.tags.length > 0 && (
+                <>
+                  <Separator className="my-6" />
+                  <div className="flex flex-wrap gap-2">
+                    {article.tags.map((tag) => (
+                      <Badge key={tag} variant="secondary">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </ScrollArea>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

@@ -306,14 +306,19 @@ CREATE TRIGGER update_subscriptions_timestamp
 -- ============================================
 -- Seed Integration Providers Catalog (Feature Flag)
 -- ============================================
-INSERT INTO feature_flags (flag_key, flag_name, description, is_enabled, metadata) VALUES
-    ('integration_hubspot', 'HubSpot Integration', 'Enable HubSpot CRM integration', true, '{"category": "crm", "provider": "hubspot"}'),
-    ('integration_salesforce', 'Salesforce Integration', 'Enable Salesforce CRM integration', false, '{"category": "crm", "provider": "salesforce", "premium": true}'),
-    ('integration_pipedrive', 'Pipedrive Integration', 'Enable Pipedrive CRM integration', true, '{"category": "crm", "provider": "pipedrive"}'),
-    ('integration_zoho', 'Zoho CRM Integration', 'Enable Zoho CRM integration', true, '{"category": "crm", "provider": "zoho"}'),
-    ('integration_stripe', 'Stripe Integration', 'Enable Stripe payment integration', true, '{"category": "payment", "provider": "stripe"}'),
-    ('integration_mailchimp', 'Mailchimp Integration', 'Enable Mailchimp email integration', true, '{"category": "email", "provider": "mailchimp"}'),
-    ('integration_calendly', 'Calendly Integration', 'Enable Calendly scheduling integration', true, '{"category": "scheduling", "provider": "calendly"}'),
-    ('api_key_access', 'API Key Access', 'Enable API key creation and management', true, '{}'),
-    ('webhook_events', 'Webhook Events', 'Enable webhook event delivery', true, '{}')
-ON CONFLICT (flag_key) DO NOTHING;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'feature_flags') THEN
+        INSERT INTO feature_flags (flag_key, flag_name, description, is_enabled, metadata) VALUES
+            ('integration_hubspot', 'HubSpot Integration', 'Enable HubSpot CRM integration', true, '{"category": "crm", "provider": "hubspot"}'),
+            ('integration_salesforce', 'Salesforce Integration', 'Enable Salesforce CRM integration', false, '{"category": "crm", "provider": "salesforce", "premium": true}'),
+            ('integration_pipedrive', 'Pipedrive Integration', 'Enable Pipedrive CRM integration', true, '{"category": "crm", "provider": "pipedrive"}'),
+            ('integration_zoho', 'Zoho CRM Integration', 'Enable Zoho CRM integration', true, '{"category": "crm", "provider": "zoho"}'),
+            ('integration_stripe', 'Stripe Integration', 'Enable Stripe payment integration', true, '{"category": "payment", "provider": "stripe"}'),
+            ('integration_mailchimp', 'Mailchimp Integration', 'Enable Mailchimp email integration', true, '{"category": "email", "provider": "mailchimp"}'),
+            ('integration_calendly', 'Calendly Integration', 'Enable Calendly scheduling integration', true, '{"category": "scheduling", "provider": "calendly"}'),
+            ('api_key_access', 'API Key Access', 'Enable API key creation and management', true, '{}'),
+            ('webhook_events', 'Webhook Events', 'Enable webhook event delivery', true, '{}')
+        ON CONFLICT (flag_key) DO NOTHING;
+    END IF;
+END $$;

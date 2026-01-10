@@ -132,8 +132,8 @@ export function useUnifiedSites(params?: {
   page?: number;
   size?: number;
 }) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: unifiedSitesKeys.list({ orgId, ...params }),
@@ -147,8 +147,8 @@ export function useUnifiedSites(params?: {
  * Hook to get single site by ID
  */
 export function useUnifiedSite(siteId: string | undefined | null) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: unifiedSitesKeys.detail(siteId || ''),
@@ -162,8 +162,8 @@ export function useUnifiedSite(siteId: string | undefined | null) {
  * Hook to get site selector dropdown data
  */
 export function useSiteSelectorData() {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: unifiedSitesKeys.selector(),
@@ -177,8 +177,8 @@ export function useSiteSelectorData() {
  * Hook to get site summary counts
  */
 export function useSitesSummary() {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: unifiedSitesKeys.summary(),
@@ -196,8 +196,8 @@ export function useSitesSummary() {
  * Hook to get external sites
  */
 export function useExternalSites(params?: { page?: number; size?: number }) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: externalSitesKeys.list({ orgId, ...params }),
@@ -210,8 +210,8 @@ export function useExternalSites(params?: { page?: number; size?: number }) {
  * Hook to get single external site
  */
 export function useExternalSite(siteId: string | undefined | null) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: externalSitesKeys.detail(siteId || ''),
@@ -225,8 +225,8 @@ export function useExternalSite(siteId: string | undefined | null) {
  */
 export function useCreateExternalSite() {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: (data: CreateExternalSiteRequest) =>
@@ -243,8 +243,8 @@ export function useCreateExternalSite() {
  */
 export function useUpdateExternalSite(siteId: string) {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: (data: Partial<CreateExternalSiteRequest>) =>
@@ -261,8 +261,8 @@ export function useUpdateExternalSite(siteId: string) {
  */
 export function useDeleteExternalSite() {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: (siteId: string) => externalSitesApi.delete(orgId!, siteId),
@@ -277,8 +277,8 @@ export function useDeleteExternalSite() {
  * Hook to detect CMS
  */
 export function useDetectCms(siteId: string) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: () => externalSitesApi.detectCms(orgId!, siteId),
@@ -293,8 +293,8 @@ export function useDetectCms(siteId: string) {
  * Hook to get CMS connection status
  */
 export function useCmsConnection(siteId: string | undefined | null) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: externalSitesKeys.cms(siteId || ''),
@@ -309,8 +309,8 @@ export function useCmsConnection(siteId: string | undefined | null) {
  */
 export function useConnectCmsCredentials(siteId: string) {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: (data: ConnectWordPressCmsRequest) =>
@@ -327,8 +327,8 @@ export function useConnectCmsCredentials(siteId: string) {
  * Hook to initiate OAuth connection
  */
 export function useInitiateOAuthCms(siteId: string) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: (data: ConnectOAuthCmsRequest) =>
@@ -341,8 +341,8 @@ export function useInitiateOAuthCms(siteId: string) {
  */
 export function useDisconnectCms(siteId: string) {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: () => cmsConnectionApi.disconnect(orgId!, siteId),
@@ -359,8 +359,8 @@ export function useDisconnectCms(siteId: string) {
  */
 export function useVerifyCmsConnection(siteId: string) {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: () => cmsConnectionApi.verify(orgId!, siteId),
@@ -381,8 +381,8 @@ export function useExternalSeoAudits(
   siteId: string | undefined | null,
   params?: { page?: number; size?: number }
 ) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: externalSeoKeys.audits(siteId || ''),
@@ -395,8 +395,8 @@ export function useExternalSeoAudits(
  * Hook to get latest SEO audit
  */
 export function useLatestExternalSeoAudit(siteId: string | undefined | null) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: externalSeoKeys.latestAudit(siteId || ''),
@@ -411,8 +411,8 @@ export function useLatestExternalSeoAudit(siteId: string | undefined | null) {
  */
 export function useStartExternalSeoAudit(siteId: string) {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: (options?: { auditType?: 'FULL' | 'QUICK'; maxPages?: number }) =>
@@ -431,8 +431,8 @@ export function useExternalSeoIssues(
   siteId: string | undefined | null,
   params?: { severity?: string; status?: string; page?: number; size?: number }
 ) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: externalSeoKeys.issues(siteId || '', params),
@@ -448,8 +448,8 @@ export function useExternalSeoHealthHistory(
   siteId: string | undefined | null,
   params?: { days?: number }
 ) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: externalSeoKeys.healthHistory(siteId || ''),
@@ -466,8 +466,8 @@ export function useExternalSeoHealthHistory(
  * Hook to get extended social accounts
  */
 export function useExtendedSocialAccounts() {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: socialKeys.accounts(),
@@ -480,8 +480,8 @@ export function useExtendedSocialAccounts() {
  * Hook to connect extended social account
  */
 export function useConnectExtendedSocial() {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: (platform: 'youtube' | 'tiktok' | 'pinterest' | 'threads') =>
@@ -494,8 +494,8 @@ export function useConnectExtendedSocial() {
  */
 export function useDisconnectExtendedSocial() {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: (accountId: string) => extendedSocialApi.disconnect(orgId!, accountId),
@@ -513,8 +513,8 @@ export function useDisconnectExtendedSocial() {
  * Hook to get influencer profile
  */
 export function useInfluencerProfile() {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: influencerKeys.profile(),
@@ -529,8 +529,8 @@ export function useInfluencerProfile() {
  */
 export function useUpdateInfluencerProfile() {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: (data: Partial<InfluencerProfile>) =>
@@ -546,8 +546,8 @@ export function useUpdateInfluencerProfile() {
  */
 export function useResearchHashtags() {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: (params: { hashtags: string[]; platform: string }) =>
@@ -562,8 +562,8 @@ export function useResearchHashtags() {
  * Hook to get saved hashtags
  */
 export function useSavedHashtags(params?: { platform?: string }) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: influencerKeys.hashtags(params),
@@ -580,8 +580,8 @@ export function useTrendingTopics(params?: {
   region?: string;
   niche?: string;
 }) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: influencerKeys.trending(params),
@@ -599,8 +599,8 @@ export function useContentIdeas(params?: {
   page?: number;
   size?: number;
 }) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: influencerKeys.ideas(params),
@@ -614,8 +614,8 @@ export function useContentIdeas(params?: {
  */
 export function useGenerateContentIdeas() {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: (params?: {
@@ -633,8 +633,8 @@ export function useGenerateContentIdeas() {
  * Hook to get growth recommendations
  */
 export function useGrowthRecommendations() {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: influencerKeys.recommendations(),
@@ -656,8 +656,8 @@ export function useEmbedForms(params?: {
   page?: number;
   size?: number;
 }) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: embedFormsKeys.list(params),
@@ -670,8 +670,8 @@ export function useEmbedForms(params?: {
  * Hook to get single embed form
  */
 export function useEmbedForm(formId: string | undefined | null) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: embedFormsKeys.detail(formId || ''),
@@ -685,8 +685,8 @@ export function useEmbedForm(formId: string | undefined | null) {
  */
 export function useCreateEmbedForm() {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: (data: CreateEmbedFormRequest) => embedFormsApi.create(orgId!, data),
@@ -701,8 +701,8 @@ export function useCreateEmbedForm() {
  */
 export function useUpdateEmbedForm(formId: string) {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: (data: Partial<CreateEmbedFormRequest>) =>
@@ -719,8 +719,8 @@ export function useUpdateEmbedForm(formId: string) {
  */
 export function useDeleteEmbedForm() {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: (formId: string) => embedFormsApi.delete(orgId!, formId),
@@ -734,8 +734,8 @@ export function useDeleteEmbedForm() {
  * Hook to get embed code
  */
 export function useEmbedCode(formId: string | undefined | null) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: embedFormsKeys.embedCode(formId || ''),
@@ -751,8 +751,8 @@ export function useFormSubmissions(
   formId: string | undefined | null,
   params?: { page?: number; size?: number }
 ) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: embedFormsKeys.submissions(formId || '', params),
@@ -772,8 +772,8 @@ export function useExternalLeads(
   siteId: string | undefined | null,
   params?: { status?: string; page?: number; size?: number }
 ) {
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useQuery({
     queryKey: externalLeadsKeys.list(siteId || '', params),
@@ -787,8 +787,8 @@ export function useExternalLeads(
  */
 export function useUpdateExternalLead(siteId: string) {
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const orgId = user?.organizationId;
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
 
   return useMutation({
     mutationFn: ({

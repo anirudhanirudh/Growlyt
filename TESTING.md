@@ -1,6 +1,6 @@
 # Growlyt Manual Testing Guide
 
-This document provides comprehensive manual testing instructions for the completed Foundation (01), Onboarding (02), Website Engine (03), Content Engine (04), SEO Engine (05), Lead Management (06), Competitor Intelligence (07), CRO Engine (08), Local SEO (09), Distribution (10), Reporting (11), AI-Assistant (12), and Integration (13) stories.
+This document provides comprehensive manual testing instructions for the completed Foundation (01), Onboarding (02), Website Engine (03), Content Engine (04), SEO Engine (05), Lead Management (06), Competitor Intelligence (07), CRO Engine (08), Local SEO (09), Distribution (10), Reporting (11), AI-Assistant (12), Integration (13), and External Integration (17) stories.
 
 ---
 
@@ -34,6 +34,13 @@ This document provides comprehensive manual testing instructions for the complet
 26. [AI-Assistant Test Checklist](#26-ai-assistant-test-checklist)
 27. [Integration Story Testing](#27-integration-story-testing)
 28. [Integration Test Checklist](#28-integration-test-checklist)
+29. [External Integration Story Testing (MOD-17)](#29-external-integration-story-testing-mod-17)
+30. [Influencer Toolkit Testing](#30-influencer-toolkit-testing)
+31. [Embed Forms Testing](#31-embed-forms-testing)
+32. [Unified Experience Testing](#32-unified-experience-testing)
+33. [External Integration Seed Data](#33-external-integration-seed-data)
+34. [External Integration Test Checklist](#34-external-integration-test-checklist)
+35. [Configuration Requirements](#35-configuration-requirements)
 
 ---
 
@@ -6537,6 +6544,840 @@ curl -X POST "http://localhost:8080/api/v1/integrations/{integrationId}/sync" \
 
 ---
 
+## 29. External Integration Story Testing (MOD-17)
+
+This section covers testing for external website integration including CMS connections (WordPress, Wix, Shopify), external SEO audits, influencer toolkit, and embed forms.
+
+### 29.1 External Site Registration
+
+**Test Objective:** Verify external websites can be registered and CMS auto-detected.
+
+**Prerequisites:**
+- User logged in with organization
+- Backend running on localhost:8080
+- Frontend running on localhost:3000
+
+**Test Steps:**
+
+1. **Navigate to Sites Dashboard**
+   - Open http://localhost:3000/sites
+   - Expected: Unified sites dashboard loads with filter tabs [All Sites] [Growlyt] [External]
+
+2. **Register External WordPress Site**
+   ```
+   Click [+ Add Site] dropdown > [External Website]
+   Site URL: https://demo.wp-api.org (or test WordPress site)
+   Site Name: My WordPress Blog
+   Site Type: WordPress
+   ```
+   - Expected: CMS auto-detection runs
+   - Expected: WordPress version detected
+   - Expected: Site appears in dashboard with [WP] badge
+
+3. **Verify CMS Detection Response**
+   ```json
+   {
+     "detectedCms": "wordpress",
+     "version": "6.x",
+     "apiEndpoint": "https://demo.wp-api.org/wp-json/wp/v2",
+     "capabilities": {
+       "restApi": true,
+       "applicationPasswords": true
+     }
+   }
+   ```
+
+**UI Screen:**
+```
++------------------------------------------------------------------+
+| Sites                                    [+ Add Site v]           |
++------------------------------------------------------------------+
+| [All Sites (3)] [Growlyt Hosted (2)] [External (1)]               |
++------------------------------------------------------------------+
+| +---------------------------+ +---------------------------+        |
+| | [G] My Growlyt Site       | | [WP] My WordPress Blog    |        |
+| | mysite.growlyt.site       | | myblog.com                |        |
+| | SEO: 85/100 | 12 Leads    | | CMS: Not Connected        |        |
+| | [Edit] [Preview]          | | [Connect CMS] [Audit]     |        |
+| +---------------------------+ +---------------------------+        |
++------------------------------------------------------------------+
+```
+
+---
+
+### 29.2 WordPress CMS Connection
+
+**Test Objective:** Verify WordPress Application Password connection.
+
+**Prerequisites:**
+- External WordPress site registered
+- Access to WordPress admin panel for application password creation
+
+**WordPress Configuration Steps:**
+1. Log into WordPress Admin (https://yoursite.com/wp-admin)
+2. Go to Users > Profile
+3. Scroll to "Application Passwords" section
+4. Enter Application Name: `Growlyt`
+5. Click "Add New Application Password"
+6. Copy the generated password (format: `xxxx xxxx xxxx xxxx xxxx xxxx`)
+
+**Test Steps:**
+
+1. **Initiate CMS Connection**
+   ```
+   From site card, click [Connect CMS]
+   Connection Method: Application Password (Recommended)
+   Username: [your-wordpress-username]
+   Application Password: [paste-generated-password]
+   ```
+
+2. **Test Connection**
+   - Click [Test Connection]
+   - Expected: "Connection successful" message
+   - Expected: Capabilities displayed (Posts, Pages, Media, Categories)
+
+3. **Complete Connection**
+   - Click [Connect]
+   - Expected: Site card shows "CMS: Connected"
+   - Expected: [Publish] action becomes available
+
+**UI Screen - CMS Connection Manager:**
+```
++------------------------------------------------------------------+
+| Connect CMS - myblog.com                                          |
++------------------------------------------------------------------+
+| Select Connection Method:                                          |
+| +------------------------+ +------------------------+             |
+| | [WP Icon]              | | [Key Icon]             |             |
+| | Application Password   | | REST API Key           |             |
+| | (Recommended)          | | For custom setups      |             |
+| | (o)                    | | ( )                    |             |
+| +------------------------+ +------------------------+             |
+|                                                                    |
+| Application Password Setup:                                        |
+| +----------------------------------------------------------------+|
+| | 1. Go to Users > Profile in WordPress admin                    ||
+| | 2. Scroll to "Application Passwords"                           ||
+| | 3. Enter "Growlyt" as the application name                     ||
+| | 4. Click "Add New Application Password"                        ||
+| | 5. Copy the password below                                     ||
+| +----------------------------------------------------------------+|
+|                                                                    |
+| Username: [admin_______________]                                   |
+| Password: [________________________]                               |
+|                                                                    |
+| [Test Connection]                               [Cancel] [Connect] |
++------------------------------------------------------------------+
+```
+
+---
+
+### 29.3 External SEO Audit
+
+**Test Objective:** Verify SEO auditing works for external websites.
+
+**Test Steps:**
+
+1. **Start SEO Audit**
+   - Navigate to http://localhost:3000/seo
+   - Use Site Selector dropdown, select external site
+   - Click [Run New Audit]
+
+2. **Configure Audit Options**
+   ```
+   Audit Type: Full Audit
+   Max Pages: 100
+   Respect robots.txt: Yes
+   Check Performance: Yes
+   Check Mobile: Yes
+   Check Accessibility: Yes
+   ```
+
+3. **Monitor Progress**
+   - Expected: Progress bar shows pages discovered/crawled
+   - Expected: Current URL being crawled displayed
+   - Expected: Estimated time remaining shown
+
+4. **Review Results**
+   - Expected: Overall score (0-100)
+   - Expected: Score breakdown (Technical, Content, Performance, Mobile, Security, Accessibility)
+   - Expected: Issues by severity (Critical, High, Medium, Low)
+   - Expected: Top issues with recommendations
+
+**UI Screen - SEO Audit Results:**
+```
++------------------------------------------------------------------+
+| SEO Dashboard                Site: [My WordPress Blog v]          |
++------------------------------------------------------------------+
+| Overall Score: 72/100                           [Run New Audit]   |
++------------------------------------------------------------------+
+| Score Breakdown                                                    |
+| +----------------------------------------------------------------+|
+| | Technical    [=============---] 78                             ||
+| | Content      [===========-----] 68                             ||
+| | Performance  [==========------] 65                             ||
+| | Mobile       [==============--] 82                             ||
+| | Security     [================] 90                             ||
+| | Accessibility[========--------] 58                             ||
+| +----------------------------------------------------------------+|
+|                                                                    |
+| Issues: Critical: 2 | High: 8 | Medium: 32 | Low: 25              |
++------------------------------------------------------------------+
+```
+
+---
+
+### 29.4 Publish Content to WordPress
+
+**Test Objective:** Verify content can be published to connected WordPress site.
+
+**Test Steps:**
+
+1. **Create/Select Content**
+   - Navigate to http://localhost:3000/content
+   - Create or select an existing article
+
+2. **Publish to External CMS**
+   - Click [Publish] > [Publish to External CMS]
+   - Select connected WordPress site
+   - Configure publish options:
+   ```
+   Status: Publish (or Draft)
+   Categories: [Select from synced categories]
+   Tags: [Enter tags]
+   Featured Image: [Upload or use existing]
+   Slug: [auto-generated from title]
+   ```
+
+3. **Verify Publication**
+   - Expected: "Publishing..." status
+   - Expected: "Published successfully" message
+   - Expected: Link to published post on WordPress
+
+4. **Check on WordPress**
+   - Visit WordPress site
+   - Expected: Article appears with correct title, content, categories, tags
+   - Expected: Featured image attached
+
+---
+
+### 29.5 Wix/Shopify OAuth Connection
+
+**Test Objective:** Verify OAuth flows for Wix and Shopify.
+
+**Wix OAuth Configuration:**
+1. Create Wix Developer App at https://dev.wix.com/
+2. Configure OAuth Redirect URL: `http://localhost:8080/api/v1/organizations/{orgId}/external/cms/{siteId}/oauth/callback`
+3. Note App ID and App Secret Key
+
+**Shopify OAuth Configuration:**
+1. Create Shopify App at https://partners.shopify.com/
+2. Configure App URL and Redirect URLs
+3. Note API Key and API Secret
+
+**Test Steps:**
+
+1. **Initiate Wix Connection**
+   - Register Wix site as external site
+   - Click [Connect CMS]
+   - Select OAuth 2.0
+
+2. **Complete OAuth Flow**
+   - Expected: Redirect to Wix authorization page
+   - Authorize Growlyt access
+   - Expected: Redirect back to Growlyt
+   - Expected: Connection status shows "Connected"
+
+---
+
+### 29.6 API Testing Commands
+
+```bash
+# Register External Site
+curl -X POST "http://localhost:8080/api/v1/organizations/{orgId}/external/sites" \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}" \
+  -d '{
+    "name": "My WordPress Blog",
+    "siteUrl": "https://myblog.com",
+    "siteType": "WORDPRESS"
+  }'
+
+# Detect CMS
+curl -X POST "http://localhost:8080/api/v1/organizations/{orgId}/external/sites/{siteId}/detect" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}"
+
+# Connect WordPress CMS
+curl -X POST "http://localhost:8080/api/v1/organizations/{orgId}/external/cms/{siteId}/connect" \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}" \
+  -d '{
+    "authType": "APPLICATION_PASSWORD",
+    "credentials": {
+      "username": "admin",
+      "applicationPassword": "xxxx xxxx xxxx xxxx xxxx xxxx"
+    }
+  }'
+
+# Test CMS Connection
+curl -X POST "http://localhost:8080/api/v1/organizations/{orgId}/external/cms/{siteId}/verify" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}"
+
+# Start External SEO Audit
+curl -X POST "http://localhost:8080/api/v1/organizations/{orgId}/external/seo/audit" \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}" \
+  -d '{
+    "externalSiteId": "{siteId}",
+    "auditType": "FULL",
+    "options": {
+      "maxPages": 100,
+      "respectRobotsTxt": true,
+      "checkPerformance": true
+    }
+  }'
+
+# Get Audit Results
+curl -X GET "http://localhost:8080/api/v1/organizations/{orgId}/external/seo/audit/{auditId}" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}"
+
+# Publish to WordPress
+curl -X POST "http://localhost:8080/api/v1/organizations/{orgId}/external/publish" \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}" \
+  -d '{
+    "externalSiteId": "{siteId}",
+    "articleId": "{articleId}",
+    "publishOptions": {
+      "status": "publish",
+      "categories": ["Blog"],
+      "tags": ["SEO", "Marketing"]
+    }
+  }'
+```
+
+---
+
+## 30. Influencer Toolkit Testing
+
+### 30.1 Influencer Profile Setup
+
+**Test Steps:**
+
+1. **Access Influencer Toolkit**
+   - Navigate to http://localhost:3000/influencer
+   - Expected: Profile setup wizard if first time
+
+2. **Configure Profile**
+   ```
+   Display Name: Your Creator Name
+   Niche: Marketing
+   Sub-niches: Social Media, Content Creation
+   Primary Platform: Instagram
+   ```
+
+3. **Connect Social Accounts**
+   - Connect extended platforms: YouTube, TikTok, Pinterest
+   - Expected: OAuth flows complete successfully
+   - Expected: Follower counts sync
+
+**UI Screen - Influencer Dashboard:**
+```
++------------------------------------------------------------------+
+| Influencer Toolkit                                                 |
++------------------------------------------------------------------+
+| Profile: @johndoe | Niche: Marketing | 15K followers              |
++------------------------------------------------------------------+
+| +---------------------------+ +---------------------------+       |
+| | Trending Now              | | Content Ideas             |       |
+| | +-------------------------+ | +-------------------------+|       |
+| | | #AImarketing    [Hot!] | | | [Reel] 5 IG Mistakes   ||       |
+| | | #ContentCreator        | | | [Carousel] 2025 Trends ||       |
+| | | #UGCTips       [Hot!]  | | | [Short] Quick Tips     ||       |
+| | +-------------------------+ | [Generate More]          |       |
+| +---------------------------+ +---------------------------+       |
++------------------------------------------------------------------+
+```
+
+---
+
+### 30.2 Hashtag Research
+
+**Test Steps:**
+
+1. **Search Hashtags**
+   ```
+   Search: "marketing tips"
+   Platforms: Instagram, TikTok
+   ```
+
+2. **Review Results**
+   - Expected: Hashtag suggestions with metrics
+   - Expected: Post count, engagement rate, difficulty level
+   - Expected: Related hashtags shown
+
+3. **Get AI Suggestions**
+   ```
+   Content: "Tips for growing your social media presence in 2025"
+   Platforms: Instagram, TikTok
+   Niche: Social Media Marketing
+   ```
+   - Expected: Relevant hashtags suggested based on content
+
+---
+
+### 30.3 Trending Topics
+
+**Test Steps:**
+
+1. **View Trending**
+   - Navigate to Trending Topics section
+   - Select platform and region
+
+2. **Review Topics**
+   - Expected: Current trending topics displayed
+   - Expected: Volume and velocity metrics
+   - Expected: Related hashtags for each topic
+
+---
+
+### 30.4 Extended Social Platform Connections
+
+**OAuth Scopes Required:**
+
+| Platform | Scopes |
+|----------|--------|
+| YouTube | youtube.upload, youtube.readonly, yt-analytics.readonly |
+| TikTok | user.info.basic, video.list, video.upload |
+| Pinterest | boards:read, boards:write, pins:read, pins:write |
+| Threads | threads_basic, threads_publish |
+
+**Test Steps:**
+
+1. **Connect YouTube**
+   - Click Connect YouTube button
+   - Complete Google OAuth flow
+   - Grant requested permissions
+   - Expected: Channel info displayed
+
+2. **Connect TikTok**
+   - Click Connect TikTok button
+   - Complete TikTok OAuth flow
+   - Expected: Account info and follower count displayed
+
+3. **Connect Pinterest**
+   - Click Connect Pinterest button
+   - Complete Pinterest OAuth flow
+   - Expected: Boards and pins accessible
+
+---
+
+### 30.5 API Testing Commands
+
+```bash
+# Get Influencer Profile
+curl -X GET "http://localhost:8080/api/v1/organizations/{orgId}/influencer/profile" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}"
+
+# Update Influencer Profile
+curl -X PUT "http://localhost:8080/api/v1/organizations/{orgId}/influencer/profile" \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}" \
+  -d '{
+    "displayName": "Creator Name",
+    "niche": "Marketing",
+    "subNiches": ["Social Media", "Content Creation"],
+    "primaryPlatform": "instagram"
+  }'
+
+# Search Hashtags
+curl -X GET "http://localhost:8080/api/v1/organizations/{orgId}/influencer/hashtags?query=marketing&platform=instagram" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}"
+
+# Get Hashtag Suggestions
+curl -X POST "http://localhost:8080/api/v1/organizations/{orgId}/influencer/hashtags/suggest" \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}" \
+  -d '{
+    "content": "Tips for growing your social media presence",
+    "platforms": ["instagram", "tiktok"],
+    "niche": "social media marketing"
+  }'
+
+# Get Trending Topics
+curl -X GET "http://localhost:8080/api/v1/organizations/{orgId}/influencer/trends?platform=tiktok&region=US" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}"
+
+# Generate Content Ideas
+curl -X POST "http://localhost:8080/api/v1/organizations/{orgId}/influencer/ideas" \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}" \
+  -d '{
+    "niche": "marketing",
+    "platforms": ["instagram", "tiktok"],
+    "contentTypes": ["reel", "carousel", "short"]
+  }'
+
+# Connect Extended Social Platform
+curl -X POST "http://localhost:8080/api/v1/organizations/{orgId}/distribution/extended/connect/youtube" \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}" \
+  -d '{
+    "redirectUrl": "http://localhost:3000/oauth/callback/youtube",
+    "scopes": ["youtube.upload", "youtube.readonly"]
+  }'
+```
+
+---
+
+## 31. Embed Forms Testing
+
+### 31.1 Create Embed Form
+
+**Test Steps:**
+
+1. **Access Form Builder**
+   - Navigate to http://localhost:3000/forms/embed
+   - Click [Create New Form]
+
+2. **Design Form**
+   ```
+   Form Name: Newsletter Signup
+   Form Type: Lead Capture
+   Fields:
+   - Email (required)
+   - First Name
+   - Company (optional)
+   Button Text: Subscribe
+   ```
+
+3. **Configure Styling**
+   ```
+   Theme: Light
+   Primary Color: #4F46E5
+   Border Radius: 8px
+   ```
+
+4. **Get Embed Code**
+   - Click [Get Embed Code]
+   - Expected: HTML/JavaScript snippet generated
+
+**UI Screen - Embed Form Builder:**
+```
++------------------------------------------------------------------+
+| Embed Form Builder                                    [Save Form] |
++------------------------------------------------------------------+
+| Form Name: [Newsletter Signup____________]                         |
++------------------------------------------------------------------+
+| +--------------------+ +-------------------------------------+    |
+| | Fields             | | Preview                             |    |
+| | +----------------+ | | +----------------------------------+|    |
+| | | [Drag] Email   | | | |    Newsletter Signup            ||    |
+| | | [Drag] Name    | | | |                                  ||    |
+| | | [Drag] Phone   | | | | Email *                          ||    |
+| | +----------------+ | | | [____________________________]  ||    |
+| |                    | | | First Name                       ||    |
+| | + Add Custom Field | | | [____________________________]  ||    |
+| +--------------------+ | |        [Subscribe]               ||    |
+|                        | +----------------------------------+|    |
++------------------------------------------------------------------+
+```
+
+---
+
+### 31.2 Test Form Submission
+
+**Test Steps:**
+
+1. **Create Test HTML Page**
+   ```html
+   <!DOCTYPE html>
+   <html>
+   <head><title>Test Form</title></head>
+   <body>
+     <h1>Newsletter Signup</h1>
+     <div id="growlyt-form-{formId}"></div>
+     <script src="http://localhost:3000/embed/form.js"></script>
+   </body>
+   </html>
+   ```
+
+2. **Submit Test Lead**
+   ```
+   Email: test@example.com
+   First Name: Test User
+   Company: Test Corp
+   ```
+   - Click Subscribe
+
+3. **Verify Lead Capture**
+   - Navigate to http://localhost:3000/leads
+   - Expected: New lead appears with "Source: External Form"
+   - Expected: Lead scored according to rules
+
+---
+
+### 31.3 API Testing Commands
+
+```bash
+# Create Embed Form
+curl -X POST "http://localhost:8080/api/v1/organizations/{orgId}/external/forms" \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}" \
+  -d '{
+    "name": "Newsletter Signup",
+    "formType": "LEAD_CAPTURE",
+    "fields": [
+      {"name": "email", "type": "email", "required": true},
+      {"name": "firstName", "type": "text", "required": false},
+      {"name": "company", "type": "text", "required": false}
+    ],
+    "styling": {
+      "theme": "light",
+      "primaryColor": "#4F46E5",
+      "borderRadius": 8
+    },
+    "submitButtonText": "Subscribe",
+    "successMessage": "Thanks for subscribing!"
+  }'
+
+# Get Embed Code
+curl -X GET "http://localhost:8080/api/v1/organizations/{orgId}/external/forms/{formId}/embed-code" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}"
+
+# Submit Form (Public Endpoint)
+curl -X POST "http://localhost:8080/api/v1/embed/form/{formId}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "test@example.com",
+    "firstName": "Test User",
+    "company": "Test Corp",
+    "pageUrl": "https://example.com/landing",
+    "utmParams": {
+      "utm_source": "google",
+      "utm_medium": "cpc"
+    }
+  }'
+
+# List Form Submissions
+curl -X GET "http://localhost:8080/api/v1/organizations/{orgId}/external/forms/{formId}/submissions" \
+  -H "X-User-Id: {userId}" \
+  -H "X-Org-Id: {orgId}"
+```
+
+---
+
+## 32. Unified Experience Testing
+
+### 32.1 Unified Sites Dashboard
+
+**Test Objective:** Verify both Growlyt and External sites appear in unified dashboard.
+
+**Test Steps:**
+
+1. **Filter Tabs**
+   - Navigate to http://localhost:3000/sites
+   - Click [All Sites]: Shows both Growlyt and External sites
+   - Click [Growlyt Hosted]: Shows only Growlyt sites
+   - Click [External]: Shows only external sites
+
+2. **Site Cards Verification**
+   - Verify [G] badge for Growlyt sites
+   - Verify [WP], [Shopify], [Wix] badges for external sites
+   - Same metrics displayed for both types
+
+---
+
+### 32.2 Site Selector on Feature Pages
+
+**Test Pages:**
+
+| Page | URL | Expected Behavior |
+|------|-----|-------------------|
+| SEO | /seo | Site selector filters audits/issues |
+| Leads | /leads | "Source Site" column and filter |
+| Content | /content | Site selector for content targeting |
+| Analytics | /analytics | Site breakdown view |
+| Competitors | /competitors | Per-site competitor view |
+
+**Test Steps:**
+
+1. **SEO Page**
+   - Navigate to /seo
+   - Use site selector dropdown
+   - Select external site
+   - Expected: SEO data filtered to selected site
+
+2. **Leads Page**
+   - Navigate to /leads
+   - Verify "Source Site" column visible
+   - Filter by external site
+   - Expected: Only leads from that site shown
+
+---
+
+### 32.3 Navigation Verification
+
+**Test Steps:**
+
+1. **Verify No /external-sites Route**
+   - Navigate to http://localhost:3000/external-sites
+   - Expected: 404 Not Found
+
+2. **Verify Unified /sites Route**
+   - Navigate to http://localhost:3000/sites
+   - Expected: Unified dashboard loads with all sites
+
+---
+
+## 33. External Integration Seed Data
+
+```sql
+-- Replace YOUR_ORG_ID and YOUR_USER_ID with actual UUIDs
+
+-- Insert test external sites
+INSERT INTO external_sites (id, organization_id, name, site_url, site_type, detected_cms, has_ssl, is_active)
+VALUES
+  ('11111111-1111-1111-1111-111111111111', 'YOUR_ORG_ID', 'Test WordPress Blog', 'https://test-wp.example.com', 'WORDPRESS', 'wordpress', true, true),
+  ('22222222-2222-2222-2222-222222222222', 'YOUR_ORG_ID', 'Test Shopify Store', 'https://test-store.myshopify.com', 'SHOPIFY', 'shopify', true, true),
+  ('33333333-3333-3333-3333-333333333333', 'YOUR_ORG_ID', 'Test Wix Site', 'https://test-wix.wixsite.com', 'WIX', 'wix', true, true);
+
+-- Insert test embed forms
+INSERT INTO embed_forms (id, organization_id, external_site_id, name, form_type, fields, is_active)
+VALUES
+  ('44444444-4444-4444-4444-444444444444', 'YOUR_ORG_ID', '11111111-1111-1111-1111-111111111111', 'Newsletter Signup', 'LEAD_CAPTURE',
+   '[{"name":"email","type":"email","required":true},{"name":"firstName","type":"text","required":false}]', true);
+
+-- Insert test external leads
+INSERT INTO external_leads (id, organization_id, external_site_id, embed_form_id, email, first_name, status)
+VALUES
+  ('55555555-5555-5555-5555-555555555555', 'YOUR_ORG_ID', '11111111-1111-1111-1111-111111111111', '44444444-4444-4444-4444-444444444444', 'test1@example.com', 'Test User 1', 'NEW'),
+  ('66666666-6666-6666-6666-666666666666', 'YOUR_ORG_ID', '11111111-1111-1111-1111-111111111111', '44444444-4444-4444-4444-444444444444', 'test2@example.com', 'Test User 2', 'CONTACTED');
+
+-- Insert test influencer profile
+INSERT INTO influencer_profiles (id, organization_id, user_id, display_name, niche, total_followers, primary_platform)
+VALUES
+  ('77777777-7777-7777-7777-777777777777', 'YOUR_ORG_ID', 'YOUR_USER_ID', 'Test Influencer', 'Marketing', 15000, 'instagram');
+
+-- Insert test hashtag research
+INSERT INTO hashtag_research (id, organization_id, hashtag, platform, post_count, avg_engagement_rate, difficulty, trending)
+VALUES
+  ('88888888-8888-8888-8888-888888888888', 'YOUR_ORG_ID', '#marketing', 'instagram', 45000000, 3.2, 'HIGH', false),
+  ('99999999-9999-9999-9999-999999999999', 'YOUR_ORG_ID', '#socialmedia', 'instagram', 30000000, 2.8, 'HIGH', true);
+```
+
+---
+
+## 34. External Integration Test Checklist
+
+### External Site Management
+- [ ] Register WordPress external site
+- [ ] Register Shopify external site
+- [ ] Register Wix external site
+- [ ] CMS auto-detection works
+- [ ] Delete external site
+
+### CMS Connections
+- [ ] WordPress Application Password connection
+- [ ] Test connection before saving
+- [ ] Connection status displayed correctly
+- [ ] Disconnect CMS
+- [ ] Token refresh (for OAuth)
+
+### Content Publishing
+- [ ] Publish to WordPress
+- [ ] Publish to Shopify
+- [ ] Schedule publish
+- [ ] Update published content
+- [ ] Delete from CMS
+
+### SEO Auditing
+- [ ] Start external SEO audit
+- [ ] Audit respects robots.txt
+- [ ] Scores calculated correctly
+- [ ] Issues categorized by severity
+- [ ] Compare with previous audits
+
+### Influencer Toolkit
+- [ ] Create influencer profile
+- [ ] Hashtag research
+- [ ] Trending topics display
+- [ ] Content ideas generation
+- [ ] Cross-platform analytics
+
+### Embed Forms
+- [ ] Create embed form
+- [ ] Customize styling
+- [ ] Generate embed code
+- [ ] Form submission works
+- [ ] Lead captured in system
+
+### Unified Experience
+- [ ] /sites shows all sites
+- [ ] Filter tabs work
+- [ ] Site selector on /seo
+- [ ] Site selector on /leads
+- [ ] No /external-sites route (404)
+
+### Extended Social Platforms
+- [ ] YouTube OAuth connection
+- [ ] TikTok OAuth connection
+- [ ] Pinterest OAuth connection
+- [ ] Threads OAuth connection
+- [ ] Account stats refresh
+
+---
+
+## 35. Configuration Requirements
+
+### WordPress Integration
+| Requirement | Description |
+|-------------|-------------|
+| WordPress Version | 5.6+ (for Application Passwords) |
+| REST API | Must be enabled |
+| Permalinks | Must be enabled (not plain) |
+| Application Password | Generate in Users > Profile |
+
+### Wix Integration
+| Requirement | Description |
+|-------------|-------------|
+| Wix Developer Account | Required for OAuth App |
+| OAuth Redirect URL | `http://localhost:8080/api/v1/organizations/{orgId}/external/cms/{siteId}/oauth/callback` |
+| Scopes | Manage Site, Manage Members |
+
+### Shopify Integration
+| Requirement | Description |
+|-------------|-------------|
+| Shopify Partner Account | Required for custom app |
+| API Access | Admin API access token |
+| Scopes | read_content, write_content |
+
+### Social Platform OAuth Scopes
+| Platform | Scopes Required |
+|----------|-----------------|
+| YouTube | youtube.upload, youtube.readonly, yt-analytics.readonly |
+| TikTok | user.info.basic, video.list, video.upload |
+| Pinterest | boards:read, boards:write, pins:read, pins:write |
+| Threads | threads_basic, threads_publish |
+
+---
+
 ## Summary
 
 This testing guide covers:
@@ -6569,6 +7410,13 @@ This testing guide covers:
 26. **AI-Assistant Checklist** - Comprehensive checklist for all AI-Assistant features
 27. **Integration Testing** - Integration catalog, OAuth connections, API keys, webhooks, import/export, sync management
 28. **Integration Checklist** - Comprehensive checklist for all Integration features
+29. **External Integration Testing (MOD-17)** - External site registration, CMS connections (WordPress, Wix, Shopify), external SEO audits, content publishing
+30. **Influencer Toolkit Testing** - Influencer profile, hashtag research, trending topics, extended social platforms (YouTube, TikTok, Pinterest)
+31. **Embed Forms Testing** - Form builder, form submission, lead capture
+32. **Unified Experience Testing** - Unified sites dashboard, site selectors, navigation verification
+33. **External Integration Seed Data** - SQL seed data for testing external integration features
+34. **External Integration Checklist** - Comprehensive checklist for all external integration features
+35. **Configuration Requirements** - WordPress, Wix, Shopify, and social platform OAuth configuration
 
 Follow the checklists to ensure comprehensive coverage of all functionality.
 # Testing Plan: Stories 14-AGENCY, 15-ENTERPRISE, 16-STRATEGIC-DIFFERENTIATION

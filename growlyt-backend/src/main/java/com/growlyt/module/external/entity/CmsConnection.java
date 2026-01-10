@@ -273,6 +273,20 @@ public class CmsConnection {
     }
 
     /**
+     * Increment error count.
+     */
+    public void incrementErrorCount() {
+        this.errorCount = (this.errorCount != null ? this.errorCount : 0) + 1;
+    }
+
+    /**
+     * Reset error count.
+     */
+    public void resetErrorCount() {
+        this.errorCount = 0;
+    }
+
+    /**
      * Get scopes as list.
      */
     public List<String> getScopesList() {

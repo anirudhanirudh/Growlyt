@@ -22,38 +22,52 @@ public interface ExternalPageRepository extends JpaRepository<ExternalPage, UUID
     /**
      * Find page by ID and organization.
      */
-    Optional<ExternalPage> findByIdAndOrganizationId(UUID id, UUID organizationId);
+    @Query("SELECT p FROM ExternalPage p WHERE p.id = :id AND p.organization.id = :orgId")
+    Optional<ExternalPage> findByIdAndOrganizationId(@Param("id") UUID id, @Param("orgId") UUID organizationId);
 
     /**
      * Find pages for an organization.
      */
-    Page<ExternalPage> findByOrganizationId(UUID organizationId, Pageable pageable);
+    @Query("SELECT p FROM ExternalPage p WHERE p.organization.id = :orgId")
+    Page<ExternalPage> findByOrganizationId(@Param("orgId") UUID organizationId, Pageable pageable);
 
     /**
      * Find pages for a site.
      */
-    Page<ExternalPage> findByExternalSiteId(UUID siteId, Pageable pageable);
+    @Query("SELECT p FROM ExternalPage p WHERE p.externalSite.id = :siteId")
+    Page<ExternalPage> findByExternalSiteId(@Param("siteId") UUID siteId, Pageable pageable);
 
     /**
      * Find all pages for a site (without pagination).
      */
-    List<ExternalPage> findByExternalSiteId(UUID siteId);
+    @Query("SELECT p FROM ExternalPage p WHERE p.externalSite.id = :siteId")
+    List<ExternalPage> findListByExternalSiteId(@Param("siteId") UUID siteId);
+
+    /**
+     * Find all pages for a site (alias without pagination).
+     */
+    default List<ExternalPage> findByExternalSiteId(UUID siteId) {
+        return findListByExternalSiteId(siteId);
+    }
 
     /**
      * Find pages for a site in an organization.
      */
+    @Query("SELECT p FROM ExternalPage p WHERE p.organization.id = :orgId AND p.externalSite.id = :siteId")
     Page<ExternalPage> findByOrganizationIdAndExternalSiteId(
-            UUID organizationId, UUID siteId, Pageable pageable);
+            @Param("orgId") UUID organizationId, @Param("siteId") UUID siteId, Pageable pageable);
 
     /**
      * Find pages for an audit.
      */
-    Page<ExternalPage> findByAuditId(UUID auditId, Pageable pageable);
+    @Query("SELECT p FROM ExternalPage p WHERE p.audit.id = :auditId")
+    Page<ExternalPage> findByAuditId(@Param("auditId") UUID auditId, Pageable pageable);
 
     /**
      * Find page by URL and site.
      */
-    Optional<ExternalPage> findByExternalSiteIdAndUrl(UUID siteId, String url);
+    @Query("SELECT p FROM ExternalPage p WHERE p.externalSite.id = :siteId AND p.url = :url")
+    Optional<ExternalPage> findByExternalSiteIdAndUrl(@Param("siteId") UUID siteId, @Param("url") String url);
 
     /**
      * Find pages with issues.
@@ -109,12 +123,14 @@ public interface ExternalPageRepository extends JpaRepository<ExternalPage, UUID
     /**
      * Count pages for a site.
      */
-    long countByExternalSiteId(UUID siteId);
+    @Query("SELECT COUNT(p) FROM ExternalPage p WHERE p.externalSite.id = :siteId")
+    long countByExternalSiteId(@Param("siteId") UUID siteId);
 
     /**
      * Count pages for an audit.
      */
-    long countByAuditId(UUID auditId);
+    @Query("SELECT COUNT(p) FROM ExternalPage p WHERE p.audit.id = :auditId")
+    long countByAuditId(@Param("auditId") UUID auditId);
 
     /**
      * Count pages with issues for a site.

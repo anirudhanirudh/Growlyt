@@ -93,6 +93,17 @@ public class ArticleController {
         return ResponseEntity.accepted().body(ApiResponse.success(generationService.startGeneration(organizationId, request)));
     }
 
+    @PostMapping("/generate-from-topic")
+    @Operation(summary = "Generate an article from a topic using AI",
+            description = "Generates a complete SEO-optimized article (3000+ words) from a topic. " +
+                    "AI fills all fields: title, excerpt, content, focus keyphrase, meta title, meta description, " +
+                    "and generates image prompts for each section.")
+    public ResponseEntity<ApiResponse<GenerationStatusResponse>> generateFromTopic(
+            @PathVariable UUID organizationId,
+            @Valid @RequestBody TopicGenerateArticleRequest request) {
+        return ResponseEntity.accepted().body(ApiResponse.success(generationService.startTopicGeneration(organizationId, request)));
+    }
+
     @GetMapping("/generate/{taskId}/status")
     @Operation(summary = "Get article generation status")
     public ResponseEntity<ApiResponse<GenerationStatusResponse>> getGenerationStatus(@PathVariable UUID taskId) {

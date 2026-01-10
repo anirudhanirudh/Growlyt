@@ -6,6 +6,7 @@ import com.growlyt.module.external.entity.*;
 import com.growlyt.module.external.repository.*;
 import com.growlyt.module.external.service.cms.*;
 import com.growlyt.module.external.service.integration.CmsIntegrationService;
+import com.growlyt.module.organization.entity.Organization;
 import com.growlyt.module.system.service.AuditService;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -58,6 +59,7 @@ class CmsIntegrationServiceTest {
     private UUID organizationId;
     private UUID siteId;
     private UUID userId;
+    private Organization organization;
     private ExternalSite externalSite;
     private CmsConnection cmsConnection;
 
@@ -67,22 +69,25 @@ class CmsIntegrationServiceTest {
         siteId = UUID.randomUUID();
         userId = UUID.randomUUID();
 
+        organization = new Organization();
+        organization.setId(organizationId);
+
         externalSite = ExternalSite.builder()
                 .id(siteId)
-                .organizationId(organizationId)
+                .organization(organization)
                 .name("Test Site")
                 .siteUrl("https://example.com")
-                .siteType(ExternalSiteType.WORDPRESS)
+                .siteType(ExternalSiteType.WORDPRESS.name())
                 .isActive(true)
                 .build();
 
         cmsConnection = CmsConnection.builder()
                 .id(UUID.randomUUID())
-                .organizationId(organizationId)
+                .organization(organization)
                 .externalSite(externalSite)
-                .cmsType(ExternalSiteType.WORDPRESS)
-                .authType(CmsAuthType.APPLICATION_PASSWORD)
-                .status(CmsConnectionStatus.CONNECTED)
+                .cmsType(ExternalSiteType.WORDPRESS.name())
+                .authType(CmsAuthType.APPLICATION_PASSWORD.name())
+                .status(CmsConnectionStatus.CONNECTED.name())
                 .accessToken("test-token")
                 .lastVerifiedAt(Instant.now())
                 .build();
@@ -257,7 +262,7 @@ class CmsIntegrationServiceTest {
         @DisplayName("Should throw exception when CMS not connected")
         void shouldThrowExceptionWhenCmsNotConnected() {
             // Given
-            cmsConnection.setStatus(CmsConnectionStatus.DISCONNECTED);
+            cmsConnection.setStatusEnum(CmsConnectionStatus.DISCONNECTED);
             CmsPublishDto.PublishRequest request = CmsPublishDto.PublishRequest.builder()
                     .title("Test")
                     .content("Content")
@@ -366,7 +371,7 @@ class CmsIntegrationServiceTest {
 
             // Then
             verify(connectionRepository).save(argThat(conn ->
-                    conn.getStatus() == CmsConnectionStatus.DISCONNECTED &&
+                    conn.getStatusEnum() == CmsConnectionStatus.DISCONNECTED &&
                             conn.getAccessToken() == null &&
                             conn.getRefreshToken() == null
             ));

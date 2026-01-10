@@ -16,6 +16,7 @@ import type {
   ConnectOAuthCmsRequest,
   OAuthInitiateResponse,
   CmsConnectionStatusResponse,
+  CmsVerificationResponse,
   ExternalSeoAudit,
   ExternalSeoIssue,
   ExtendedSocialAccount,
@@ -58,8 +59,10 @@ export const UNIFIED_SITES_ENDPOINTS = {
   CMS_CONNECTION: {
     BY_SITE: (orgId: string, siteId: string) =>
       `/organizations/${orgId}/external-sites/${siteId}/cms-connection`,
-    CONNECT: (orgId: string, siteId: string) =>
-      `/organizations/${orgId}/external-sites/${siteId}/cms-connection/connect`,
+    CONNECT_APP_PASSWORD: (orgId: string, siteId: string) =>
+      `/organizations/${orgId}/external-sites/${siteId}/cms-connection/connect/application-password`,
+    CONNECT_API_KEY: (orgId: string, siteId: string) =>
+      `/organizations/${orgId}/external-sites/${siteId}/cms-connection/connect/api-key`,
     DISCONNECT: (orgId: string, siteId: string) =>
       `/organizations/${orgId}/external-sites/${siteId}/cms-connection/disconnect`,
     VERIFY: (orgId: string, siteId: string) =>
@@ -169,9 +172,16 @@ export const unifiedSitesApi = {
    * Get site counts by type
    */
   getSummary: (orgId: string) =>
-    api.get<{ total: number; growlyt: number; external: number }>(
-      UNIFIED_SITES_ENDPOINTS.SITES.SUMMARY(orgId)
-    ),
+    api.get<{
+      totalSites: number;
+      growlytSites: number;
+      externalSites: number;
+      activeSites: number;
+      needsAttention: number;
+      avgSeoScore: number;
+      totalIssues: number;
+      totalCriticalIssues: number;
+    }>(UNIFIED_SITES_ENDPOINTS.SITES.SUMMARY(orgId)),
 };
 
 // ============================================
@@ -234,10 +244,26 @@ export const cmsConnectionApi = {
     ),
 
   /**
-   * Connect CMS with credentials (WordPress)
+   * Connect CMS with Application Password (WordPress)
    */
   connectWithCredentials: (orgId: string, siteId: string, data: ConnectWordPressCmsRequest) =>
-    api.post<CmsConnection>(UNIFIED_SITES_ENDPOINTS.CMS_CONNECTION.CONNECT(orgId, siteId), data),
+    api.post<CmsConnection>(
+      UNIFIED_SITES_ENDPOINTS.CMS_CONNECTION.CONNECT_APP_PASSWORD(orgId, siteId),
+      data
+    ),
+
+  /**
+   * Connect CMS with API Key (Ghost, Shopify, etc.)
+   */
+  connectWithApiKey: (
+    orgId: string,
+    siteId: string,
+    data: { cmsType: string; apiKey: string; apiEndpoint?: string }
+  ) =>
+    api.post<CmsConnection>(
+      UNIFIED_SITES_ENDPOINTS.CMS_CONNECTION.CONNECT_API_KEY(orgId, siteId),
+      data
+    ),
 
   /**
    * Initiate OAuth connection
@@ -267,7 +293,7 @@ export const cmsConnectionApi = {
    * Verify CMS connection
    */
   verify: (orgId: string, siteId: string) =>
-    api.post<CmsConnectionStatusResponse>(
+    api.post<CmsVerificationResponse>(
       UNIFIED_SITES_ENDPOINTS.CMS_CONNECTION.VERIFY(orgId, siteId)
     ),
 };

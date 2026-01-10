@@ -19,32 +19,38 @@ public interface CustomSiteWebhookRepository extends JpaRepository<CustomSiteWeb
     /**
      * Find webhook by external site ID.
      */
-    Optional<CustomSiteWebhook> findByExternalSiteId(UUID externalSiteId);
+    @Query("SELECT w FROM CustomSiteWebhook w WHERE w.externalSite.id = :siteId")
+    Optional<CustomSiteWebhook> findByExternalSiteId(@Param("siteId") UUID externalSiteId);
 
     /**
      * Find all webhooks for an organization.
      */
-    List<CustomSiteWebhook> findByOrganizationId(UUID organizationId);
+    @Query("SELECT w FROM CustomSiteWebhook w WHERE w.organization.id = :orgId")
+    List<CustomSiteWebhook> findByOrganizationId(@Param("orgId") UUID organizationId);
 
     /**
      * Find active webhooks for an organization.
      */
-    List<CustomSiteWebhook> findByOrganizationIdAndIsActiveTrue(UUID organizationId);
+    @Query("SELECT w FROM CustomSiteWebhook w WHERE w.organization.id = :orgId AND w.isActive = true")
+    List<CustomSiteWebhook> findByOrganizationIdAndIsActiveTrue(@Param("orgId") UUID organizationId);
 
     /**
      * Find webhook by ID and organization.
      */
-    Optional<CustomSiteWebhook> findByIdAndOrganizationId(UUID id, UUID organizationId);
+    @Query("SELECT w FROM CustomSiteWebhook w WHERE w.id = :id AND w.organization.id = :orgId")
+    Optional<CustomSiteWebhook> findByIdAndOrganizationId(@Param("id") UUID id, @Param("orgId") UUID organizationId);
 
     /**
      * Find webhook by external site ID and organization.
      */
-    Optional<CustomSiteWebhook> findByExternalSiteIdAndOrganizationId(UUID externalSiteId, UUID organizationId);
+    @Query("SELECT w FROM CustomSiteWebhook w WHERE w.externalSite.id = :siteId AND w.organization.id = :orgId")
+    Optional<CustomSiteWebhook> findByExternalSiteIdAndOrganizationId(@Param("siteId") UUID externalSiteId, @Param("orgId") UUID organizationId);
 
     /**
      * Check if webhook exists for an external site.
      */
-    boolean existsByExternalSiteId(UUID externalSiteId);
+    @Query("SELECT CASE WHEN COUNT(w) > 0 THEN true ELSE false END FROM CustomSiteWebhook w WHERE w.externalSite.id = :siteId")
+    boolean existsByExternalSiteId(@Param("siteId") UUID externalSiteId);
 
     /**
      * Find webhooks with failures.
@@ -61,5 +67,6 @@ public interface CustomSiteWebhookRepository extends JpaRepository<CustomSiteWeb
     /**
      * Count active webhooks for an organization.
      */
-    long countByOrganizationIdAndIsActiveTrue(UUID organizationId);
+    @Query("SELECT COUNT(w) FROM CustomSiteWebhook w WHERE w.organization.id = :orgId AND w.isActive = true")
+    long countByOrganizationIdAndIsActiveTrue(@Param("orgId") UUID organizationId);
 }

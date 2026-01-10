@@ -167,6 +167,17 @@ public class Article {
     @Builder.Default
     private Map<String, Object> seoAnalysis = new HashMap<>();
 
+    // AI-Generated Sections with Image Prompts
+    @Type(JsonType.class)
+    @Column(name = "sections", columnDefinition = "jsonb")
+    @Builder.Default
+    private List<ArticleSection> sections = new ArrayList<>();
+
+    @Type(JsonType.class)
+    @Column(name = "image_prompts", columnDefinition = "jsonb")
+    @Builder.Default
+    private Map<String, String> imagePrompts = new HashMap<>();
+
     // Publishing
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
@@ -268,5 +279,59 @@ public class Article {
             return "https://" + website.getSubdomain() + ".growlyt.site/blog/" + slug;
         }
         return "/blog/" + slug;
+    }
+
+    /**
+     * Represents a section of an AI-generated article with heading, content, and image prompt.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ArticleSection {
+        /**
+         * Unique identifier for the section.
+         */
+        private String id;
+
+        /**
+         * Heading level: H2 or H3.
+         */
+        private String headingLevel;
+
+        /**
+         * Section heading text.
+         */
+        private String heading;
+
+        /**
+         * Section content in HTML format.
+         */
+        private String content;
+
+        /**
+         * DALL-E image prompt for this section.
+         */
+        private String imagePrompt;
+
+        /**
+         * URL of generated image (if generated).
+         */
+        private String imageUrl;
+
+        /**
+         * ID of generated MediaAsset (if generated).
+         */
+        private String imageId;
+
+        /**
+         * Word count of this section.
+         */
+        private Integer wordCount;
+
+        /**
+         * Display order of this section.
+         */
+        private Integer order;
     }
 }

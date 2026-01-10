@@ -35,8 +35,83 @@ public class CmsPublishDto {
         @Schema(description = "Source article ID from Growlyt")
         private UUID sourceArticleId;
 
-        @Schema(description = "Publishing options")
+        @Schema(description = "Source type (article, page, etc)")
+        private String sourceType;
+
+        @Schema(description = "Content title")
+        private String title;
+
+        @Schema(description = "Content body (HTML)")
+        private String content;
+
+        @Schema(description = "Content excerpt")
+        private String excerpt;
+
+        @Schema(description = "URL slug")
+        private String slug;
+
+        @Schema(description = "Post status", example = "publish", allowableValues = {"publish", "draft", "scheduled"})
+        @Builder.Default
+        private String status = "publish";
+
+        @Schema(description = "Featured image URL")
+        private String featuredImageUrl;
+
+        @Schema(description = "Categories to assign")
+        private List<String> categories;
+
+        @Schema(description = "Tags to assign")
+        private List<String> tags;
+
+        @Schema(description = "Additional meta data")
+        private Map<String, Object> meta;
+
+        @Schema(description = "Scheduled publish time")
+        private Instant scheduledAt;
+
+        @Schema(description = "Publishing options (legacy)")
         private PublishOptions publishOptions;
+    }
+
+    /**
+     * Response DTO for publish operations (used by service layer).
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Publish operation result")
+    public static class PublishResponse {
+
+        @Schema(description = "Publish log ID")
+        private UUID publishId;
+
+        @Schema(description = "Operation status")
+        private String status;
+
+        @Schema(description = "External site ID")
+        private UUID externalSiteId;
+
+        @Schema(description = "Source article ID")
+        private UUID sourceArticleId;
+
+        @Schema(description = "Article title")
+        private String title;
+
+        @Schema(description = "Published URL")
+        private String publishedUrl;
+
+        @Schema(description = "External post ID in the CMS")
+        private String externalPostId;
+
+        @Schema(description = "Actual publish time")
+        private Instant publishedAt;
+
+        @Schema(description = "Error message if failed")
+        private String errorMessage;
+
+        @Schema(description = "Response data from CMS")
+        private Map<String, Object> responseData;
     }
 
     /**
@@ -331,5 +406,106 @@ public class CmsPublishDto {
 
         @Schema(description = "Last publish time")
         private Instant lastPublishedAt;
+    }
+
+    // ==================== WordPress Taxonomy DTOs ====================
+
+    /**
+     * WordPress category response.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "WordPress category")
+    public static class WordPressCategory {
+
+        @Schema(description = "Category ID in WordPress")
+        private String id;
+
+        @Schema(description = "Category name")
+        private String name;
+
+        @Schema(description = "Category slug")
+        private String slug;
+
+        @Schema(description = "Parent category ID")
+        private String parentId;
+    }
+
+    /**
+     * WordPress tag response.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "WordPress tag")
+    public static class WordPressTag {
+
+        @Schema(description = "Tag ID in WordPress")
+        private String id;
+
+        @Schema(description = "Tag name")
+        private String name;
+
+        @Schema(description = "Tag slug")
+        private String slug;
+    }
+
+    /**
+     * Request to create a new WordPress category.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Create category request")
+    public static class CreateCategoryRequest {
+
+        @NotNull(message = "Category name is required")
+        @Schema(description = "Category name")
+        private String name;
+
+        @Schema(description = "Parent category ID (optional)")
+        private String parentId;
+    }
+
+    /**
+     * Request to create a new WordPress tag.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Create tag request")
+    public static class CreateTagRequest {
+
+        @NotNull(message = "Tag name is required")
+        @Schema(description = "Tag name")
+        private String name;
+    }
+
+    /**
+     * Response for media upload.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Media upload response")
+    public static class MediaUploadResponse {
+
+        @Schema(description = "Media ID in WordPress")
+        private String mediaId;
+
+        @Schema(description = "Media URL")
+        private String mediaUrl;
+
+        @Schema(description = "Success status")
+        private boolean success;
+
+        @Schema(description = "Error message if failed")
+        private String errorMessage;
     }
 }

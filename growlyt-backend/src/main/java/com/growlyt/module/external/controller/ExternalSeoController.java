@@ -26,7 +26,7 @@ import java.util.UUID;
  * Handles SEO crawling and auditing for external websites.
  */
 @RestController
-@RequestMapping("/api/v1/organizations/{organizationId}/external/seo")
+@RequestMapping("/api/v1/organizations/{organizationId}/external-sites/{siteId}/seo")
 @RequiredArgsConstructor
 @Tag(name = "External SEO", description = "SEO auditing for external websites")
 public class ExternalSeoController {
@@ -35,7 +35,7 @@ public class ExternalSeoController {
 
     // ==================== Audit Operations ====================
 
-    @PostMapping("/audit")
+    @PostMapping("/audits/start")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'SEO_WRITE')")
     @Operation(summary = "Start SEO audit", description = "Start an SEO audit for an external site")
     @ApiResponses(value = {
@@ -46,13 +46,15 @@ public class ExternalSeoController {
     })
     public ResponseEntity<ExternalSeoAuditDto.Response> startAudit(
             @PathVariable UUID organizationId,
+            @PathVariable UUID siteId,
             @Valid @RequestBody ExternalSeoAuditDto.StartRequest request,
             @RequestAttribute(value = "userId", required = false) UUID userId) {
+        request.setExternalSiteId(siteId);
         return ResponseEntity.status(HttpStatus.ACCEPTED)
                 .body(auditService.startAudit(organizationId, request, userId));
     }
 
-    @GetMapping("/audit/{auditId}")
+    @GetMapping("/audits/{auditId}")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'SEO_READ')")
     @Operation(summary = "Get audit results", description = "Get SEO audit results")
     @ApiResponses(value = {
@@ -61,16 +63,17 @@ public class ExternalSeoController {
     })
     public ResponseEntity<ExternalSeoAuditDto.Response> getAudit(
             @PathVariable UUID organizationId,
+            @PathVariable UUID siteId,
             @PathVariable UUID auditId) {
         return ResponseEntity.ok(auditService.getAudit(organizationId, auditId));
     }
 
     @GetMapping("/audits")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'SEO_READ')")
-    @Operation(summary = "List audits", description = "List SEO audits for the organization")
+    @Operation(summary = "List audits", description = "List SEO audits for the site")
     public ResponseEntity<Page<ExternalSeoAuditDto.ListItem>> listAudits(
             @PathVariable UUID organizationId,
-            @RequestParam(required = false) UUID siteId,
+            @PathVariable UUID siteId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "createdAt") String sortBy,
@@ -82,22 +85,32 @@ public class ExternalSeoController {
         return ResponseEntity.ok(auditService.listAudits(organizationId, siteId, pageable));
     }
 
+    @GetMapping("/audits/latest")
+    @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'SEO_READ')")
+    @Operation(summary = "Get latest audit", description = "Get the most recent SEO audit for the site")
+    public ResponseEntity<ExternalSeoAuditDto.Response> getLatestAudit(
+            @PathVariable UUID organizationId,
+            @PathVariable UUID siteId) {
+        return ResponseEntity.ok(auditService.getLatestAudit(organizationId, siteId));
+    }
+
     @GetMapping("/audits/summary")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'SEO_READ')")
-    @Operation(summary = "Get audit summary", description = "Get summary of SEO audits")
+    @Operation(summary = "Get audit summary", description = "Get summary of SEO audits for the site")
     public ResponseEntity<ExternalSeoAuditDto.Summary> getAuditSummary(
-            @PathVariable UUID organizationId) {
-        return ResponseEntity.ok(auditService.getAuditSummary(organizationId));
+            @PathVariable UUID organizationId,
+            @PathVariable UUID siteId) {
+        return ResponseEntity.ok(auditService.getAuditSummary(organizationId, siteId));
     }
 
     // ==================== Issue Operations ====================
 
     @GetMapping("/issues")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'SEO_READ')")
-    @Operation(summary = "List SEO issues", description = "List SEO issues for the organization")
+    @Operation(summary = "List SEO issues", description = "List SEO issues for the site")
     public ResponseEntity<Page<ExternalSeoIssueDto.ListItem>> listIssues(
             @PathVariable UUID organizationId,
-            @RequestParam(required = false) UUID siteId,
+            @PathVariable UUID siteId,
             @RequestParam(required = false) String severity,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String status,
@@ -128,11 +141,12 @@ public class ExternalSeoController {
     })
     public ResponseEntity<ExternalSeoIssueDto.Response> getIssue(
             @PathVariable UUID organizationId,
+            @PathVariable UUID siteId,
             @PathVariable UUID issueId) {
         return ResponseEntity.ok(auditService.getIssue(organizationId, issueId));
     }
 
-    @PutMapping("/issues/{issueId}")
+    @PatchMapping("/issues/{issueId}")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'SEO_WRITE')")
     @Operation(summary = "Update issue status", description = "Update SEO issue status")
     @ApiResponses(value = {
@@ -142,6 +156,7 @@ public class ExternalSeoController {
     })
     public ResponseEntity<ExternalSeoIssueDto.Response> updateIssue(
             @PathVariable UUID organizationId,
+            @PathVariable UUID siteId,
             @PathVariable UUID issueId,
             @Valid @RequestBody ExternalSeoIssueDto.UpdateRequest request,
             @RequestAttribute(value = "userId", required = false) UUID userId) {
@@ -157,7 +172,7 @@ public class ExternalSeoController {
     })
     public ResponseEntity<ExternalSeoIssueDto.IssueCountsResponse> getIssueCounts(
             @PathVariable UUID organizationId,
-            @RequestParam UUID siteId) {
+            @PathVariable UUID siteId) {
         return ResponseEntity.ok(auditService.getIssueCounts(organizationId, siteId));
     }
 
@@ -165,7 +180,8 @@ public class ExternalSeoController {
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'SEO_READ')")
     @Operation(summary = "Get issue types", description = "Get all SEO issue type definitions")
     public ResponseEntity<ExternalSeoIssueDto.IssueTypesResponse> getIssueTypes(
-            @PathVariable UUID organizationId) {
+            @PathVariable UUID organizationId,
+            @PathVariable UUID siteId) {
         return ResponseEntity.ok(auditService.getIssueTypes());
     }
 
@@ -173,10 +189,10 @@ public class ExternalSeoController {
 
     @GetMapping("/pages")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'SEO_READ')")
-    @Operation(summary = "List crawled pages", description = "List crawled pages for external sites")
+    @Operation(summary = "List crawled pages", description = "List crawled pages for the site")
     public ResponseEntity<Page<ExternalPageDto.ListItem>> listPages(
             @PathVariable UUID organizationId,
-            @RequestParam(required = false) UUID siteId,
+            @PathVariable UUID siteId,
             @RequestParam(required = false) Boolean hasIssues,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
@@ -203,20 +219,21 @@ public class ExternalSeoController {
     })
     public ResponseEntity<ExternalPageDto.Response> getPage(
             @PathVariable UUID organizationId,
+            @PathVariable UUID siteId,
             @PathVariable UUID pageId) {
         return ResponseEntity.ok(auditService.getPage(organizationId, pageId));
     }
 
     @GetMapping("/pages/stats")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'SEO_READ')")
-    @Operation(summary = "Get page statistics", description = "Get page statistics for a site")
+    @Operation(summary = "Get page statistics", description = "Get page statistics for the site")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Stats retrieved"),
             @ApiResponse(responseCode = "404", description = "Site not found")
     })
     public ResponseEntity<ExternalPageDto.PageStats> getPageStats(
             @PathVariable UUID organizationId,
-            @RequestParam UUID siteId) {
+            @PathVariable UUID siteId) {
         return ResponseEntity.ok(auditService.getPageStats(organizationId, siteId));
     }
 }

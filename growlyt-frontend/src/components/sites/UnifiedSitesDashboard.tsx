@@ -71,9 +71,9 @@ export function UnifiedSitesDashboard({ className }: UnifiedSitesDashboardProps)
 
   // Tab counts
   const counts = {
-    all: summary?.total || 0,
-    growlyt: summary?.growlyt || 0,
-    external: summary?.external || 0,
+    all: summary?.totalSites || 0,
+    growlyt: summary?.growlytSites || 0,
+    external: summary?.externalSites || 0,
   };
 
   // Navigation handlers

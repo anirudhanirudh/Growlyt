@@ -154,4 +154,63 @@ public class CmsPublishController {
             @PathVariable UUID articleId) {
         return ResponseEntity.ok(publishService.getArticlePublishStatus(organizationId, articleId));
     }
+
+    // ==================== WordPress Taxonomy Endpoints ====================
+
+    @GetMapping("/sites/{siteId}/wordpress/categories")
+    @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'EXTERNAL_READ')")
+    @Operation(summary = "Get WordPress categories", description = "Get all categories from a WordPress site")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Categories retrieved"),
+            @ApiResponse(responseCode = "404", description = "Site not found or not connected")
+    })
+    public ResponseEntity<java.util.List<CmsPublishDto.WordPressCategory>> getWordPressCategories(
+            @PathVariable UUID organizationId,
+            @PathVariable UUID siteId) {
+        return ResponseEntity.ok(publishService.getWordPressCategories(organizationId, siteId));
+    }
+
+    @GetMapping("/sites/{siteId}/wordpress/tags")
+    @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'EXTERNAL_READ')")
+    @Operation(summary = "Get WordPress tags", description = "Get all tags from a WordPress site")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Tags retrieved"),
+            @ApiResponse(responseCode = "404", description = "Site not found or not connected")
+    })
+    public ResponseEntity<java.util.List<CmsPublishDto.WordPressTag>> getWordPressTags(
+            @PathVariable UUID organizationId,
+            @PathVariable UUID siteId) {
+        return ResponseEntity.ok(publishService.getWordPressTags(organizationId, siteId));
+    }
+
+    @PostMapping("/sites/{siteId}/wordpress/categories")
+    @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'EXTERNAL_WRITE')")
+    @Operation(summary = "Create WordPress category", description = "Create a new category in WordPress")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Category created"),
+            @ApiResponse(responseCode = "400", description = "Invalid request"),
+            @ApiResponse(responseCode = "404", description = "Site not found or not connected")
+    })
+    public ResponseEntity<CmsPublishDto.WordPressCategory> createWordPressCategory(
+            @PathVariable UUID organizationId,
+            @PathVariable UUID siteId,
+            @Valid @RequestBody CmsPublishDto.CreateCategoryRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(publishService.createWordPressCategory(organizationId, siteId, request));
+    }
+
+    @PostMapping("/sites/{siteId}/wordpress/media")
+    @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'EXTERNAL_WRITE')")
+    @Operation(summary = "Upload media from URL", description = "Upload media to WordPress from a URL")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Media uploaded"),
+            @ApiResponse(responseCode = "400", description = "Invalid URL or upload failed"),
+            @ApiResponse(responseCode = "404", description = "Site not found or not connected")
+    })
+    public ResponseEntity<CmsPublishDto.MediaUploadResponse> uploadMedia(
+            @PathVariable UUID organizationId,
+            @PathVariable UUID siteId,
+            @RequestParam String imageUrl) {
+        return ResponseEntity.ok(publishService.uploadMediaFromUrl(organizationId, siteId, imageUrl));
+    }
 }

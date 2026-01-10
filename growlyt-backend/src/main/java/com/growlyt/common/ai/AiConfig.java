@@ -25,7 +25,8 @@ public class AiConfig {
         private String apiKey;
         private String model = "gpt-4-turbo-preview";
         private String baseUrl = "https://api.openai.com/v1";
-        private int timeoutSeconds = 60;
+        // Increased timeout for long-form content generation (3000+ words)
+        private int timeoutSeconds = 180;
         private int maxRetries = 3;
     }
 

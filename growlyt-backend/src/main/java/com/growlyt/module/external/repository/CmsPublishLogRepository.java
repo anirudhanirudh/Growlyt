@@ -22,42 +22,64 @@ public interface CmsPublishLogRepository extends JpaRepository<CmsPublishLog, UU
     /**
      * Find all publish logs for an organization.
      */
-    Page<CmsPublishLog> findByOrganizationId(UUID organizationId, Pageable pageable);
+    @Query("SELECT p FROM CmsPublishLog p WHERE p.organization.id = :orgId")
+    Page<CmsPublishLog> findByOrganizationId(@Param("orgId") UUID organizationId, Pageable pageable);
 
     /**
      * Find publish logs by external site.
      */
-    Page<CmsPublishLog> findByExternalSiteId(UUID externalSiteId, Pageable pageable);
+    @Query("SELECT p FROM CmsPublishLog p WHERE p.externalSite.id = :siteId")
+    Page<CmsPublishLog> findByExternalSiteId(@Param("siteId") UUID externalSiteId, Pageable pageable);
+
+    /**
+     * Find all publish logs by external site (no pagination).
+     */
+    @Query("SELECT p FROM CmsPublishLog p WHERE p.externalSite.id = :siteId")
+    List<CmsPublishLog> findByExternalSiteId(@Param("siteId") UUID externalSiteId);
 
     /**
      * Find publish logs by organization and external site.
      */
-    Page<CmsPublishLog> findByOrganizationIdAndExternalSiteId(UUID organizationId, UUID siteId, Pageable pageable);
+    @Query("SELECT p FROM CmsPublishLog p WHERE p.organization.id = :orgId AND p.externalSite.id = :siteId")
+    Page<CmsPublishLog> findByOrganizationIdAndExternalSiteId(@Param("orgId") UUID organizationId, @Param("siteId") UUID siteId, Pageable pageable);
 
     /**
      * Find publish log by ID and organization.
      */
-    Optional<CmsPublishLog> findByIdAndOrganizationId(UUID id, UUID organizationId);
+    @Query("SELECT p FROM CmsPublishLog p WHERE p.id = :id AND p.organization.id = :orgId")
+    Optional<CmsPublishLog> findByIdAndOrganizationId(@Param("id") UUID id, @Param("orgId") UUID organizationId);
+
+    /**
+     * Find publish log by organization ID and ID.
+     */
+    default Optional<CmsPublishLog> findByOrganizationIdAndId(UUID organizationId, UUID id) {
+        return findByIdAndOrganizationId(id, organizationId);
+    }
 
     /**
      * Find publish logs by source article.
      */
-    List<CmsPublishLog> findBySourceArticleId(UUID articleId);
+    @Query("SELECT p FROM CmsPublishLog p WHERE p.sourceArticle.id = :articleId")
+    List<CmsPublishLog> findBySourceArticleId(@Param("articleId") UUID articleId);
 
     /**
-     * Find publish log by source article and external site.
+     * Find the latest successful publish log by source article and external site.
+     * Returns the most recent successful publish to check for updates.
      */
-    Optional<CmsPublishLog> findBySourceArticleIdAndExternalSiteId(UUID articleId, UUID siteId);
+    Optional<CmsPublishLog> findFirstBySourceArticle_IdAndExternalSite_IdAndStatusInOrderByCreatedAtDesc(
+            UUID articleId, UUID siteId, List<String> statuses);
 
     /**
      * Find publish logs by external post ID and site.
      */
-    Optional<CmsPublishLog> findByExternalPostIdAndExternalSiteId(String externalPostId, UUID siteId);
+    @Query("SELECT p FROM CmsPublishLog p WHERE p.externalPostId = :externalPostId AND p.externalSite.id = :siteId")
+    Optional<CmsPublishLog> findByExternalPostIdAndExternalSiteId(@Param("externalPostId") String externalPostId, @Param("siteId") UUID siteId);
 
     /**
      * Find publish logs by status.
      */
-    List<CmsPublishLog> findByOrganizationIdAndStatus(UUID organizationId, String status);
+    @Query("SELECT p FROM CmsPublishLog p WHERE p.organization.id = :orgId AND p.status = :status")
+    List<CmsPublishLog> findByOrganizationIdAndStatus(@Param("orgId") UUID organizationId, @Param("status") String status);
 
     /**
      * Find scheduled publish logs.
@@ -80,12 +102,14 @@ public interface CmsPublishLogRepository extends JpaRepository<CmsPublishLog, UU
     /**
      * Count publish logs by status for an organization.
      */
-    long countByOrganizationIdAndStatus(UUID organizationId, String status);
+    @Query("SELECT COUNT(p) FROM CmsPublishLog p WHERE p.organization.id = :orgId AND p.status = :status")
+    long countByOrganizationIdAndStatus(@Param("orgId") UUID organizationId, @Param("status") String status);
 
     /**
      * Count total publishes for an organization.
      */
-    long countByOrganizationId(UUID organizationId);
+    @Query("SELECT COUNT(p) FROM CmsPublishLog p WHERE p.organization.id = :orgId")
+    long countByOrganizationId(@Param("orgId") UUID organizationId);
 
     /**
      * Count successful publishes for an organization.

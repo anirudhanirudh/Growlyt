@@ -16,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.*;
@@ -322,7 +323,7 @@ class ExtendedSocialOAuthServiceTest {
             // Given
             ExtendedSocialAccount account = createMockAccount("pinterest");
             account.setAccessToken("encrypted-access-token");
-            account.setTokenExpiresAt(Instant.now().plusHours(1));
+            account.setTokenExpiresAt(Instant.now().plus(1, ChronoUnit.HOURS));
 
             when(accountRepository.findByOrganizationIdAndId(organizationId, accountId))
                     .thenReturn(Optional.of(account));
@@ -349,7 +350,7 @@ class ExtendedSocialOAuthServiceTest {
             ExtendedSocialAccount account = createMockAccount("youtube");
             account.setAccessToken("encrypted-access-token");
             account.setRefreshToken("encrypted-refresh-token");
-            account.setTokenExpiresAt(Instant.now().minusMinutes(5)); // Expired
+            account.setTokenExpiresAt(Instant.now().minus(5, ChronoUnit.MINUTES)); // Expired
 
             when(accountRepository.findByOrganizationIdAndId(organizationId, accountId))
                     .thenReturn(Optional.of(account));

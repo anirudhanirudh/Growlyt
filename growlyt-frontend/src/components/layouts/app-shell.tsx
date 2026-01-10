@@ -150,11 +150,21 @@ export function AppShell({ children }: AppShellProps) {
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
+  // First effect: mark as mounted
   React.useEffect(() => {
     setMounted(true);
-    // Manually trigger Zustand hydration after mount to avoid SSR mismatch
-    useUIStore.persist.rehydrate();
   }, []);
+
+  // Second effect: rehydrate Zustand AFTER mounted state is set
+  // This ensures the first client render matches server render
+  React.useEffect(() => {
+    if (mounted) {
+      // Delay rehydration to next frame to ensure hydration is complete
+      requestAnimationFrame(() => {
+        useUIStore.persist.rehydrate();
+      });
+    }
+  }, [mounted]);
 
   const markAllAsRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
@@ -199,14 +209,29 @@ export function AppShell({ children }: AppShellProps) {
     { value: 'system', label: 'System', icon: Laptop },
   ];
 
-  // Prevent hydration mismatch by rendering a minimal shell until mounted
+  // Use default values until mounted to avoid hydration mismatch with persisted state
+  const effectiveSidebarCollapsed = mounted ? sidebarCollapsed : false;
+  const effectiveSidebarOpen = mounted ? sidebarOpen : false;
+
+  // Server-side and initial client render: return a minimal shell to avoid hydration mismatch
+  // This ensures both server and client render exactly the same initial HTML
   if (!mounted) {
     return (
       <div className="flex min-h-screen">
-        {/* Placeholder sidebar space */}
-        <div className="hidden lg:block lg:w-64" />
-        {/* Main content area */}
-        <div className="flex flex-1 flex-col lg:ml-64">
+        {/* Sidebar placeholder */}
+        <aside className="fixed inset-y-0 left-0 z-50 flex flex-col border-r bg-sidebar transition-all duration-300 w-64 -translate-x-full lg:translate-x-0">
+          <div className="flex h-16 items-center border-b px-4">
+            <div className="flex items-center gap-2">
+              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
+                <span className="text-primary-foreground font-bold">G</span>
+              </div>
+              <span className="text-xl font-bold">Growlyt</span>
+            </div>
+          </div>
+          <nav className="flex-1 overflow-y-auto p-2" />
+        </aside>
+        {/* Main content placeholder */}
+        <div className="flex flex-1 flex-col transition-all duration-300 lg:ml-64">
           <header className="sticky top-0 z-30 flex h-16 items-center border-b bg-background/95 backdrop-blur px-4 lg:px-6">
             <div className="flex-1" />
           </header>
@@ -225,7 +250,7 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Mobile sidebar backdrop */}
       <AnimatePresence>
-        {sidebarOpen && (
+        {effectiveSidebarOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -240,8 +265,8 @@ export function AppShell({ children }: AppShellProps) {
       <aside
         className={cn(
           'fixed inset-y-0 left-0 z-50 flex flex-col border-r bg-sidebar transition-all duration-300',
-          sidebarCollapsed ? 'w-16' : 'w-64',
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          effectiveSidebarCollapsed ? 'w-16' : 'w-64',
+          effectiveSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
       >
         {/* Logo */}
@@ -250,16 +275,14 @@ export function AppShell({ children }: AppShellProps) {
             <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
               <span className="text-primary-foreground font-bold">G</span>
             </div>
-            {!sidebarCollapsed && (
-              <motion.span
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="text-xl font-bold"
-              >
-                Growlyt
-              </motion.span>
-            )}
+            <span
+              className={cn(
+                'text-xl font-bold transition-opacity duration-200',
+                effectiveSidebarCollapsed ? 'opacity-0 w-0 overflow-hidden' : 'opacity-100'
+              )}
+            >
+              Growlyt
+            </span>
           </Link>
 
           {/* Mobile close button */}
@@ -277,7 +300,7 @@ export function AppShell({ children }: AppShellProps) {
         <nav className="flex-1 overflow-y-auto p-2">
           {navigation.map((group, groupIndex) => (
             <div key={groupIndex} className="mb-4">
-              {group.title && !sidebarCollapsed && (
+              {group.title && !effectiveSidebarCollapsed && (
                 <p className="mb-2 px-3 text-xs font-semibold uppercase text-sidebar-foreground/50">
                   {group.title}
                 </p>
@@ -296,11 +319,11 @@ export function AppShell({ children }: AppShellProps) {
                           isActive
                             ? 'bg-sidebar-accent text-sidebar-accent-foreground'
                             : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
-                          sidebarCollapsed && 'justify-center'
+                          effectiveSidebarCollapsed && 'justify-center'
                         )}
                       >
                         <Icon className="h-5 w-5 flex-shrink-0" />
-                        {!sidebarCollapsed && (
+                        {!effectiveSidebarCollapsed && (
                           <>
                             <span className="flex-1">{item.title}</span>
                             {item.badge && (
@@ -324,10 +347,10 @@ export function AppShell({ children }: AppShellProps) {
           <Button
             variant="ghost"
             size="sm"
-            className={cn('w-full', sidebarCollapsed && 'justify-center px-2')}
+            className={cn('w-full', effectiveSidebarCollapsed && 'justify-center px-2')}
             onClick={toggleSidebar}
           >
-            {sidebarCollapsed ? (
+            {effectiveSidebarCollapsed ? (
               <ChevronRight className="h-4 w-4" />
             ) : (
               <>
@@ -343,7 +366,7 @@ export function AppShell({ children }: AppShellProps) {
       <div
         className={cn(
           'flex flex-1 flex-col transition-all duration-300',
-          sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'
+          effectiveSidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'
         )}
       >
         {/* Header */}

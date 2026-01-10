@@ -254,7 +254,7 @@ public class UnifiedSiteService {
                 .siteId(siteId)
                 .hostingType(site.getHostingType())
                 .canRunSeoAudit(true)
-                .canPublishContent(site.getCmsConnected() != null && site.getCmsConnected())
+                .canPublishContent(site.getIsCmsConnected() != null && site.getIsCmsConnected())
                 .canViewLeads(true)
                 .canViewAnalytics(site.getGa4Connected() != null && site.getGa4Connected())
                 .canManageCompetitors(true)
@@ -319,7 +319,7 @@ public class UnifiedSiteService {
                 .pageViews30d(null)
                 .sessions30d(null)
                 // CMS (not applicable for Growlyt sites)
-                .cmsConnected(null)
+                .isCmsConnected(null)
                 .cmsConnectionStatus(null)
                 .createdAt(website.getCreatedAt())
                 .updatedAt(website.getUpdatedAt())
@@ -374,7 +374,7 @@ public class UnifiedSiteService {
                 .pageViews30d(null) // Would come from GA4 integration
                 .sessions30d(null)
                 // CMS connection
-                .cmsConnected(cmsConnection != null)
+                .isCmsConnected(cmsConnection != null && "CONNECTED".equals(cmsConnection.getStatus()))
                 .cmsConnectionStatus(cmsConnection != null ?
                         cmsConnection.getStatus() : null)
                 .createdAt(site.getCreatedAt())

@@ -163,6 +163,21 @@ export interface ContentBrief {
 // Article Models
 // ============================================
 
+/**
+ * Represents a section of an AI-generated article with heading, content, and image prompt.
+ */
+export interface ArticleSection {
+  id: string;
+  headingLevel: 'H2' | 'H3';
+  heading: string;
+  content: string;
+  imagePrompt?: string;
+  imageUrl?: string;
+  imageId?: string;
+  wordCount: number;
+  order: number;
+}
+
 export interface Article {
   id: string;
   organizationId: string;
@@ -206,6 +221,9 @@ export interface Article {
   briefId?: string;
   aiGenerated: boolean;
   aiModel?: string;
+  // AI-generated sections with image prompts
+  sections?: ArticleSection[];
+  imagePrompts?: Record<string, string>;
   seoScore: number;
   readabilityScore: number;
   contentScore: number;

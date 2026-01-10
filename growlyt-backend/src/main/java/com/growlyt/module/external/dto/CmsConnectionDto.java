@@ -21,6 +21,84 @@ import java.util.UUID;
 public class CmsConnectionDto {
 
     /**
+     * Generic connect request for initiating OAuth connection.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "Request to initiate CMS connection")
+    public static class ConnectRequest {
+
+        @Schema(description = "OAuth redirect URL")
+        private String redirectUrl;
+
+        @Schema(description = "Requested OAuth scopes")
+        private List<String> scopes;
+    }
+
+    /**
+     * Response DTO for OAuth initiation.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "OAuth initiation response")
+    public static class OAuthInitiateResponse {
+
+        @Schema(description = "Authorization URL to redirect user to")
+        private String authorizationUrl;
+
+        @Schema(description = "State parameter for CSRF protection")
+        private String state;
+
+        @Schema(description = "Expiry time for the state (seconds)")
+        private Integer expiresIn;
+    }
+
+    /**
+     * Response DTO for CMS connection operations.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Schema(description = "CMS connection response")
+    public static class ConnectionResponse {
+
+        @Schema(description = "Connection ID")
+        private UUID id;
+
+        @Schema(description = "External site ID")
+        private UUID externalSiteId;
+
+        @Schema(description = "CMS type")
+        private String cmsType;
+
+        @Schema(description = "Authentication type")
+        private String authType;
+
+        @Schema(description = "Connection status")
+        private String status;
+
+        @Schema(description = "Last verification timestamp")
+        private Instant lastVerifiedAt;
+
+        @Schema(description = "Error message if any")
+        private String errorMessage;
+
+        @Schema(description = "CMS capabilities")
+        private Capabilities capabilities;
+
+        @Schema(description = "Sync settings")
+        private SyncSettings syncSettings;
+
+        @Schema(description = "Connection creation timestamp")
+        private Instant createdAt;
+    }
+
+    /**
      * Request DTO for connecting via Application Password (WordPress).
      */
     @Data
@@ -69,6 +147,9 @@ public class CmsConnectionDto {
 
         @Schema(description = "API base URL")
         private String apiBaseUrl;
+
+        @Schema(description = "Username (for Application Password auth)")
+        private String username;
     }
 
     /**
@@ -289,6 +370,10 @@ public class CmsConnectionDto {
 
         @Schema(description = "Last verified timestamp")
         private Instant lastVerifiedAt;
+
+        public boolean isValid() {
+            return valid != null && valid;
+        }
     }
 
     /**
