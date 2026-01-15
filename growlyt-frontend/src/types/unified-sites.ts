@@ -158,12 +158,9 @@ export interface CmsDetectionResponse {
  */
 export interface ConnectWordPressCmsRequest {
   cmsType: 'WORDPRESS';
-  authType: 'application_password';
-  credentials: {
-    username: string;
-    applicationPassword: string;
-  };
-  apiBaseUrl: string;
+  username: string;
+  applicationPassword: string;
+  apiBaseUrl?: string;
 }
 
 /**
@@ -200,10 +197,14 @@ export interface CmsCapabilities {
 export interface CmsConnectionStatusResponse {
   id: string;
   externalSiteId: string;
+  siteName?: string;
+  siteUrl?: string;
   cmsType: PlatformType;
   authType: string;
   status: CmsConnectionStatus;
+  apiBaseUrl?: string;
   lastVerifiedAt?: string;
+  errorMessage?: string;
   capabilities: CmsCapabilities;
   syncSettings: {
     syncPosts: boolean;
@@ -211,6 +212,19 @@ export interface CmsConnectionStatusResponse {
     syncMedia: boolean;
     autoPublish: boolean;
   };
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+/**
+ * CMS Verification Response
+ */
+export interface CmsVerificationResponse {
+  valid: boolean;
+  status: string;
+  message?: string;
+  capabilities?: CmsCapabilities;
+  lastVerifiedAt?: string;
 }
 
 /**

@@ -23,7 +23,9 @@ function getScoreInfo(score: number) {
 }
 
 export function SEOScoreRing({ score, size = 'default', showLabel = false }: SEOScoreRingProps) {
-  const info = getScoreInfo(score);
+  // Ensure score is a valid number between 0-100
+  const safeScore = typeof score === 'number' && !isNaN(score) ? Math.max(0, Math.min(100, score)) : 0;
+  const info = getScoreInfo(safeScore);
 
   const sizeConfig = {
     sm: { containerSize: 32, strokeWidth: 3, fontSize: 'text-xs' },
@@ -34,7 +36,7 @@ export function SEOScoreRing({ score, size = 'default', showLabel = false }: SEO
   const config = sizeConfig[size];
   const radius = (config.containerSize - config.strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (score / 100) * circumference;
+  const offset = circumference - (safeScore / 100) * circumference;
 
   return (
     <TooltipProvider>
@@ -70,7 +72,7 @@ export function SEOScoreRing({ score, size = 'default', showLabel = false }: SEO
               </svg>
               <div className="absolute inset-0 flex items-center justify-center">
                 <span className={cn('font-bold tabular-nums', info.color, config.fontSize)}>
-                  {score}
+                  {safeScore}
                 </span>
               </div>
             </div>
@@ -82,7 +84,7 @@ export function SEOScoreRing({ score, size = 'default', showLabel = false }: SEO
           </div>
         </TooltipTrigger>
         <TooltipContent>
-          <p>SEO Score: {score}/100 ({info.label})</p>
+          <p>SEO Score: {safeScore}/100 ({info.label})</p>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

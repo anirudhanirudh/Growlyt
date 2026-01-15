@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Loader2, ShieldAlert, Lock } from 'lucide-react';
@@ -29,6 +29,7 @@ export function AuthGuard({
 }: AuthGuardProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const [mounted, setMounted] = useState(false);
   const {
     isAuthenticated,
     isLoading,
@@ -37,18 +38,29 @@ export function AuthGuard({
     hasRole,
   } = useAuthStore();
 
+  // Mark as mounted after initial render to avoid hydration mismatch
   useEffect(() => {
-    // Wait for initialization
-    if (!isInitialized) return;
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    // Wait for mount and initialization
+    if (!mounted || !isInitialized) return;
 
     // Redirect if not authenticated
     if (!isAuthenticated) {
       const redirectUrl = `${redirectTo}?redirect=${encodeURIComponent(pathname)}`;
       router.push(redirectUrl);
     }
-  }, [isAuthenticated, isInitialized, pathname, redirectTo, router]);
+  }, [mounted, isAuthenticated, isInitialized, pathname, redirectTo, router]);
 
-  // Show loading state while initializing
+  // Always show children during SSR and initial client render to avoid hydration mismatch
+  // The children (AppShell) will handle its own loading skeleton
+  if (!mounted) {
+    return <>{children}</>;
+  }
+
+  // Show loading state while initializing (only after mount)
   if (!isInitialized || isLoading) {
     return fallback || <PageLoader />;
   }

@@ -132,17 +132,34 @@ public class ExternalSeoAuditService {
     }
 
     /**
-     * Get audit summary for organization.
+     * Get audit summary for organization or site.
      */
     @Transactional(readOnly = true)
     public ExternalSeoAuditDto.Summary getAuditSummary(UUID organizationId) {
-        long total = auditRepository.countByOrganizationId(organizationId);
-        long completed = auditRepository.countByOrganizationIdAndStatus(organizationId, "COMPLETED");
-        long inProgress = auditRepository.countByOrganizationIdAndStatus(organizationId, "IN_PROGRESS");
-        long failed = auditRepository.countByOrganizationIdAndStatus(organizationId, "FAILED");
+        return getAuditSummary(organizationId, null);
+    }
 
-        List<ExternalSeoAudit> recent = auditRepository.findRecentByOrganizationId(
-                organizationId, PageRequest.of(0, 5));
+    /**
+     * Get audit summary for a specific site.
+     */
+    @Transactional(readOnly = true)
+    public ExternalSeoAuditDto.Summary getAuditSummary(UUID organizationId, UUID siteId) {
+        long total, completed, inProgress, failed;
+        List<ExternalSeoAudit> recent;
+
+        if (siteId != null) {
+            total = auditRepository.countByOrganizationIdAndExternalSiteId(organizationId, siteId);
+            completed = auditRepository.countByOrganizationIdAndExternalSiteIdAndStatus(organizationId, siteId, "COMPLETED");
+            inProgress = auditRepository.countByOrganizationIdAndExternalSiteIdAndStatus(organizationId, siteId, "IN_PROGRESS");
+            failed = auditRepository.countByOrganizationIdAndExternalSiteIdAndStatus(organizationId, siteId, "FAILED");
+            recent = auditRepository.findRecentBySiteId(siteId, PageRequest.of(0, 5));
+        } else {
+            total = auditRepository.countByOrganizationId(organizationId);
+            completed = auditRepository.countByOrganizationIdAndStatus(organizationId, "COMPLETED");
+            inProgress = auditRepository.countByOrganizationIdAndStatus(organizationId, "IN_PROGRESS");
+            failed = auditRepository.countByOrganizationIdAndStatus(organizationId, "FAILED");
+            recent = auditRepository.findRecentByOrganizationId(organizationId, PageRequest.of(0, 5));
+        }
 
         return ExternalSeoAuditDto.Summary.builder()
                 .totalAudits((int) total)
@@ -151,6 +168,52 @@ public class ExternalSeoAuditService {
                 .failedAudits((int) failed)
                 .recentAudits(recent.stream().map(this::mapToListItem).toList())
                 .build();
+    }
+
+    /**
+     * Get the latest/most recent audit for a site.
+     */
+    @Transactional(readOnly = true)
+    public ExternalSeoAuditDto.Response getLatestAudit(UUID organizationId, UUID siteId) {
+        // Verify site access
+        siteRepository.findByIdAndOrganizationId(siteId, organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("External site not found"));
+
+        ExternalSeoAudit audit = auditRepository.findLatestBySiteId(siteId)
+                .orElseThrow(() -> new ResourceNotFoundException("No audits found for this site"));
+
+        ExternalSeoAuditDto.Response response = mapToResponse(audit);
+
+        // If completed, add top issues
+        if (audit.isCompleted()) {
+            response.setTopIssues(getTopIssuesForAudit(audit.getExternalSiteId()));
+        }
+
+        return response;
+    }
+
+    /**
+     * Get SEO health score history for a site.
+     */
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getHealthHistory(UUID organizationId, UUID siteId, int days) {
+        // Verify site access
+        siteRepository.findByIdAndOrganizationId(siteId, organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("External site not found"));
+
+        Instant startDate = Instant.now().minusSeconds(days * 24 * 60 * 60L);
+        List<ExternalSeoAudit> audits = auditRepository.findCompletedAuditsSince(siteId, startDate);
+
+        List<Map<String, Object>> history = new ArrayList<>();
+        for (ExternalSeoAudit audit : audits) {
+            Map<String, Object> entry = new HashMap<>();
+            entry.put("date", audit.getCompletedAt() != null ? audit.getCompletedAt().toString() : audit.getCreatedAt().toString());
+            entry.put("score", audit.getOverallScore());
+            entry.put("auditId", audit.getId());
+            history.add(entry);
+        }
+
+        return history;
     }
 
     // ==================== Page Operations ====================

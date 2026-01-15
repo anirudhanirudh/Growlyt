@@ -29,7 +29,7 @@ public class EmbedFormController {
 
     // ===== FORM MANAGEMENT ENDPOINTS =====
 
-    @GetMapping("/api/v1/organizations/{organizationId}/embed/forms")
+    @GetMapping("/api/v1/organizations/{organizationId}/embed-forms")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'LEAD_READ')")
     @Operation(summary = "List embed forms", description = "Get all embed forms for the organization")
     public ResponseEntity<Page<EmbedFormDto.FormResponse>> getForms(
@@ -45,7 +45,7 @@ public class EmbedFormController {
         return ResponseEntity.ok(embedFormService.getForms(organizationId, pageRequest));
     }
 
-    @GetMapping("/api/v1/organizations/{organizationId}/embed/forms/{formId}")
+    @GetMapping("/api/v1/organizations/{organizationId}/embed-forms/{formId}")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'LEAD_READ')")
     @Operation(summary = "Get form details", description = "Get details of a specific embed form")
     public ResponseEntity<EmbedFormDto.FormResponse> getForm(
@@ -54,7 +54,7 @@ public class EmbedFormController {
         return ResponseEntity.ok(embedFormService.getForm(organizationId, formId));
     }
 
-    @PostMapping("/api/v1/organizations/{organizationId}/embed/forms")
+    @PostMapping("/api/v1/organizations/{organizationId}/embed-forms")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'LEAD_WRITE')")
     @Operation(summary = "Create embed form", description = "Create a new embeddable form")
     public ResponseEntity<EmbedFormDto.FormResponse> createForm(
@@ -64,7 +64,7 @@ public class EmbedFormController {
         return ResponseEntity.ok(embedFormService.createForm(organizationId, request, userId));
     }
 
-    @PutMapping("/api/v1/organizations/{organizationId}/embed/forms/{formId}")
+    @PutMapping("/api/v1/organizations/{organizationId}/embed-forms/{formId}")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'LEAD_WRITE')")
     @Operation(summary = "Update embed form", description = "Update an existing embed form")
     public ResponseEntity<EmbedFormDto.FormResponse> updateForm(
@@ -74,7 +74,7 @@ public class EmbedFormController {
         return ResponseEntity.ok(embedFormService.updateForm(organizationId, formId, request));
     }
 
-    @DeleteMapping("/api/v1/organizations/{organizationId}/embed/forms/{formId}")
+    @DeleteMapping("/api/v1/organizations/{organizationId}/embed-forms/{formId}")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'LEAD_WRITE')")
     @Operation(summary = "Delete embed form", description = "Delete an embed form")
     public ResponseEntity<Void> deleteForm(
@@ -84,13 +84,26 @@ public class EmbedFormController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/api/v1/organizations/{organizationId}/embed/forms/{formId}/embed-code")
+    @GetMapping("/api/v1/organizations/{organizationId}/embed-forms/{formId}/embed-code")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'LEAD_READ')")
     @Operation(summary = "Get embed code", description = "Get embed code snippets for a form")
     public ResponseEntity<EmbedFormDto.EmbedCodeResponse> getEmbedCode(
             @PathVariable UUID organizationId,
             @PathVariable UUID formId) {
         return ResponseEntity.ok(embedFormService.getEmbedCode(organizationId, formId));
+    }
+
+    @GetMapping("/api/v1/organizations/{organizationId}/embed-forms/{formId}/submissions")
+    @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'LEAD_READ')")
+    @Operation(summary = "Get form submissions", description = "Get submissions/leads for a specific form")
+    public ResponseEntity<Page<EmbedFormDto.LeadResponse>> getFormSubmissions(
+            @PathVariable UUID organizationId,
+            @PathVariable UUID formId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return ResponseEntity.ok(embedFormService.getLeads(organizationId, formId, null, pageRequest));
     }
 
     // ===== LEAD MANAGEMENT ENDPOINTS =====

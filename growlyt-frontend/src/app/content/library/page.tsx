@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -49,11 +49,18 @@ import { formatRelativeTime, formatNumber, truncate } from '@/lib/utils';
 import type { Article, ContentStatus, ContentType } from '@/types/content';
 
 export default function ContentLibraryPage() {
+  // Mounted state to prevent hydration mismatch between server and client
+  const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<ContentStatus | 'all'>('all');
   const [typeFilter, setTypeFilter] = useState<ContentType | 'all'>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [activeTab, setActiveTab] = useState<'all' | 'published' | 'drafts' | 'scheduled'>('all');
+
+  // Set mounted to true after hydration completes
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const { data: articlesData, isLoading } = useArticles({
     search: searchQuery || undefined,
@@ -251,7 +258,8 @@ export default function ContentLibraryPage() {
         </TabsList>
 
         <TabsContent value={activeTab} className="mt-6">
-          {isLoading ? (
+          {/* Show loading skeleton until mounted and data is loaded */}
+          {!mounted || isLoading ? (
             viewMode === 'grid' ? (
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {Array.from({ length: 6 }).map((_, i) => (

@@ -472,6 +472,11 @@ ON CONFLICT (name, organization_id) DO NOTHING;
 -- ============================================
 -- Enable Agency Feature Flag
 -- ============================================
-UPDATE feature_flags
-SET is_enabled = TRUE
-WHERE flag_key = 'white_label';
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'feature_flags') THEN
+        UPDATE feature_flags
+        SET is_enabled = TRUE
+        WHERE flag_key = 'white_label';
+    END IF;
+END $$;

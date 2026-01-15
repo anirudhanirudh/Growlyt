@@ -2,6 +2,7 @@ package com.growlyt.module.external.repository;
 
 import com.growlyt.module.external.entity.CmsConnection;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -20,32 +21,47 @@ public interface CmsConnectionRepository extends JpaRepository<CmsConnection, UU
     /**
      * Find all CMS connections for an organization.
      */
-    List<CmsConnection> findByOrganizationId(UUID organizationId);
+    @Query("SELECT c FROM CmsConnection c WHERE c.organization.id = :orgId")
+    List<CmsConnection> findByOrganizationId(@Param("orgId") UUID organizationId);
 
     /**
      * Find CMS connection by external site ID.
      */
-    Optional<CmsConnection> findByExternalSiteId(UUID externalSiteId);
+    @Query("SELECT c FROM CmsConnection c WHERE c.externalSite.id = :siteId")
+    Optional<CmsConnection> findByExternalSiteId(@Param("siteId") UUID externalSiteId);
+
+    /**
+     * Find CMS connection by external site and organization.
+     */
+    @Query("SELECT c FROM CmsConnection c WHERE c.externalSite.id = :siteId AND c.organization.id = :orgId")
+    Optional<CmsConnection> findByExternalSiteIdAndOrganizationId(
+            @Param("siteId") UUID externalSiteId,
+            @Param("orgId") UUID organizationId);
 
     /**
      * Find CMS connection by ID and organization.
      */
-    Optional<CmsConnection> findByIdAndOrganizationId(UUID id, UUID organizationId);
+    @Query("SELECT c FROM CmsConnection c WHERE c.id = :id AND c.organization.id = :orgId")
+    Optional<CmsConnection> findByIdAndOrganizationId(@Param("id") UUID id, @Param("orgId") UUID organizationId);
 
     /**
-     * Find CMS connection by external site ID and organization.
+     * Find CMS connection by organization ID and external site ID.
      */
-    Optional<CmsConnection> findByExternalSiteIdAndOrganizationId(UUID externalSiteId, UUID organizationId);
+    default Optional<CmsConnection> findByOrganizationIdAndExternalSiteId(UUID organizationId, UUID externalSiteId) {
+        return findByExternalSiteIdAndOrganizationId(externalSiteId, organizationId);
+    }
 
     /**
      * Check if a CMS connection exists for an external site.
      */
-    boolean existsByExternalSiteId(UUID externalSiteId);
+    @Query("SELECT CASE WHEN COUNT(c) > 0 THEN true ELSE false END FROM CmsConnection c WHERE c.externalSite.id = :siteId")
+    boolean existsByExternalSiteId(@Param("siteId") UUID externalSiteId);
 
     /**
      * Find connections by status.
      */
-    List<CmsConnection> findByOrganizationIdAndStatus(UUID organizationId, String status);
+    @Query("SELECT c FROM CmsConnection c WHERE c.organization.id = :orgId AND c.status = :status")
+    List<CmsConnection> findByOrganizationIdAndStatus(@Param("orgId") UUID organizationId, @Param("status") String status);
 
     /**
      * Find connected (active) connections for an organization.
@@ -68,20 +84,25 @@ public interface CmsConnectionRepository extends JpaRepository<CmsConnection, UU
     /**
      * Count connections by status for an organization.
      */
-    long countByOrganizationIdAndStatus(UUID organizationId, String status);
+    @Query("SELECT COUNT(c) FROM CmsConnection c WHERE c.organization.id = :orgId AND c.status = :status")
+    long countByOrganizationIdAndStatus(@Param("orgId") UUID organizationId, @Param("status") String status);
 
     /**
      * Count all connections for an organization.
      */
-    long countByOrganizationId(UUID organizationId);
+    @Query("SELECT COUNT(c) FROM CmsConnection c WHERE c.organization.id = :orgId")
+    long countByOrganizationId(@Param("orgId") UUID organizationId);
 
     /**
      * Delete connection by external site ID.
      */
-    void deleteByExternalSiteId(UUID externalSiteId);
+    @Modifying
+    @Query("DELETE FROM CmsConnection c WHERE c.externalSite.id = :siteId")
+    void deleteByExternalSiteId(@Param("siteId") UUID externalSiteId);
 
     /**
      * Find connections by CMS type.
      */
-    List<CmsConnection> findByOrganizationIdAndCmsType(UUID organizationId, String cmsType);
+    @Query("SELECT c FROM CmsConnection c WHERE c.organization.id = :orgId AND c.cmsType = :cmsType")
+    List<CmsConnection> findByOrganizationIdAndCmsType(@Param("orgId") UUID organizationId, @Param("cmsType") String cmsType);
 }

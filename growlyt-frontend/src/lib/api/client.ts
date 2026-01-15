@@ -122,34 +122,49 @@ function generateTraceId(): string {
     Math.random().toString(36).substring(2, 15);
 }
 
+// Helper to extract data from response (handles both wrapped and unwrapped responses)
+function extractData<T>(responseData: T | ApiResponse<T>): T {
+  // If response has a 'data' property and 'success' property, it's wrapped
+  if (
+    responseData &&
+    typeof responseData === 'object' &&
+    'data' in responseData &&
+    'success' in responseData
+  ) {
+    return (responseData as ApiResponse<T>).data as T;
+  }
+  // Otherwise return as-is (backend returned raw data)
+  return responseData as T;
+}
+
 // Typed API methods
 export const api = {
   get: <T>(url: string, config?: Parameters<typeof apiClient.get>[1]) =>
-    apiClient.get<ApiResponse<T>>(url, config).then((res) => res.data.data),
+    apiClient.get<T | ApiResponse<T>>(url, config).then((res) => extractData<T>(res.data)),
 
   post: <T>(
     url: string,
     data?: unknown,
     config?: Parameters<typeof apiClient.post>[2]
   ) =>
-    apiClient.post<ApiResponse<T>>(url, data, config).then((res) => res.data.data),
+    apiClient.post<T | ApiResponse<T>>(url, data, config).then((res) => extractData<T>(res.data)),
 
   put: <T>(
     url: string,
     data?: unknown,
     config?: Parameters<typeof apiClient.put>[2]
   ) =>
-    apiClient.put<ApiResponse<T>>(url, data, config).then((res) => res.data.data),
+    apiClient.put<T | ApiResponse<T>>(url, data, config).then((res) => extractData<T>(res.data)),
 
   patch: <T>(
     url: string,
     data?: unknown,
     config?: Parameters<typeof apiClient.patch>[2]
   ) =>
-    apiClient.patch<ApiResponse<T>>(url, data, config).then((res) => res.data.data),
+    apiClient.patch<T | ApiResponse<T>>(url, data, config).then((res) => extractData<T>(res.data)),
 
   delete: <T>(url: string, config?: Parameters<typeof apiClient.delete>[1]) =>
-    apiClient.delete<ApiResponse<T>>(url, config).then((res) => res.data.data),
+    apiClient.delete<T | ApiResponse<T>>(url, config).then((res) => extractData<T>(res.data)),
 };
 
 export default api;

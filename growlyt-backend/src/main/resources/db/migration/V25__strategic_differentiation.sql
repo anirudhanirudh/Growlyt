@@ -898,13 +898,18 @@ COMMENT ON COLUMN organizations.autopilot_enabled IS 'Whether autopilot mode is 
 -- FEATURE FLAGS
 -- =====================================================
 
-INSERT INTO feature_flags (flag_key, flag_name, description, is_enabled)
-VALUES
-    ('strategic_differentiation', 'Strategic Differentiation Module', 'Enable strategic differentiation features', TRUE),
-    ('content_roi_tracking', 'Content ROI Tracking', 'Enable content ROI tracking and attribution', TRUE),
-    ('autopilot_mode', 'Autopilot Mode', 'Enable autopilot content generation', TRUE),
-    ('competitor_steal', 'Competitor Content Steal', 'Enable competitor content analysis and improvement', TRUE),
-    ('industry_benchmarks', 'Industry Benchmarks', 'Enable industry benchmark comparisons', TRUE),
-    ('free_tools', 'Free Public Tools', 'Enable free SEO tools for lead generation', TRUE),
-    ('agency_partner_program', 'Agency Partner Program', 'Enable agency partner program features', TRUE)
-ON CONFLICT (flag_key) DO UPDATE SET is_enabled = EXCLUDED.is_enabled;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'feature_flags') THEN
+        INSERT INTO feature_flags (flag_key, flag_name, description, is_enabled)
+        VALUES
+            ('strategic_differentiation', 'Strategic Differentiation Module', 'Enable strategic differentiation features', TRUE),
+            ('content_roi_tracking', 'Content ROI Tracking', 'Enable content ROI tracking and attribution', TRUE),
+            ('autopilot_mode', 'Autopilot Mode', 'Enable autopilot content generation', TRUE),
+            ('competitor_steal', 'Competitor Content Steal', 'Enable competitor content analysis and improvement', TRUE),
+            ('industry_benchmarks', 'Industry Benchmarks', 'Enable industry benchmark comparisons', TRUE),
+            ('free_tools', 'Free Public Tools', 'Enable free SEO tools for lead generation', TRUE),
+            ('agency_partner_program', 'Agency Partner Program', 'Enable agency partner program features', TRUE)
+        ON CONFLICT (flag_key) DO UPDATE SET is_enabled = EXCLUDED.is_enabled;
+    END IF;
+END $$;

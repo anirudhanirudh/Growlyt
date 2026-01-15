@@ -6,16 +6,19 @@ import com.growlyt.module.external.repository.*;
 import com.growlyt.module.external.service.integration.ExternalFeatureIntegrationService;
 import com.growlyt.module.external.service.integration.ExternalFeatureIntegrationService.*;
 import com.growlyt.module.external.service.integration.PageSpeedIntegrationService;
+import com.growlyt.module.organization.entity.Organization;
 import com.growlyt.module.system.service.AuditService;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.*;
@@ -66,18 +69,22 @@ class ExternalFeatureIntegrationServiceTest {
     private UUID organizationId;
     private UUID siteId;
     private ExternalSite externalSite;
+    private Organization organization;
 
     @BeforeEach
     void setUp() {
         organizationId = UUID.randomUUID();
         siteId = UUID.randomUUID();
 
+        organization = new Organization();
+        organization.setId(organizationId);
+
         externalSite = ExternalSite.builder()
                 .id(siteId)
-                .organizationId(organizationId)
+                .organization(organization)
                 .name("Test External Site")
                 .siteUrl("https://example.com")
-                .siteType(ExternalSiteType.WORDPRESS)
+                .siteType(ExternalSiteType.WORDPRESS.name())
                 .isActive(true)
                 .build();
     }
@@ -183,7 +190,7 @@ class ExternalFeatureIntegrationServiceTest {
                     .thenReturn(Optional.of(externalSite));
             when(auditRepository.findLatestByExternalSiteId(siteId))
                     .thenReturn(Optional.of(audit));
-            when(issueRepository.findTopIssuesBySite(siteId, 10))
+            when(issueRepository.findTopIssuesBySite(eq(siteId), any(PageRequest.class)))
                     .thenReturn(createMockIssues(5));
 
             // When
@@ -212,7 +219,7 @@ class ExternalFeatureIntegrationServiceTest {
                     .thenReturn(Optional.of(externalSite));
             when(auditRepository.findLatestByExternalSiteId(siteId))
                     .thenReturn(Optional.of(audit));
-            when(issueRepository.findTopIssuesBySite(siteId, 10))
+            when(issueRepository.findTopIssuesBySite(eq(siteId), any(PageRequest.class)))
                     .thenReturn(List.of());
             when(pageSpeedService.analyzeComprehensive("https://example.com"))
                     .thenReturn(pageSpeedData);
@@ -381,9 +388,9 @@ class ExternalFeatureIntegrationServiceTest {
     private ExternalSeoAudit createMockAudit() {
         ExternalSeoAudit audit = new ExternalSeoAudit();
         audit.setId(UUID.randomUUID());
-        audit.setOrganizationId(organizationId);
-        audit.setExternalSiteId(siteId);
-        audit.setStatus(AuditStatus.COMPLETED);
+        audit.setOrganization(organization);
+        audit.setExternalSite(externalSite);
+        audit.setStatus("COMPLETED");
         audit.setOverallScore(75);
         audit.setTechnicalScore(80);
         audit.setContentScore(70);
@@ -407,7 +414,7 @@ class ExternalFeatureIntegrationServiceTest {
         for (int i = 0; i < count; i++) {
             ExternalPage page = new ExternalPage();
             page.setId(UUID.randomUUID());
-            page.setExternalSiteId(siteId);
+            page.setExternalSite(externalSite);
             page.setUrl("https://example.com/page-" + i);
             page.setTitle("Page " + i);
             page.setWordCount(500 + (i * 100));
@@ -425,7 +432,7 @@ class ExternalFeatureIntegrationServiceTest {
         for (int i = 0; i < count; i++) {
             ExternalSeoIssue issue = new ExternalSeoIssue();
             issue.setId(UUID.randomUUID());
-            issue.setExternalSiteId(siteId);
+            issue.setExternalSite(externalSite);
             issue.setIssueType("MISSING_TITLE");
             issue.setCategory("SEO");
             issue.setSeverity(severities[i % 4]);
@@ -446,8 +453,8 @@ class ExternalFeatureIntegrationServiceTest {
                     .externalSiteId(siteId)
                     .name("Form " + i)
                     .isActive(i % 2 == 0)
-                    .submissionCount(10L + i * 5)
-                    .viewCount(100L + i * 20)
+                    .submissionCount(10 + i * 5)
+                    .viewCount(100 + i * 20)
                     .build();
             forms.add(form);
         }
@@ -456,16 +463,17 @@ class ExternalFeatureIntegrationServiceTest {
 
     private List<CmsPublishLog> createMockPublishLogs(int count) {
         List<CmsPublishLog> logs = new ArrayList<>();
-        CmsPublishStatus[] statuses = {CmsPublishStatus.PUBLISHED, CmsPublishStatus.FAILED, CmsPublishStatus.PENDING};
+        String[] statuses = {CmsPublishStatus.PUBLISHED.name(), CmsPublishStatus.FAILED.name(), CmsPublishStatus.PENDING.name()};
         for (int i = 0; i < count; i++) {
             CmsPublishLog log = new CmsPublishLog();
             log.setId(UUID.randomUUID());
-            log.setOrganizationId(organizationId);
+            log.setOrganization(organization);
+            log.setExternalSite(externalSite);
             log.setTitle("Article " + i);
             log.setStatus(statuses[i % 3]);
             log.setPublishedUrl("https://example.com/article-" + i);
-            log.setCreatedAt(Instant.now().minusDays(i));
-            log.setPublishedAt(Instant.now().minusDays(i));
+            log.setCreatedAt(Instant.now().minus(i, ChronoUnit.DAYS));
+            log.setPublishedAt(Instant.now().minus(i, ChronoUnit.DAYS));
             logs.add(log);
         }
         return logs;
@@ -482,7 +490,7 @@ class ExternalFeatureIntegrationServiceTest {
             lead.setEmail("lead" + i + "@example.com");
             lead.setStatus(statuses[i % 4]);
             lead.setUtmSource(i % 2 == 0 ? "google" : "facebook");
-            lead.setCreatedAt(Instant.now().minusDays(i));
+            lead.setCreatedAt(Instant.now().minus(i, ChronoUnit.DAYS));
             leads.add(lead);
         }
         return leads;
@@ -491,11 +499,11 @@ class ExternalFeatureIntegrationServiceTest {
     private CmsConnection createMockConnection() {
         CmsConnection connection = new CmsConnection();
         connection.setId(UUID.randomUUID());
-        connection.setOrganizationId(organizationId);
+        connection.setOrganization(organization);
         connection.setExternalSite(externalSite);
-        connection.setCmsType(ExternalSiteType.WORDPRESS);
-        connection.setStatus(CmsConnectionStatus.CONNECTED);
-        connection.setLastVerifiedAt(Instant.now().minusHours(1));
+        connection.setCmsType(ExternalSiteType.WORDPRESS.name());
+        connection.setStatus(CmsConnectionStatus.CONNECTED.name());
+        connection.setLastVerifiedAt(Instant.now().minus(1, ChronoUnit.HOURS));
         return connection;
     }
 }

@@ -79,7 +79,7 @@ public class UnifiedSiteDto {
         private Integer sessions30d;
 
         // CMS Connection (external sites only)
-        private Boolean cmsConnected;
+        private Boolean isCmsConnected;
         private String cmsConnectionStatus;
 
         // Metadata

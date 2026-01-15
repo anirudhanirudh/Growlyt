@@ -7,6 +7,7 @@ import com.growlyt.module.external.service.*;
 import com.growlyt.module.system.service.AuditService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -75,7 +76,7 @@ public class ExternalFeatureIntegrationService {
                 .siteId(siteId)
                 .siteName(site.getName())
                 .siteUrl(site.getSiteUrl())
-                .siteType(site.getSiteType().name())
+                .siteType(site.getSiteType())
                 .isActive(site.getIsActive())
                 .lastCrawledAt(site.getLastCrawlAt())
                 .lastPublishedAt(site.getLastPublishAt())
@@ -185,7 +186,7 @@ public class ExternalFeatureIntegrationService {
         }
 
         // Get top issues
-        List<ExternalSeoIssue> topIssues = issueRepository.findTopIssuesBySite(siteId, 10);
+        List<ExternalSeoIssue> topIssues = issueRepository.findTopIssuesBySite(siteId, Pageable.ofSize(10));
         builder.topIssues(topIssues.stream()
                 .map(this::mapToIssueDto)
                 .toList());
@@ -345,17 +346,17 @@ public class ExternalFeatureIntegrationService {
         List<CmsPublishLog> publishLogs = publishLogRepository.findByExternalSiteId(siteId);
 
         long totalPublished = publishLogs.stream()
-                .filter(l -> l.getStatus() == CmsPublishStatus.PUBLISHED)
+                .filter(l -> l.getStatusEnum() == CmsPublishStatus.PUBLISHED)
                 .count();
 
         long totalFailed = publishLogs.stream()
-                .filter(l -> l.getStatus() == CmsPublishStatus.FAILED)
+                .filter(l -> l.getStatusEnum() == CmsPublishStatus.FAILED)
                 .count();
 
         // By status
         Map<String, Long> byStatus = publishLogs.stream()
                 .collect(Collectors.groupingBy(
-                        l -> l.getStatus().name(),
+                        CmsPublishLog::getStatus,
                         Collectors.counting()
                 ));
 
@@ -366,7 +367,7 @@ public class ExternalFeatureIntegrationService {
                 .map(l -> PublishActivity.builder()
                         .publishId(l.getId())
                         .title(l.getTitle())
-                        .status(l.getStatus().name())
+                        .status(l.getStatus())
                         .publishedUrl(l.getPublishedUrl())
                         .publishedAt(l.getPublishedAt())
                         .errorMessage(l.getErrorMessage())
@@ -403,12 +404,12 @@ public class ExternalFeatureIntegrationService {
 
         // CMS Connection Check
         connectionRepository.findByExternalSiteId(siteId).ifPresent(connection -> {
-            boolean healthy = connection.getStatus() == CmsConnectionStatus.CONNECTED;
+            boolean healthy = connection.isConnected();
             checks.add(HealthCheckItem.builder()
                     .name("CMS Connection")
                     .category("INTEGRATION")
                     .healthy(healthy)
-                    .status(connection.getStatus().name())
+                    .status(connection.getStatus())
                     .message(healthy ? "Connected to " + connection.getCmsType() : connection.getErrorMessage())
                     .lastChecked(connection.getLastVerifiedAt())
                     .build());
@@ -416,7 +417,7 @@ public class ExternalFeatureIntegrationService {
 
         // SEO Audit Check
         auditRepository.findLatestByExternalSiteId(siteId).ifPresent(audit -> {
-            boolean healthy = audit.getStatus() == AuditStatus.COMPLETED;
+            boolean healthy = "COMPLETED".equals(audit.getStatus());
             boolean isRecent = audit.getCompletedAt() != null &&
                     audit.getCompletedAt().isAfter(Instant.now().minus(7, ChronoUnit.DAYS));
 
@@ -424,7 +425,7 @@ public class ExternalFeatureIntegrationService {
                     .name("SEO Audit")
                     .category("SEO")
                     .healthy(healthy && isRecent)
-                    .status(audit.getStatus().name())
+                    .status(audit.getStatus())
                     .message(healthy ?
                             "Last audit completed " + formatTimeAgo(audit.getCompletedAt()) :
                             "Audit status: " + audit.getStatus())
@@ -526,9 +527,9 @@ public class ExternalFeatureIntegrationService {
 
     private PublishStats getPublishStats(UUID siteId) {
         List<CmsPublishLog> logs = publishLogRepository.findByExternalSiteId(siteId);
-        long published = logs.stream().filter(l -> l.getStatus() == CmsPublishStatus.PUBLISHED).count();
-        long pending = logs.stream().filter(l -> l.getStatus() == CmsPublishStatus.PENDING).count();
-        long failed = logs.stream().filter(l -> l.getStatus() == CmsPublishStatus.FAILED).count();
+        long published = logs.stream().filter(l -> l.getStatusEnum() == CmsPublishStatus.PUBLISHED).count();
+        long pending = logs.stream().filter(l -> l.getStatusEnum() == CmsPublishStatus.PENDING).count();
+        long failed = logs.stream().filter(l -> l.getStatusEnum() == CmsPublishStatus.FAILED).count();
 
         return PublishStats.builder()
                 .totalPublished(published)
@@ -540,9 +541,9 @@ public class ExternalFeatureIntegrationService {
     private ConnectionStatus getConnectionStatus(UUID siteId) {
         return connectionRepository.findByExternalSiteId(siteId)
                 .map(conn -> ConnectionStatus.builder()
-                        .connected(conn.getStatus() == CmsConnectionStatus.CONNECTED)
-                        .cmsType(conn.getCmsType().name())
-                        .status(conn.getStatus().name())
+                        .connected(conn.isConnected())
+                        .cmsType(conn.getCmsType())
+                        .status(conn.getStatus())
                         .lastVerified(conn.getLastVerifiedAt())
                         .errorMessage(conn.getErrorMessage())
                         .build())
@@ -553,21 +554,34 @@ public class ExternalFeatureIntegrationService {
     }
 
     private Integer calculateScoreChange(UUID siteId) {
-        List<ExternalSeoAudit> audits = auditRepository.findLatestTwoByExternalSiteId(siteId);
+        // Get latest two audits by querying with limit 2
+        List<ExternalSeoAudit> audits = auditRepository.findByExternalSiteIdAndDateRange(
+                siteId, Instant.now().minus(365, ChronoUnit.DAYS), Instant.now());
         if (audits.size() < 2) return null;
+        // Assuming sorted by date, get the two most recent
+        audits.sort((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()));
         return audits.get(0).getOverallScore() - audits.get(1).getOverallScore();
     }
 
     private List<TrendPoint> getLeadsTrend(UUID siteId, LocalDate startDate, LocalDate endDate) {
-        List<Object[]> dailyCounts = leadRepository.getLeadsByDayForSite(
+        List<ExternalLead> leads = leadRepository.findByExternalSiteIdAndDateRange(
                 siteId,
-                startDate.atStartOfDay().toInstant(java.time.ZoneOffset.UTC)
+                startDate.atStartOfDay().toInstant(java.time.ZoneOffset.UTC),
+                endDate.atStartOfDay().toInstant(java.time.ZoneOffset.UTC)
         );
 
-        return dailyCounts.stream()
-                .map(row -> TrendPoint.builder()
-                        .date(Instant.parse(row[0].toString() + "T00:00:00Z"))
-                        .value(BigDecimal.valueOf((Long) row[1]))
+        // Group by day and count
+        Map<LocalDate, Long> dailyCounts = leads.stream()
+                .collect(Collectors.groupingBy(
+                        l -> l.getCreatedAt().atZone(java.time.ZoneOffset.UTC).toLocalDate(),
+                        Collectors.counting()
+                ));
+
+        return dailyCounts.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .map(entry -> TrendPoint.builder()
+                        .date(entry.getKey().atStartOfDay().toInstant(java.time.ZoneOffset.UTC))
+                        .value(BigDecimal.valueOf(entry.getValue()))
                         .build())
                 .toList();
     }

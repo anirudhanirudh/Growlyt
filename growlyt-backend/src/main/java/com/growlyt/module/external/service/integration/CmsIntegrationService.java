@@ -105,7 +105,7 @@ public class CmsIntegrationService {
         String state = UUID.randomUUID().toString();
         String authUrl;
 
-        switch (site.getSiteType()) {
+        switch (site.getSiteTypeEnum()) {
             case WIX -> authUrl = wixClient.getAuthorizationUrl(request.getRedirectUrl(), state);
             case SHOPIFY -> {
                 String shopDomain = extractShopDomain(site.getSiteUrl());
@@ -125,7 +125,7 @@ public class CmsIntegrationService {
                 organizationId,
                 siteId,
                 userId,
-                site.getSiteType().name(),
+                site.getSiteType(),
                 request.getRedirectUrl(),
                 Instant.now().plus(10, ChronoUnit.MINUTES)
         ));
@@ -180,19 +180,19 @@ public class CmsIntegrationService {
         // Create or update connection
         CmsConnection connection = connectionRepository.findByExternalSiteId(stateData.siteId)
                 .orElse(CmsConnection.builder()
-                        .organizationId(stateData.organizationId)
+                        .organization(site.getOrganization())
                         .externalSite(site)
                         .build());
 
-        connection.setCmsType(ExternalSiteType.valueOf(stateData.cmsType));
-        connection.setAuthType(CmsAuthType.OAUTH2);
+        connection.setCmsTypeEnum(ExternalSiteType.valueOf(stateData.cmsType));
+        connection.setAuthTypeEnum(CmsAuthType.OAUTH2);
         connection.setAccessToken(tokenResult.newAccessToken());
         connection.setRefreshToken(tokenResult.newRefreshToken());
         connection.setTokenExpiresAt(tokenResult.expiresAt());
-        connection.setStatus(CmsConnectionStatus.CONNECTED);
+        connection.setStatusEnum(CmsConnectionStatus.CONNECTED);
         connection.setLastVerifiedAt(Instant.now());
         connection.setApiBaseUrl(site.getSiteUrl());
-        connection.setConnectedBy(stateData.userId);
+        // Note: connectedBy requires a User entity, setting to null for OAuth flow
 
         CmsConnection saved = connectionRepository.save(connection);
 
@@ -222,7 +222,7 @@ public class CmsIntegrationService {
         CmsAuthType authType;
         String apiBaseUrl = site.getSiteUrl();
 
-        switch (site.getSiteType()) {
+        switch (site.getSiteTypeEnum()) {
             case WORDPRESS -> {
                 authType = CmsAuthType.APPLICATION_PASSWORD;
                 credentials.put("username", request.getUsername());
@@ -248,19 +248,19 @@ public class CmsIntegrationService {
         // Create or update connection
         CmsConnection connection = connectionRepository.findByExternalSiteId(siteId)
                 .orElse(CmsConnection.builder()
-                        .organizationId(organizationId)
+                        .organization(site.getOrganization())
                         .externalSite(site)
                         .build());
 
-        connection.setCmsType(site.getSiteType());
-        connection.setAuthType(authType);
+        connection.setCmsTypeEnum(site.getSiteTypeEnum());
+        connection.setAuthTypeEnum(authType);
         connection.setCredentials(credentials);
         connection.setApiBaseUrl(apiBaseUrl);
-        connection.setStatus(CmsConnectionStatus.PENDING);
-        connection.setConnectedBy(userId);
+        connection.setStatusEnum(CmsConnectionStatus.PENDING);
+        // Note: connectedBy requires a User entity
 
         // For WordPress, store access info directly
-        if (site.getSiteType() == ExternalSiteType.WORDPRESS) {
+        if (site.getSiteTypeEnum() == ExternalSiteType.WORDPRESS) {
             String auth = request.getUsername() + ":" + request.getApiKey();
             connection.setAccessToken(Base64.getEncoder().encodeToString(auth.getBytes()));
         }
@@ -272,10 +272,10 @@ public class CmsIntegrationService {
         CmsConnectionDto.VerificationResponse verification = client.verifyConnection(saved);
 
         if (verification.isValid()) {
-            saved.setStatus(CmsConnectionStatus.CONNECTED);
+            saved.setStatusEnum(CmsConnectionStatus.CONNECTED);
             saved.setLastVerifiedAt(Instant.now());
         } else {
-            saved.setStatus(CmsConnectionStatus.ERROR);
+            saved.setStatusEnum(CmsConnectionStatus.ERROR);
             saved.setErrorMessage(verification.getMessage());
         }
 
@@ -285,7 +285,7 @@ public class CmsIntegrationService {
                 site.getSiteType(), siteId, saved.getStatus());
 
         auditService.logAction("CMS_CONNECTED", organizationId,
-                Map.of("siteId", siteId.toString(), "cmsType", site.getSiteType().name(), "status", saved.getStatus().name()));
+                Map.of("siteId", siteId.toString(), "cmsType", site.getSiteType(), "status", saved.getStatus()));
 
         return mapToConnectionResponse(saved);
     }
@@ -298,7 +298,7 @@ public class CmsIntegrationService {
         CmsConnection connection = connectionRepository.findByOrganizationIdAndExternalSiteId(organizationId, siteId)
                 .orElseThrow(() -> new ResourceNotFoundException("CMS connection not found"));
 
-        CmsClient client = clientFactory.getClient(connection.getCmsType());
+        CmsClient client = clientFactory.getClient(connection.getCmsTypeEnum());
 
         // Refresh token if needed
         if (connection.needsTokenRefresh()) {
@@ -315,7 +315,7 @@ public class CmsIntegrationService {
 
         CmsConnectionDto.VerificationResponse verification = client.verifyConnection(connection);
 
-        connection.setStatus(verification.isValid() ? CmsConnectionStatus.CONNECTED : CmsConnectionStatus.ERROR);
+        connection.setStatusEnum(verification.isValid() ? CmsConnectionStatus.CONNECTED : CmsConnectionStatus.ERROR);
         connection.setLastVerifiedAt(Instant.now());
         if (!verification.isValid()) {
             connection.setErrorMessage(verification.getMessage());
@@ -338,7 +338,7 @@ public class CmsIntegrationService {
         CmsConnection connection = connectionRepository.findByOrganizationIdAndExternalSiteId(organizationId, siteId)
                 .orElseThrow(() -> new ResourceNotFoundException("CMS connection not found"));
 
-        connection.setStatus(CmsConnectionStatus.DISCONNECTED);
+        connection.setStatusEnum(CmsConnectionStatus.DISCONNECTED);
         connection.setAccessToken(null);
         connection.setRefreshToken(null);
         connectionRepository.save(connection);
@@ -363,20 +363,18 @@ public class CmsIntegrationService {
         CmsConnection connection = connectionRepository.findByOrganizationIdAndExternalSiteId(organizationId, siteId)
                 .orElseThrow(() -> new ResourceNotFoundException("CMS connection not found"));
 
-        if (connection.getStatus() != CmsConnectionStatus.CONNECTED) {
+        if (!connection.isConnected()) {
             throw new BusinessException("CMS is not connected. Current status: " + connection.getStatus());
         }
 
         // Create publish log
         CmsPublishLog publishLog = CmsPublishLog.builder()
-                .organizationId(organizationId)
+                .organization(connection.getExternalSite().getOrganization())
                 .externalSite(connection.getExternalSite())
                 .cmsConnection(connection)
-                .sourceArticleId(request.getSourceArticleId())
                 .sourceType(request.getSourceType())
                 .title(request.getTitle())
-                .status(CmsPublishStatus.PENDING)
-                .createdBy(userId)
+                .status(CmsPublishStatus.PENDING.name())
                 .build();
 
         publishLog = publishLogRepository.save(publishLog);
@@ -397,11 +395,11 @@ public class CmsIntegrationService {
             );
 
             // Publish
-            CmsClient client = clientFactory.getClient(connection.getCmsType());
+            CmsClient client = clientFactory.getClient(connection.getCmsTypeEnum());
             CmsClient.PublishResult result = client.publishPost(connection, cmsRequest);
 
             if (result.success()) {
-                publishLog.setStatus(CmsPublishStatus.PUBLISHED);
+                publishLog.setStatusEnum(CmsPublishStatus.PUBLISHED);
                 publishLog.setExternalPostId(result.externalId());
                 publishLog.setPublishedUrl(result.publishedUrl());
                 publishLog.setResponseData(result.responseData());
@@ -414,13 +412,13 @@ public class CmsIntegrationService {
 
                 log.info("Published content to {} - URL: {}", connection.getCmsType(), result.publishedUrl());
             } else {
-                publishLog.setStatus(CmsPublishStatus.FAILED);
+                publishLog.setStatusEnum(CmsPublishStatus.FAILED);
                 publishLog.setErrorMessage(result.errorMessage());
                 log.error("Failed to publish to {}: {}", connection.getCmsType(), result.errorMessage());
             }
 
         } catch (Exception e) {
-            publishLog.setStatus(CmsPublishStatus.FAILED);
+            publishLog.setStatusEnum(CmsPublishStatus.FAILED);
             publishLog.setErrorMessage(e.getMessage());
             log.error("Exception during publish to {}", connection.getCmsType(), e);
         }
@@ -462,15 +460,15 @@ public class CmsIntegrationService {
                     null
             );
 
-            CmsClient client = clientFactory.getClient(connection.getCmsType());
+            CmsClient client = clientFactory.getClient(connection.getCmsTypeEnum());
             CmsClient.PublishResult result = client.updatePost(connection, publishLog.getExternalPostId(), cmsRequest);
 
             if (result.success()) {
-                publishLog.setStatus(CmsPublishStatus.UPDATED);
+                publishLog.setStatusEnum(CmsPublishStatus.UPDATED);
                 publishLog.setResponseData(result.responseData());
                 log.info("Updated content on {} - ID: {}", connection.getCmsType(), publishLog.getExternalPostId());
             } else {
-                publishLog.setStatus(CmsPublishStatus.FAILED);
+                publishLog.setStatusEnum(CmsPublishStatus.FAILED);
                 publishLog.setErrorMessage(result.errorMessage());
             }
 
@@ -496,12 +494,12 @@ public class CmsIntegrationService {
         }
 
         CmsConnection connection = publishLog.getCmsConnection();
-        CmsClient client = clientFactory.getClient(connection.getCmsType());
+        CmsClient client = clientFactory.getClient(connection.getCmsTypeEnum());
 
         boolean deleted = client.deletePost(connection, publishLog.getExternalPostId());
 
         if (deleted) {
-            publishLog.setStatus(CmsPublishStatus.DELETED);
+            publishLog.setStatusEnum(CmsPublishStatus.DELETED);
             log.info("Deleted content from {} - ID: {}", connection.getCmsType(), publishLog.getExternalPostId());
         } else {
             throw new BusinessException("Failed to delete content from CMS");
@@ -520,7 +518,7 @@ public class CmsIntegrationService {
         CmsConnection connection = connectionRepository.findByOrganizationIdAndExternalSiteId(organizationId, siteId)
                 .orElseThrow(() -> new ResourceNotFoundException("CMS connection not found"));
 
-        CmsClient client = clientFactory.getClient(connection.getCmsType());
+        CmsClient client = clientFactory.getClient(connection.getCmsTypeEnum());
         return client.getCategories(connection);
     }
 
@@ -532,7 +530,7 @@ public class CmsIntegrationService {
         CmsConnection connection = connectionRepository.findByOrganizationIdAndExternalSiteId(organizationId, siteId)
                 .orElseThrow(() -> new ResourceNotFoundException("CMS connection not found"));
 
-        CmsClient client = clientFactory.getClient(connection.getCmsType());
+        CmsClient client = clientFactory.getClient(connection.getCmsTypeEnum());
         return client.getTags(connection);
     }
 
@@ -549,7 +547,7 @@ public class CmsIntegrationService {
 
         for (CmsConnection connection : connections) {
             try {
-                CmsClient client = clientFactory.getClient(connection.getCmsType());
+                CmsClient client = clientFactory.getClient(connection.getCmsTypeEnum());
                 CmsClient.TokenRefreshResult result = client.refreshToken(connection);
 
                 if (result.success()) {
@@ -592,9 +590,9 @@ public class CmsIntegrationService {
         return CmsConnectionDto.ConnectionResponse.builder()
                 .id(connection.getId())
                 .externalSiteId(connection.getExternalSite().getId())
-                .cmsType(connection.getCmsType().name())
-                .authType(connection.getAuthType().name())
-                .status(connection.getStatus().name())
+                .cmsType(connection.getCmsType())
+                .authType(connection.getAuthType())
+                .status(connection.getStatus())
                 .lastVerifiedAt(connection.getLastVerifiedAt())
                 .errorMessage(connection.getErrorMessage())
                 .capabilities(getCapabilitiesForConnection(connection))
@@ -611,7 +609,7 @@ public class CmsIntegrationService {
 
     private CmsConnectionDto.Capabilities getCapabilitiesForConnection(CmsConnection connection) {
         try {
-            CmsClient client = clientFactory.getClient(connection.getCmsType());
+            CmsClient client = clientFactory.getClient(connection.getCmsTypeEnum());
             return client.getCapabilities(connection);
         } catch (Exception e) {
             return CmsConnectionDto.Capabilities.builder().build();
@@ -621,7 +619,7 @@ public class CmsIntegrationService {
     private CmsPublishDto.PublishResponse mapToPublishResponse(CmsPublishLog log) {
         return CmsPublishDto.PublishResponse.builder()
                 .publishId(log.getId())
-                .status(log.getStatus().name())
+                .status(log.getStatus())
                 .externalSiteId(log.getExternalSite().getId())
                 .sourceArticleId(log.getSourceArticleId())
                 .title(log.getTitle())

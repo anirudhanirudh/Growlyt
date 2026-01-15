@@ -197,7 +197,7 @@ ai:
     api-key: ${OPENAI_API_KEY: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}
     model: ${OPENAI_MODEL:gpt-4o-mini}
     base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
-    timeout-seconds: 60
+    timeout-seconds: 180
     max-retries: 3
   anthropic:
     api-key: ${ANTHROPIC_API_KEY:}

@@ -182,5 +182,63 @@ public class ExtendedSocialAccountDto {
         private String accountName;
         private Boolean disconnected;
         private Instant disconnectedAt;
+
+        public boolean isDisconnected() {
+            return disconnected != null && disconnected;
+        }
+    }
+
+    /**
+     * Platform information for supported social platforms.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class PlatformInfo {
+        private String platform;
+        private String displayName;
+        private String authType;
+        private List<String> defaultScopes;
+        private String capabilities;
+    }
+
+    /**
+     * Response for token refresh operations.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class TokenRefreshResponse {
+        private UUID accountId;
+        private String platform;
+        private Boolean success;
+        private Instant expiresAt;
+        private String message;
+
+        public boolean isSuccess() {
+            return success != null && success;
+        }
+    }
+
+    /**
+     * Response for account verification operations.
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class VerificationResponse {
+        private UUID accountId;
+        private String platform;
+        private Boolean isValid;
+        private String message;
+        private Instant verifiedAt;
+        private PlatformCapabilities capabilities;
+
+        public boolean isValid() {
+            return isValid != null && isValid;
+        }
     }
 }
