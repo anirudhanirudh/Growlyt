@@ -30,7 +30,9 @@
       "Bash(pandoc:*)",
       "Bash(/Applications/Google\\\\ Chrome.app/Contents/MacOS/Google\\\\ Chrome:*)",
       "Bash(./mvnw clean compile:*)",
-      "Bash(javac:*)"
+      "Bash(javac:*)",
+      "Bash(xargs ls:*)",
+      "Bash(git -C /Users/anirudhnandakumar/0Ayphen/Growlyt log --oneline -20)"
     ]
   }
 }
