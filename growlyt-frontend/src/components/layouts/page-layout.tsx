@@ -56,6 +56,27 @@ const routeLabels: Record<string, string> = {
   audits: 'Audits',
   backlinks: 'Backlinks',
   history: 'History',
+  video: 'Video Studio',
+  avatars: 'Avatars',
+  shorts: 'Short-Form',
+  editor: 'Editor',
+  create: 'Create',
+  ads: 'Paid Ads',
+  campaigns: 'Campaigns',
+  creatives: 'Creatives',
+  audiences: 'Audiences',
+  optimizer: 'Budget Optimizer',
+  new: 'New',
+  // Sales Engine routes
+  sales: 'AI Sales',
+  'lead-intelligence': 'Lead Intelligence',
+  'voice-agents': 'Voice Agents',
+  'call-center': 'Call Center',
+  'email-sequences': 'Email Sequences',
+  'meeting-scheduler': 'Meetings',
+  compliance: 'Compliance',
+  scripts: 'Scripts',
+  queue: 'Queue',
 };
 
 function generateBreadcrumbs(pathname: string): BreadcrumbItem[] {

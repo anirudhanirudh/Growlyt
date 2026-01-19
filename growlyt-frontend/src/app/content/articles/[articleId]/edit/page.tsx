@@ -584,7 +584,7 @@ export default function ArticleEditorPage() {
           {/* SEO Checks */}
           <div className="space-y-3">
             <h3 className="font-medium text-sm">SEO Analysis</h3>
-            {article.seoAnalysis?.recommendations?.slice(0, 5).map((rec, i) => (
+            {article.seoAnalysis?.recommendations?.slice(0, 5).map((rec: { priority?: string; message?: string }, i: number) => (
               <div key={i} className="flex items-start gap-2 text-sm">
                 {rec.priority === 'HIGH' ? (
                   <AlertCircle className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
@@ -630,7 +630,7 @@ export default function ArticleEditorPage() {
                   {article.sections.length} sections with image prompts
                 </p>
                 <div className="space-y-3">
-                  {article.sections.map((section) => (
+                  {article.sections.map((section: { id?: string | number; heading?: string; imageUrl?: string; imagePrompt?: string }) => (
                     <div
                       key={section.id}
                       className="rounded-lg border bg-background p-3 space-y-2"
@@ -772,7 +772,7 @@ export default function ArticleEditorPage() {
                 <>
                   <Separator className="my-6" />
                   <div className="flex flex-wrap gap-2">
-                    {article.tags.map((tag) => (
+                    {article.tags.map((tag: string) => (
                       <Badge key={tag} variant="secondary">
                         {tag}
                       </Badge>
