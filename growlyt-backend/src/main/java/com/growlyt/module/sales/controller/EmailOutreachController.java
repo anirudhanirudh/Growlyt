@@ -15,6 +15,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 /**
  * REST Controller for Email Outreach management.
  * Handles sequences, email sending, AI generation, and tracking.
@@ -28,8 +30,9 @@ public class EmailOutreachController {
 
     private final EmailOutreachService emailService;
 
-    private Long getOrgId() {
-        return 1L;
+    private UUID getOrgId() {
+        // TODO: Get from security context
+        return UUID.fromString("00000000-0000-0000-0000-000000000001");
     }
 
     // ==================== Sequence CRUD ====================
@@ -46,7 +49,7 @@ public class EmailOutreachController {
     @GetMapping("/sequences/{id}")
     @Operation(summary = "Get an email sequence by ID")
     public ResponseEntity<EmailSequenceResponse> getSequence(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         EmailSequenceResponse response = emailService.getSequence(id, getOrgId());
         return ResponseEntity.ok(response);
     }
@@ -63,7 +66,7 @@ public class EmailOutreachController {
     @PutMapping("/sequences/{id}")
     @Operation(summary = "Update an email sequence")
     public ResponseEntity<EmailSequenceResponse> updateSequence(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @Valid @RequestBody CreateEmailSequenceRequest request) {
         EmailSequenceResponse response = emailService.updateSequence(id, request, getOrgId());
         return ResponseEntity.ok(response);
@@ -72,7 +75,7 @@ public class EmailOutreachController {
     @DeleteMapping("/sequences/{id}")
     @Operation(summary = "Delete (deactivate) an email sequence")
     public ResponseEntity<Void> deleteSequence(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         emailService.deleteSequence(id, getOrgId());
         return ResponseEntity.noContent().build();
     }
@@ -83,40 +86,23 @@ public class EmailOutreachController {
     @Operation(summary = "Send an email to a lead")
     public ResponseEntity<EmailOutreachMapper.EmailOutreachResponse> sendEmail(
             @Valid @RequestBody SendEmailRequest request) {
-        log.info("Sending email to lead: {}", request.getLeadId());
+        log.info("Sending email to lead: {}", request.getSalesLeadId());
         EmailOutreachMapper.EmailOutreachResponse response = emailService.sendEmail(request, getOrgId());
         return ResponseEntity.ok(response);
     }
 
     // ==================== AI Email Generation ====================
 
-    @PostMapping("/generate")
+    @PostMapping("/generate/{leadId}")
     @Operation(summary = "Generate a personalized email using AI")
-    public ResponseEntity<GenerateEmailResponse> generateEmail(
-            @Valid @RequestBody GenerateEmailRequest request) {
-        log.info("Generating AI email for purpose: {}", request.getPurpose());
-        GenerateEmailResponse response = emailService.generateEmail(request, getOrgId());
+    public ResponseEntity<EmailOutreachMapper.EmailOutreachResponse> generateEmail(
+            @PathVariable UUID leadId,
+            @RequestParam UUID sequenceId,
+            @RequestParam Integer stepNumber) {
+        log.info("Generating AI email for lead: {}", leadId);
+        EmailOutreachMapper.EmailOutreachResponse response = emailService.generatePersonalizedEmail(
+                leadId, sequenceId, stepNumber, getOrgId());
         return ResponseEntity.ok(response);
-    }
-
-    // ==================== Sequence Enrollment ====================
-
-    @PostMapping("/sequences/{sequenceId}/enroll/{leadId}")
-    @Operation(summary = "Enroll a lead in an email sequence")
-    public ResponseEntity<Void> enrollInSequence(
-            @PathVariable Long sequenceId,
-            @PathVariable Long leadId) {
-        emailService.enrollInSequence(leadId, sequenceId, getOrgId());
-        return ResponseEntity.ok().build();
-    }
-
-    @PostMapping("/sequences/{sequenceId}/unenroll/{leadId}")
-    @Operation(summary = "Unenroll a lead from an email sequence")
-    public ResponseEntity<Void> unenrollFromSequence(
-            @PathVariable Long sequenceId,
-            @PathVariable Long leadId) {
-        emailService.unenrollFromSequence(leadId, sequenceId, getOrgId());
-        return ResponseEntity.ok().build();
     }
 
     // ==================== Email Tracking Webhooks ====================
@@ -124,42 +110,25 @@ public class EmailOutreachController {
     @PostMapping("/track/open/{emailId}")
     @Operation(summary = "Track email open event (called by tracking pixel)")
     public ResponseEntity<Void> trackOpen(
-            @PathVariable Long emailId) {
-        emailService.trackOpen(emailId);
+            @PathVariable UUID emailId) {
+        emailService.recordEmailOpen(emailId);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/track/click/{emailId}")
     @Operation(summary = "Track email click event")
     public ResponseEntity<Void> trackClick(
-            @PathVariable Long emailId,
+            @PathVariable UUID emailId,
             @RequestParam(required = false) String link) {
-        emailService.trackClick(emailId, link);
+        emailService.recordEmailClick(emailId, link);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/track/reply/{emailId}")
     @Operation(summary = "Track email reply event")
     public ResponseEntity<Void> trackReply(
-            @PathVariable Long emailId) {
-        emailService.trackReply(emailId);
-        return ResponseEntity.ok().build();
-    }
-
-    @PostMapping("/track/bounce/{emailId}")
-    @Operation(summary = "Track email bounce event")
-    public ResponseEntity<Void> trackBounce(
-            @PathVariable Long emailId,
-            @RequestParam String bounceType) {
-        emailService.trackBounce(emailId, bounceType);
-        return ResponseEntity.ok().build();
-    }
-
-    @PostMapping("/track/unsubscribe/{emailId}")
-    @Operation(summary = "Track email unsubscribe event")
-    public ResponseEntity<Void> trackUnsubscribe(
-            @PathVariable Long emailId) {
-        emailService.trackUnsubscribe(emailId);
+            @PathVariable UUID emailId) {
+        emailService.recordEmailReply(emailId);
         return ResponseEntity.ok().build();
     }
 }

@@ -17,12 +17,13 @@ public class GenerateShortsFromArticleRequest {
 
     @Min(value = 1, message = "Number of shorts must be at least 1")
     @Max(value = 10, message = "Number of shorts must be at most 10")
-    private Integer numberOfShorts;
+    private Integer count;
 
     @NotEmpty(message = "At least one target platform is required")
     private List<String> targetPlatforms;
 
-    private Integer maxDurationSeconds;
+    private String videoFormat;
+    private Integer targetDurationSeconds;
 
     private UUID avatarId;
     private UUID voiceId;

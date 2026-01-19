@@ -17,12 +17,19 @@ import java.util.List;
 @AllArgsConstructor
 public class GenerateScriptRequest {
 
-    @NotNull(message = "Business context is required")
-    private BusinessContext businessContext;
+    @NotNull(message = "Script type is required")
+    private String type;
 
-    private String scriptType;
+    private String industry;
+    private String targetPersona;
+    private String productDescription;
+    private List<String> valuePropositions;
+    private List<String> commonObjections;
     private String tone;
     private Integer maxDurationSeconds;
+
+    // Optional business context for more detailed generation
+    private BusinessContext businessContext;
 
     @Data
     @Builder

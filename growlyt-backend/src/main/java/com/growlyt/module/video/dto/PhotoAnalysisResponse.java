@@ -12,6 +12,14 @@ public class PhotoAnalysisResponse {
     private Boolean isValid;
     private Integer qualityScore;
 
+    // For lip-sync analysis
+    private Boolean suitable;
+    private Boolean faceDetected;
+    private Integer faceCount;
+    private List<String> issues;
+    private List<String> recommendations;
+    private PhotoRequirements photoRequirements;
+
     private Map<String, RequirementResult> requirements;
 
     private List<String> suggestions;
@@ -28,5 +36,15 @@ public class PhotoAnalysisResponse {
         private Boolean met;
         private String message;
         private Double confidence;
+    }
+
+    @Data
+    @Builder
+    public static class PhotoRequirements {
+        private Integer minWidth;
+        private Integer minHeight;
+        private String maxFileSize;
+        private List<String> supportedFormats;
+        private List<String> requirements;
     }
 }

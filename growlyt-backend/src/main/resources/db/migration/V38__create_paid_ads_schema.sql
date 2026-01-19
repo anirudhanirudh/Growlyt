@@ -364,11 +364,14 @@ CREATE TABLE IF NOT EXISTS ad_performance_history (
     reach BIGINT DEFAULT 0,
     frequency DECIMAL(6,2),
 
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
 
-    UNIQUE(date, platform, COALESCE(campaign_id, '00000000-0000-0000-0000-000000000000'::uuid),
-           COALESCE(ad_set_id, '00000000-0000-0000-0000-000000000000'::uuid),
-           COALESCE(ad_id, '00000000-0000-0000-0000-000000000000'::uuid))
+CREATE UNIQUE INDEX idx_ad_perf_unique ON ad_performance_history(
+    date, platform,
+    COALESCE(campaign_id, '00000000-0000-0000-0000-000000000000'::uuid),
+    COALESCE(ad_set_id, '00000000-0000-0000-0000-000000000000'::uuid),
+    COALESCE(ad_id, '00000000-0000-0000-0000-000000000000'::uuid)
 );
 
 CREATE INDEX idx_ad_perf_org ON ad_performance_history(organization_id);

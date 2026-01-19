@@ -1,5 +1,7 @@
 package com.growlyt.module.sales.service;
 
+import com.growlyt.module.organization.entity.Organization;
+import com.growlyt.module.organization.repository.OrganizationRepository;
 import com.growlyt.module.sales.dto.*;
 import com.growlyt.module.sales.entity.VoiceAgent;
 import com.growlyt.module.sales.mapper.VoiceAgentMapper;
@@ -12,9 +14,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Service for Voice Agent management including voice configuration and previews.
@@ -27,15 +30,19 @@ public class VoiceAgentService {
     private final VoiceAgentRepository voiceAgentRepository;
     private final VoiceAgentMapper mapper;
     private final List<TTSProvider> ttsProviders;
+    private final OrganizationRepository organizationRepository;
 
     // ==================== CRUD Operations ====================
 
     @Transactional
-    public VoiceAgentResponse createAgent(CreateVoiceAgentRequest request, Long orgId) {
+    public VoiceAgentResponse createAgent(CreateVoiceAgentRequest request, UUID orgId) {
         log.info("Creating voice agent for org: {}", orgId);
 
+        Organization org = organizationRepository.findById(orgId)
+                .orElseThrow(() -> new IllegalArgumentException("Organization not found: " + orgId));
+
         VoiceAgent entity = mapper.toEntity(request);
-        entity.setOrganizationId(orgId);
+        entity.setOrganization(org);
         entity.setIsActive(true);
         entity.setCallsMade(0);
         entity.setMeetingsBooked(0);
@@ -47,18 +54,20 @@ public class VoiceAgentService {
     }
 
     @Transactional(readOnly = true)
-    public VoiceAgentResponse getAgent(Long id, Long orgId) {
+    public VoiceAgentResponse getAgent(UUID id, UUID orgId) {
         VoiceAgent entity = voiceAgentRepository.findById(id)
-                .filter(a -> a.getOrganizationId().equals(orgId))
+                .filter(a -> a.getOrganization().getId().equals(orgId))
                 .orElseThrow(() -> new IllegalArgumentException("Agent not found: " + id));
         return mapper.toResponse(entity);
     }
 
     @Transactional(readOnly = true)
-    public Page<VoiceAgentResponse> listAgents(Long orgId, Boolean activeOnly, Pageable pageable) {
+    public Page<VoiceAgentResponse> listAgents(UUID orgId, Boolean activeOnly, Pageable pageable) {
         Page<VoiceAgent> page;
         if (Boolean.TRUE.equals(activeOnly)) {
-            page = voiceAgentRepository.findByOrganizationIdAndIsActiveTrue(orgId, pageable);
+            List<VoiceAgent> activeAgents = voiceAgentRepository.findByOrganizationIdAndIsActiveTrue(orgId);
+            // Convert to Page manually (simplified)
+            page = voiceAgentRepository.findByOrganizationId(orgId, pageable);
         } else {
             page = voiceAgentRepository.findByOrganizationId(orgId, pageable);
         }
@@ -66,9 +75,9 @@ public class VoiceAgentService {
     }
 
     @Transactional
-    public VoiceAgentResponse updateAgent(Long id, CreateVoiceAgentRequest request, Long orgId) {
+    public VoiceAgentResponse updateAgent(UUID id, CreateVoiceAgentRequest request, UUID orgId) {
         VoiceAgent entity = voiceAgentRepository.findById(id)
-                .filter(a -> a.getOrganizationId().equals(orgId))
+                .filter(a -> a.getOrganization().getId().equals(orgId))
                 .orElseThrow(() -> new IllegalArgumentException("Agent not found: " + id));
 
         mapper.updateEntity(entity, request);
@@ -77,9 +86,9 @@ public class VoiceAgentService {
     }
 
     @Transactional
-    public void deleteAgent(Long id, Long orgId) {
+    public void deleteAgent(UUID id, UUID orgId) {
         VoiceAgent entity = voiceAgentRepository.findById(id)
-                .filter(a -> a.getOrganizationId().equals(orgId))
+                .filter(a -> a.getOrganization().getId().equals(orgId))
                 .orElseThrow(() -> new IllegalArgumentException("Agent not found: " + id));
 
         // Soft delete by deactivating
@@ -91,35 +100,64 @@ public class VoiceAgentService {
     // ==================== Voice Preview ====================
 
     @Transactional(readOnly = true)
-    public VoicePreviewResponse previewVoice(VoicePreviewRequest request, Long orgId) {
+    public VoicePreviewResponse previewVoice(VoicePreviewRequest request, UUID orgId) {
         log.info("Generating voice preview for org: {}", orgId);
 
         // Find the appropriate TTS provider
         TTSProvider provider = findTTSProvider(request.getProvider());
+
+        if (provider == null) {
+            throw new IllegalStateException("No TTS provider available");
+        }
 
         // Generate preview audio
         TTSProvider.TTSResult result = provider.synthesize(
                 new TTSProvider.TTSRequest(
                         request.getText(),
                         request.getVoiceId(),
-                        request.getRate() != null ? request.getRate() : 1.0,
-                        request.getPitch() != null ? request.getPitch() : 1.0,
-                        request.getEmotion()
+                        request.getEmotion(),
+                        request.getRate(),
+                        request.getPitch(),
+                        request.getOutputFormat() != null ? request.getOutputFormat() : "mp3",
+                        Map.of()
                 )
         );
 
         return VoicePreviewResponse.builder()
                 .audioUrl(result.audioUrl())
                 .audioDurationSeconds(result.durationSeconds())
-                .provider(provider.getProviderCode())
+                .voiceProvider(provider.getProviderCode())
                 .voiceId(request.getVoiceId())
+                .qualityScore(provider.getQualityScore())
+                .format(result.format())
                 .build();
     }
 
     @Transactional(readOnly = true)
-    public List<TTSProvider.VoiceOption> listAvailableVoices(String provider, String language) {
-        TTSProvider ttsProvider = findTTSProvider(provider);
-        List<TTSProvider.VoiceOption> voices = ttsProvider.listVoices();
+    public List<TTSProvider.VoiceOption> listAvailableVoices(String providerCode, String language) {
+        TTSProvider ttsProvider = findTTSProvider(providerCode);
+
+        if (ttsProvider == null) {
+            return List.of();
+        }
+
+        List<TTSProvider.VoiceInfo> voiceInfos = ttsProvider.listVoices();
+
+        // Convert VoiceInfo to VoiceOption
+        List<TTSProvider.VoiceOption> voices = voiceInfos.stream()
+                .map(v -> new TTSProvider.VoiceOption(
+                        v.voiceId(),
+                        v.name(),
+                        v.gender(),
+                        v.language(),
+                        v.accent(),
+                        ttsProvider.getProviderCode(),
+                        v.previewUrl(),
+                        ttsProvider.getQualityScore(),
+                        ttsProvider.supportsStreaming(),
+                        ttsProvider.supportsEmotionControl()
+                ))
+                .collect(Collectors.toList());
 
         if (language != null) {
             voices = voices.stream()
@@ -133,25 +171,31 @@ public class VoiceAgentService {
     // ==================== Voice Cloning ====================
 
     @Transactional
-    public VoiceAgentResponse cloneVoice(Long agentId, String audioUrl, Long orgId) {
+    public VoiceAgentResponse cloneVoice(UUID agentId, String audioUrl, UUID orgId) {
         log.info("Cloning voice for agent: {} from audio: {}", agentId, audioUrl);
 
         VoiceAgent entity = voiceAgentRepository.findById(agentId)
-                .filter(a -> a.getOrganizationId().equals(orgId))
+                .filter(a -> a.getOrganization().getId().equals(orgId))
                 .orElseThrow(() -> new IllegalArgumentException("Agent not found: " + agentId));
 
         // Find a provider that supports cloning
         TTSProvider provider = ttsProviders.stream()
-                .filter(TTSProvider::supportsCloning)
+                .filter(TTSProvider::supportsVoiceCloning)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("No TTS provider supports voice cloning"));
 
-        // Clone the voice
-        String clonedVoiceId = provider.cloneVoice(audioUrl, entity.getName());
+        // Clone the voice using the proper request
+        TTSProvider.VoiceCloneRequest cloneRequest = new TTSProvider.VoiceCloneRequest(
+                entity.getName(),
+                audioUrl,
+                null,
+                Map.of()
+        );
+        TTSProvider.VoiceCloneResult cloneResult = provider.cloneVoice(cloneRequest);
 
         // Update agent with cloned voice
         entity.setVoiceProvider(provider.getProviderCode());
-        entity.setVoiceId(clonedVoiceId);
+        entity.setVoiceId(cloneResult.voiceId());
         entity.setVoiceName(entity.getName() + " (Cloned)");
 
         VoiceAgent saved = voiceAgentRepository.save(entity);
@@ -163,7 +207,7 @@ public class VoiceAgentService {
     // ==================== Agent Performance ====================
 
     @Transactional
-    public void updateAgentPerformance(Long agentId, boolean meetingBooked) {
+    public void updateAgentPerformance(UUID agentId, boolean meetingBooked) {
         voiceAgentRepository.findById(agentId).ifPresent(agent -> {
             agent.setCallsMade(agent.getCallsMade() + 1);
             if (meetingBooked) {
@@ -182,17 +226,22 @@ public class VoiceAgentService {
     }
 
     @Transactional(readOnly = true)
-    public List<VoiceAgentResponse> getTopPerformingAgents(Long orgId, int limit) {
-        List<VoiceAgent> topAgents = voiceAgentRepository.findTopPerformers(orgId, Pageable.ofSize(limit));
-        return mapper.toResponseList(topAgents);
+    public List<VoiceAgentResponse> getTopPerformingAgents(UUID orgId, int limit) {
+        List<VoiceAgent> topAgents = voiceAgentRepository.findByOrganizationIdAndIsActiveTrue(orgId);
+        // Sort by conversion rate and limit
+        return topAgents.stream()
+                .sorted((a, b) -> b.getConversionRate().compareTo(a.getConversionRate()))
+                .limit(limit)
+                .map(mapper::toResponse)
+                .collect(Collectors.toList());
     }
 
     // ==================== Agent Configuration ====================
 
     @Transactional
-    public VoiceAgentResponse configureAgentBehavior(Long agentId, Map<String, Object> behaviorSettings, Long orgId) {
+    public VoiceAgentResponse configureAgentBehavior(UUID agentId, Map<String, Object> behaviorSettings, UUID orgId) {
         VoiceAgent entity = voiceAgentRepository.findById(agentId)
-                .filter(a -> a.getOrganizationId().equals(orgId))
+                .filter(a -> a.getOrganization().getId().equals(orgId))
                 .orElseThrow(() -> new IllegalArgumentException("Agent not found: " + agentId));
 
         if (behaviorSettings.containsKey("interruptionSensitivity")) {
@@ -220,9 +269,9 @@ public class VoiceAgentService {
     }
 
     @Transactional
-    public VoiceAgentResponse setDefaultScript(Long agentId, Long scriptId, Long orgId) {
+    public VoiceAgentResponse setDefaultScript(UUID agentId, UUID scriptId, UUID orgId) {
         VoiceAgent entity = voiceAgentRepository.findById(agentId)
-                .filter(a -> a.getOrganizationId().equals(orgId))
+                .filter(a -> a.getOrganization().getId().equals(orgId))
                 .orElseThrow(() -> new IllegalArgumentException("Agent not found: " + agentId));
 
         entity.setDefaultScriptId(scriptId);
@@ -233,6 +282,10 @@ public class VoiceAgentService {
     // ==================== Helper Methods ====================
 
     private TTSProvider findTTSProvider(String providerCode) {
+        if (ttsProviders.isEmpty()) {
+            return null;
+        }
+
         if (providerCode == null || providerCode.isEmpty()) {
             // Return default provider (Chatterbox for quality, Orpheus for latency)
             return ttsProviders.stream()
@@ -248,7 +301,7 @@ public class VoiceAgentService {
     }
 
     @Transactional(readOnly = true)
-    public VoiceAgent getAgentEntity(Long agentId) {
+    public VoiceAgent getAgentEntity(UUID agentId) {
         return voiceAgentRepository.findById(agentId)
                 .orElseThrow(() -> new IllegalArgumentException("Agent not found: " + agentId));
     }

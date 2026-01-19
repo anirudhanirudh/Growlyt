@@ -45,7 +45,7 @@ public interface VideoAssetRepository extends JpaRepository<VideoAsset, UUID> {
     /**
      * Find assets with specific tag.
      */
-    @Query("SELECT a FROM VideoAsset a WHERE a.organization.id = :orgId " +
-            "AND :tag = ANY(a.tags)")
+    @Query(value = "SELECT * FROM video_assets a WHERE a.organization_id = :orgId " +
+            "AND :tag = ANY(a.tags)", nativeQuery = true)
     List<VideoAsset> findByTag(@Param("orgId") UUID organizationId, @Param("tag") String tag);
 }

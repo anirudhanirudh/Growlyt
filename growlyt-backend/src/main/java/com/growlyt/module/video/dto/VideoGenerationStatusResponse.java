@@ -17,6 +17,7 @@ public class VideoGenerationStatusResponse {
     private String status;
     private Integer progress;
     private String currentStep;
+    private String message;
 
     private List<GenerationStage> stages;
 
@@ -27,6 +28,8 @@ public class VideoGenerationStatusResponse {
     private Instant estimatedCompletionAt;
 
     private String outputUrl;
+    private String videoUrl;
+    private String thumbnailUrl;
     private Integer outputDurationSeconds;
 
     private Integer lipSyncScore;

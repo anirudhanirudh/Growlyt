@@ -15,7 +15,9 @@ import lombok.NoArgsConstructor;
 public class VoicePreviewResponse {
     private String audioUrl;
     private String format;
-    private Double durationSeconds;
+    private Double audioDurationSeconds;
     private String voiceProvider;
+    private String voiceId;
     private Integer qualityScore;
+    private String provider; // Alias for voiceProvider
 }

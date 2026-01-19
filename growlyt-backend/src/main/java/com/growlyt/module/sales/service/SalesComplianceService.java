@@ -1,5 +1,7 @@
 package com.growlyt.module.sales.service;
 
+import com.growlyt.module.organization.entity.Organization;
+import com.growlyt.module.organization.repository.OrganizationRepository;
 import com.growlyt.module.sales.dto.*;
 import com.growlyt.module.sales.entity.*;
 import com.growlyt.module.sales.mapper.SalesComplianceMapper;
@@ -15,7 +17,7 @@ import java.time.Instant;
 import java.util.*;
 
 /**
- * Service for Sales Compliance management including DNC, TCPA, GDPR, and CAN-SPAM compliance.
+ * Service for Sales Compliance management including DNC, TCPA, and consent tracking.
  */
 @Slf4j
 @Service
@@ -24,12 +26,13 @@ public class SalesComplianceService {
 
     private final SalesComplianceRepository complianceRepository;
     private final SalesLeadRepository leadRepository;
+    private final OrganizationRepository organizationRepository;
     private final SalesComplianceMapper mapper;
 
     // ==================== Compliance Checking ====================
 
     @Transactional(readOnly = true)
-    public ComplianceCheckResponse checkCompliance(String phone, String email, Long orgId) {
+    public ComplianceCheckResponse checkCompliance(String phone, String email, UUID orgId) {
         log.info("Checking compliance for phone: {}, email: {}", phone, email);
 
         SalesCompliance phoneCompliance = null;
@@ -37,13 +40,13 @@ public class SalesComplianceService {
 
         if (phone != null) {
             phoneCompliance = complianceRepository
-                    .findByOrganizationIdAndContactTypeAndContactValue(orgId, "PHONE", phone)
+                    .findByOrganizationIdAndPhone(orgId, phone)
                     .orElse(null);
         }
 
         if (email != null) {
             emailCompliance = complianceRepository
-                    .findByOrganizationIdAndContactTypeAndContactValue(orgId, "EMAIL", email)
+                    .findByOrganizationIdAndEmail(orgId, email)
                     .orElse(null);
         }
 
@@ -51,129 +54,139 @@ public class SalesComplianceService {
     }
 
     @Transactional(readOnly = true)
-    public ComplianceCheckResponse checkLeadCompliance(Long leadId, Long orgId) {
+    public ComplianceCheckResponse checkLeadCompliance(UUID leadId, UUID orgId) {
         SalesLead lead = leadRepository.findById(leadId)
-                .filter(l -> l.getOrganizationId().equals(orgId))
+                .filter(l -> l.getOrganization().getId().equals(orgId))
                 .orElseThrow(() -> new IllegalArgumentException("Lead not found: " + leadId));
 
         return checkCompliance(lead.getPhone(), lead.getEmail(), orgId);
     }
 
     @Transactional(readOnly = true)
-    public boolean canCall(String phone, Long orgId) {
+    public boolean canCall(String phone, UUID orgId) {
         if (phone == null) return false;
-
-        Optional<SalesCompliance> compliance = complianceRepository
-                .findByOrganizationIdAndContactTypeAndContactValue(orgId, "PHONE", phone);
-
-        if (compliance.isEmpty()) return true;
-
-        SalesCompliance record = compliance.get();
-        return !Boolean.TRUE.equals(record.getDncListed()) &&
-               !Boolean.TRUE.equals(record.getOptedOut()) &&
-               Boolean.TRUE.equals(record.getTcpaCompliant());
+        return !complianceRepository.isPhoneOnDnc(orgId, phone);
     }
 
     @Transactional(readOnly = true)
-    public boolean canEmail(String email, Long orgId) {
+    public boolean canEmail(String email, UUID orgId) {
         if (email == null) return false;
-
-        Optional<SalesCompliance> compliance = complianceRepository
-                .findByOrganizationIdAndContactTypeAndContactValue(orgId, "EMAIL", email);
-
-        if (compliance.isEmpty()) return true;
-
-        SalesCompliance record = compliance.get();
-        return !Boolean.TRUE.equals(record.getDncListed()) &&
-               !Boolean.TRUE.equals(record.getOptedOut()) &&
-               Boolean.TRUE.equals(record.getCanSpamCompliant()) &&
-               Boolean.TRUE.equals(record.getGdprCompliant());
+        return !complianceRepository.isEmailOnDnc(orgId, email);
     }
 
     @Transactional(readOnly = true)
-    public boolean canSms(String phone, Long orgId) {
-        // SMS follows same rules as calls
+    public boolean canSms(String phone, UUID orgId) {
         return canCall(phone, orgId);
     }
 
     // ==================== DNC Management ====================
 
     @Transactional
-    public void addToDnc(AddToDncRequest request, Long orgId) {
-        log.info("Adding to DNC: {} = {}", request.getType(), request.getValue());
+    public void addToDnc(AddToDncRequest request, UUID orgId) {
+        log.info("Adding to DNC - phone: {}, email: {}", request.getPhone(), request.getEmail());
 
-        // Check if already exists
-        Optional<SalesCompliance> existing = complianceRepository
-                .findByOrganizationIdAndContactTypeAndContactValue(orgId, request.getType(), request.getValue());
+        Organization org = organizationRepository.findById(orgId)
+                .orElseThrow(() -> new IllegalArgumentException("Organization not found: " + orgId));
 
-        SalesCompliance compliance;
-        if (existing.isPresent()) {
-            compliance = existing.get();
-            compliance.setDncListed(true);
-            compliance.setDncAddedAt(Instant.now());
-            compliance.setDncReason(request.getReason());
-            compliance.setDncSource(request.getSource());
-        } else {
-            compliance = SalesCompliance.builder()
-                    .organizationId(orgId)
-                    .contactType(request.getType())
-                    .contactValue(request.getValue())
-                    .dncListed(true)
-                    .dncAddedAt(Instant.now())
-                    .dncReason(request.getReason())
-                    .dncSource(request.getSource())
-                    .tcpaCompliant(true)
-                    .canSpamCompliant(true)
-                    .gdprCompliant(true)
-                    .build();
+        // Handle phone DNC
+        if (request.getPhone() != null) {
+            Optional<SalesCompliance> existing = complianceRepository
+                    .findByOrganizationIdAndPhone(orgId, request.getPhone());
+
+            SalesCompliance compliance;
+            if (existing.isPresent()) {
+                compliance = existing.get();
+                compliance.addToDncPhone(request.getSource());
+            } else {
+                compliance = SalesCompliance.builder()
+                        .organization(org)
+                        .phone(request.getPhone())
+                        .dncPhone(true)
+                        .dncPhoneAddedAt(Instant.now())
+                        .dncPhoneSource(request.getSource())
+                        .build();
+            }
+            complianceRepository.save(compliance);
+
+            // Update associated leads
+            updateLeadComplianceStatus("PHONE", request.getPhone(), orgId, true);
         }
 
-        complianceRepository.save(compliance);
+        // Handle email DNC
+        if (request.getEmail() != null) {
+            Optional<SalesCompliance> existing = complianceRepository
+                    .findByOrganizationIdAndEmail(orgId, request.getEmail());
 
-        // Update associated lead if any
-        updateLeadComplianceStatus(request.getType(), request.getValue(), orgId, true);
+            SalesCompliance compliance;
+            if (existing.isPresent()) {
+                compliance = existing.get();
+                compliance.addToDncEmail(request.getSource());
+            } else {
+                compliance = SalesCompliance.builder()
+                        .organization(org)
+                        .email(request.getEmail())
+                        .dncEmail(true)
+                        .dncEmailAddedAt(Instant.now())
+                        .dncEmailSource(request.getSource())
+                        .build();
+            }
+            complianceRepository.save(compliance);
 
-        log.info("Added to DNC: {} = {}", request.getType(), request.getValue());
+            // Update associated leads
+            updateLeadComplianceStatus("EMAIL", request.getEmail(), orgId, true);
+        }
+
+        log.info("Added to DNC successfully");
     }
 
     @Transactional
-    public void removeFromDnc(String type, String value, Long orgId) {
-        log.info("Removing from DNC: {} = {}", type, value);
+    public void removeFromDnc(String phone, String email, UUID orgId) {
+        log.info("Removing from DNC - phone: {}, email: {}", phone, email);
 
-        complianceRepository.findByOrganizationIdAndContactTypeAndContactValue(orgId, type, value)
-                .ifPresent(compliance -> {
-                    compliance.setDncListed(false);
-                    compliance.setDncAddedAt(null);
-                    compliance.setDncReason(null);
-                    complianceRepository.save(compliance);
-                });
+        if (phone != null) {
+            complianceRepository.findByOrganizationIdAndPhone(orgId, phone)
+                    .ifPresent(compliance -> {
+                        compliance.setDncPhone(false);
+                        compliance.setDncPhoneAddedAt(null);
+                        compliance.setDncPhoneSource(null);
+                        complianceRepository.save(compliance);
+                    });
+        }
 
-        // Update associated lead if any
-        updateLeadComplianceStatus(type, value, orgId, false);
+        if (email != null) {
+            complianceRepository.findByOrganizationIdAndEmail(orgId, email)
+                    .ifPresent(compliance -> {
+                        compliance.setDncEmail(false);
+                        compliance.setDncEmailAddedAt(null);
+                        compliance.setDncEmailSource(null);
+                        complianceRepository.save(compliance);
+                    });
+        }
 
-        log.info("Removed from DNC: {} = {}", type, value);
+        log.info("Removed from DNC successfully");
     }
 
     @Transactional(readOnly = true)
-    public Page<SalesComplianceMapper.SalesComplianceResponse> getDncList(Long orgId, String type, Pageable pageable) {
-        Page<SalesCompliance> page;
-        if (type != null) {
-            page = complianceRepository.findDncByType(orgId, type, pageable);
-        } else {
-            page = complianceRepository.findAllDnc(orgId, pageable);
-        }
+    public Page<SalesComplianceResponse> getPhoneDncList(UUID orgId, Pageable pageable) {
+        Page<SalesCompliance> page = complianceRepository.findPhoneDncList(orgId, pageable);
+        return page.map(mapper::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<SalesComplianceResponse> getEmailDncList(UUID orgId, Pageable pageable) {
+        Page<SalesCompliance> page = complianceRepository.findEmailDncList(orgId, pageable);
         return page.map(mapper::toResponse);
     }
 
     @Transactional
-    public void bulkAddToDnc(List<AddToDncRequest> requests, Long orgId) {
+    public void bulkAddToDnc(List<AddToDncRequest> requests, UUID orgId) {
         log.info("Bulk adding {} entries to DNC", requests.size());
 
         for (AddToDncRequest request : requests) {
             try {
                 addToDnc(request, orgId);
             } catch (Exception e) {
-                log.error("Failed to add to DNC: {} = {}", request.getType(), request.getValue(), e);
+                log.error("Failed to add to DNC: phone={}, email={}", request.getPhone(), request.getEmail(), e);
             }
         }
     }
@@ -181,168 +194,92 @@ public class SalesComplianceService {
     // ==================== Consent Management ====================
 
     @Transactional
-    public void recordConsent(RecordConsentRequest request, Long orgId) {
-        log.info("Recording consent for: {} = {}", request.getContactType(), request.getContactValue());
+    public void recordCallConsent(String phone, boolean consent, UUID orgId) {
+        log.info("Recording call consent for phone: {}, consent: {}", phone, consent);
 
-        Optional<SalesCompliance> existing = complianceRepository
-                .findByOrganizationIdAndContactTypeAndContactValue(
-                        orgId, request.getContactType(), request.getContactValue());
+        Organization org = organizationRepository.findById(orgId)
+                .orElseThrow(() -> new IllegalArgumentException("Organization not found: " + orgId));
 
-        SalesCompliance compliance;
-        if (existing.isPresent()) {
-            compliance = existing.get();
-        } else {
-            compliance = SalesCompliance.builder()
-                    .organizationId(orgId)
-                    .contactType(request.getContactType())
-                    .contactValue(request.getContactValue())
-                    .build();
-        }
+        SalesCompliance compliance = complianceRepository.findByOrganizationIdAndPhone(orgId, phone)
+                .orElseGet(() -> SalesCompliance.builder()
+                        .organization(org)
+                        .phone(phone)
+                        .build());
 
-        compliance.setConsentGiven(request.getConsentGiven());
-        compliance.setConsentType(request.getConsentType());
-        compliance.setConsentTimestamp(Instant.now());
-        compliance.setConsentSource(request.getConsentSource());
-        compliance.setConsentText(request.getConsentText());
-        compliance.setConsentIpAddress(request.getIpAddress());
-
-        // Update regulatory compliance flags based on consent
-        if (Boolean.TRUE.equals(request.getConsentGiven())) {
-            if ("PHONE".equals(request.getContactType())) {
-                compliance.setTcpaCompliant(true);
-            }
-            if ("EMAIL".equals(request.getContactType())) {
-                compliance.setCanSpamCompliant(true);
-                compliance.setGdprCompliant(true);
-            }
-        }
-
+        compliance.recordCallConsent(consent);
         complianceRepository.save(compliance);
-
-        // Link to lead if provided
-        if (request.getLeadId() != null) {
-            leadRepository.findById(request.getLeadId()).ifPresent(lead -> {
-                compliance.setSalesLead(lead);
-                complianceRepository.save(compliance);
-            });
-        }
-
-        log.info("Consent recorded for: {} = {}", request.getContactType(), request.getContactValue());
     }
 
     @Transactional
-    public void revokeConsent(String contactType, String contactValue, String channel, Long orgId) {
-        log.info("Revoking consent for: {} = {}", contactType, contactValue);
+    public void recordSmsConsent(String phone, boolean consent, UUID orgId) {
+        log.info("Recording SMS consent for phone: {}, consent: {}", phone, consent);
 
-        complianceRepository.findByOrganizationIdAndContactTypeAndContactValue(orgId, contactType, contactValue)
-                .ifPresent(compliance -> {
-                    compliance.setConsentGiven(false);
-                    compliance.setOptedOut(true);
-                    compliance.setOptOutAt(Instant.now());
-                    compliance.setOptOutChannel(channel);
-                    complianceRepository.save(compliance);
-                });
+        Organization org = organizationRepository.findById(orgId)
+                .orElseThrow(() -> new IllegalArgumentException("Organization not found: " + orgId));
 
-        updateLeadComplianceStatus(contactType, contactValue, orgId, true);
+        SalesCompliance compliance = complianceRepository.findByOrganizationIdAndPhone(orgId, phone)
+                .orElseGet(() -> SalesCompliance.builder()
+                        .organization(org)
+                        .phone(phone)
+                        .build());
 
-        log.info("Consent revoked for: {} = {}", contactType, contactValue);
-    }
-
-    // ==================== Regulatory Compliance ====================
-
-    @Transactional
-    public void markTcpaCompliant(String phone, boolean compliant, Long orgId) {
-        complianceRepository.findByOrganizationIdAndContactTypeAndContactValue(orgId, "PHONE", phone)
-                .ifPresentOrElse(
-                        compliance -> {
-                            compliance.setTcpaCompliant(compliant);
-                            complianceRepository.save(compliance);
-                        },
-                        () -> {
-                            SalesCompliance newCompliance = SalesCompliance.builder()
-                                    .organizationId(orgId)
-                                    .contactType("PHONE")
-                                    .contactValue(phone)
-                                    .tcpaCompliant(compliant)
-                                    .build();
-                            complianceRepository.save(newCompliance);
-                        }
-                );
+        compliance.recordSmsConsent(consent);
+        complianceRepository.save(compliance);
     }
 
     @Transactional
-    public void markGdprCompliant(String email, boolean compliant, Long orgId) {
-        complianceRepository.findByOrganizationIdAndContactTypeAndContactValue(orgId, "EMAIL", email)
-                .ifPresentOrElse(
-                        compliance -> {
-                            compliance.setGdprCompliant(compliant);
-                            complianceRepository.save(compliance);
-                        },
-                        () -> {
-                            SalesCompliance newCompliance = SalesCompliance.builder()
-                                    .organizationId(orgId)
-                                    .contactType("EMAIL")
-                                    .contactValue(email)
-                                    .gdprCompliant(compliant)
-                                    .build();
-                            complianceRepository.save(newCompliance);
-                        }
-                );
+    public void recordEmailConsent(String email, boolean consent, UUID orgId) {
+        log.info("Recording email consent for email: {}, consent: {}", email, consent);
+
+        Organization org = organizationRepository.findById(orgId)
+                .orElseThrow(() -> new IllegalArgumentException("Organization not found: " + orgId));
+
+        SalesCompliance compliance = complianceRepository.findByOrganizationIdAndEmail(orgId, email)
+                .orElseGet(() -> SalesCompliance.builder()
+                        .organization(org)
+                        .email(email)
+                        .build());
+
+        compliance.recordEmailConsent(consent);
+        complianceRepository.save(compliance);
     }
 
-    // ==================== Contact Attempt Tracking ====================
-
     @Transactional
-    public void recordContactAttempt(String contactType, String contactValue, Long orgId) {
-        complianceRepository.findByOrganizationIdAndContactTypeAndContactValue(orgId, contactType, contactValue)
-                .ifPresentOrElse(
-                        compliance -> {
-                            compliance.setLastContactAttempt(Instant.now());
-                            compliance.setContactAttemptCount(
-                                    compliance.getContactAttemptCount() != null ?
-                                            compliance.getContactAttemptCount() + 1 : 1);
-                            complianceRepository.save(compliance);
-                        },
-                        () -> {
-                            SalesCompliance newCompliance = SalesCompliance.builder()
-                                    .organizationId(orgId)
-                                    .contactType(contactType)
-                                    .contactValue(contactValue)
-                                    .lastContactAttempt(Instant.now())
-                                    .contactAttemptCount(1)
-                                    .tcpaCompliant(true)
-                                    .canSpamCompliant(true)
-                                    .gdprCompliant(true)
-                                    .build();
-                            complianceRepository.save(newCompliance);
-                        }
-                );
+    public void recordTcpaConsent(String phone, boolean consent, String consentText, UUID orgId) {
+        log.info("Recording TCPA consent for phone: {}, consent: {}", phone, consent);
+
+        Organization org = organizationRepository.findById(orgId)
+                .orElseThrow(() -> new IllegalArgumentException("Organization not found: " + orgId));
+
+        SalesCompliance compliance = complianceRepository.findByOrganizationIdAndPhone(orgId, phone)
+                .orElseGet(() -> SalesCompliance.builder()
+                        .organization(org)
+                        .phone(phone)
+                        .build());
+
+        compliance.recordTcpaConsent(consent, consentText);
+        complianceRepository.save(compliance);
     }
 
     // ==================== Compliance Reports ====================
 
     @Transactional(readOnly = true)
-    public Map<String, Object> getComplianceStats(Long orgId) {
+    public Map<String, Object> getComplianceStats(UUID orgId) {
         Map<String, Object> stats = new HashMap<>();
 
-        long totalDnc = complianceRepository.countDnc(orgId);
-        long phoneDnc = complianceRepository.countDncByType(orgId, "PHONE");
-        long emailDnc = complianceRepository.countDncByType(orgId, "EMAIL");
-        long totalOptOuts = complianceRepository.countOptOuts(orgId);
-        long totalWithConsent = complianceRepository.countWithConsent(orgId);
+        long phoneDnc = complianceRepository.countPhoneDnc(orgId);
+        long emailDnc = complianceRepository.countEmailDnc(orgId);
 
-        stats.put("totalDnc", totalDnc);
         stats.put("phoneDnc", phoneDnc);
-        stats.put("emailSuppression", emailDnc);
-        stats.put("totalOptOuts", totalOptOuts);
-        stats.put("totalWithConsent", totalWithConsent);
+        stats.put("emailDnc", emailDnc);
+        stats.put("totalDnc", phoneDnc + emailDnc);
 
         return stats;
     }
 
     // ==================== Helper Methods ====================
 
-    private void updateLeadComplianceStatus(String contactType, String contactValue, Long orgId, boolean restricted) {
+    private void updateLeadComplianceStatus(String contactType, String contactValue, UUID orgId, boolean restricted) {
         List<SalesLead> leads;
         if ("PHONE".equals(contactType)) {
             leads = leadRepository.findByOrganizationIdAndPhone(orgId, contactValue);

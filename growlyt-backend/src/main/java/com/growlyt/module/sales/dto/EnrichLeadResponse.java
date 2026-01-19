@@ -18,7 +18,41 @@ import java.util.UUID;
 @AllArgsConstructor
 public class EnrichLeadResponse {
     private UUID leadId;
+    private String status;
+    private PersonData person;
+    private CompanyData company;
+
+    // For backward compatibility
     private EnrichmentResult enrichment;
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class PersonData {
+        private String fullName;
+        private String linkedinUrl;
+        private String title;
+        private String seniority;
+        private String department;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class CompanyData {
+        private String name;
+        private String domain;
+        private String industry;
+        private String size;
+        private String revenue;
+        private Integer founded;
+        private List<String> technologies;
+        private String fundingStage;
+        private String totalFunding;
+        private String website;
+    }
 
     @Data
     @Builder

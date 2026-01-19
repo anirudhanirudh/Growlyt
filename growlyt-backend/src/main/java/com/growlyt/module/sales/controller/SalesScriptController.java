@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * REST Controller for Sales Script management.
@@ -29,8 +30,9 @@ public class SalesScriptController {
 
     private final SalesScriptService scriptService;
 
-    private Long getOrgId() {
-        return 1L;
+    private UUID getOrgId() {
+        // TODO: Get from security context
+        return UUID.fromString("00000000-0000-0000-0000-000000000001");
     }
 
     // ==================== CRUD Operations ====================
@@ -47,7 +49,7 @@ public class SalesScriptController {
     @GetMapping("/{id}")
     @Operation(summary = "Get a sales script by ID")
     public ResponseEntity<SalesScriptResponse> getScript(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         SalesScriptResponse response = scriptService.getScript(id, getOrgId());
         return ResponseEntity.ok(response);
     }
@@ -66,7 +68,7 @@ public class SalesScriptController {
     @PutMapping("/{id}")
     @Operation(summary = "Update a sales script")
     public ResponseEntity<SalesScriptResponse> updateScript(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @Valid @RequestBody CreateSalesScriptRequest request) {
         SalesScriptResponse response = scriptService.updateScript(id, request, getOrgId());
         return ResponseEntity.ok(response);
@@ -75,7 +77,7 @@ public class SalesScriptController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete (deactivate) a sales script")
     public ResponseEntity<Void> deleteScript(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         scriptService.deleteScript(id, getOrgId());
         return ResponseEntity.noContent().build();
     }
@@ -105,7 +107,7 @@ public class SalesScriptController {
     @PostMapping("/templates/{templateId}/create")
     @Operation(summary = "Create a new script from a template")
     public ResponseEntity<SalesScriptResponse> createFromTemplate(
-            @PathVariable Long templateId,
+            @PathVariable UUID templateId,
             @RequestParam(required = false) String name) {
         SalesScriptResponse response = scriptService.createFromTemplate(templateId, name, getOrgId());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -114,7 +116,7 @@ public class SalesScriptController {
     @PostMapping("/{id}/save-as-template")
     @Operation(summary = "Save a script as a reusable template")
     public ResponseEntity<SalesScriptResponse> saveAsTemplate(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         SalesScriptResponse response = scriptService.saveAsTemplate(id, getOrgId());
         return ResponseEntity.ok(response);
     }

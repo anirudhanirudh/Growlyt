@@ -1,7 +1,6 @@
 package com.growlyt.module.sales.controller;
 
 import com.growlyt.module.sales.dto.*;
-import com.growlyt.module.sales.mapper.SalesComplianceMapper;
 import com.growlyt.module.sales.service.SalesComplianceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * REST Controller for Sales Compliance management.
@@ -25,13 +25,14 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/sales/compliance")
 @RequiredArgsConstructor
-@Tag(name = "Sales Compliance", description = "DNC, TCPA, GDPR, and CAN-SPAM compliance management")
+@Tag(name = "Sales Compliance", description = "DNC, TCPA, and consent management")
 public class SalesComplianceController {
 
     private final SalesComplianceService complianceService;
 
-    private Long getOrgId() {
-        return 1L;
+    private UUID getOrgId() {
+        // TODO: Get from security context
+        return UUID.fromString("00000000-0000-0000-0000-000000000001");
     }
 
     // ==================== Compliance Checking ====================
@@ -48,7 +49,7 @@ public class SalesComplianceController {
     @GetMapping("/check/lead/{leadId}")
     @Operation(summary = "Check compliance status for a lead")
     public ResponseEntity<ComplianceCheckResponse> checkLeadCompliance(
-            @PathVariable Long leadId) {
+            @PathVariable UUID leadId) {
         ComplianceCheckResponse response = complianceService.checkLeadCompliance(leadId, getOrgId());
         return ResponseEntity.ok(response);
     }
@@ -75,7 +76,7 @@ public class SalesComplianceController {
     @Operation(summary = "Add a contact to the DNC list")
     public ResponseEntity<Void> addToDnc(
             @Valid @RequestBody AddToDncRequest request) {
-        log.info("Adding to DNC: {} = {}", request.getType(), request.getValue());
+        log.info("Adding to DNC: phone={}, email={}", request.getPhone(), request.getEmail());
         complianceService.addToDnc(request, getOrgId());
         return ResponseEntity.ok().build();
     }
@@ -83,19 +84,25 @@ public class SalesComplianceController {
     @DeleteMapping("/dnc")
     @Operation(summary = "Remove a contact from the DNC list")
     public ResponseEntity<Void> removeFromDnc(
-            @RequestParam String type,
-            @RequestParam String value) {
-        complianceService.removeFromDnc(type, value, getOrgId());
+            @RequestParam(required = false) String phone,
+            @RequestParam(required = false) String email) {
+        complianceService.removeFromDnc(phone, email, getOrgId());
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("/dnc")
-    @Operation(summary = "Get the DNC list")
-    public ResponseEntity<Page<SalesComplianceMapper.SalesComplianceResponse>> getDncList(
-            @RequestParam(required = false) String type,
+    @GetMapping("/dnc/phone")
+    @Operation(summary = "Get the phone DNC list")
+    public ResponseEntity<Page<SalesComplianceResponse>> getPhoneDncList(
             @PageableDefault(size = 50) Pageable pageable) {
-        Page<SalesComplianceMapper.SalesComplianceResponse> response =
-                complianceService.getDncList(getOrgId(), type, pageable);
+        Page<SalesComplianceResponse> response = complianceService.getPhoneDncList(getOrgId(), pageable);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/dnc/email")
+    @Operation(summary = "Get the email DNC list")
+    public ResponseEntity<Page<SalesComplianceResponse>> getEmailDncList(
+            @PageableDefault(size = 50) Pageable pageable) {
+        Page<SalesComplianceResponse> response = complianceService.getEmailDncList(getOrgId(), pageable);
         return ResponseEntity.ok(response);
     }
 
@@ -110,42 +117,40 @@ public class SalesComplianceController {
 
     // ==================== Consent Management ====================
 
-    @PostMapping("/consent")
-    @Operation(summary = "Record consent for a contact")
-    public ResponseEntity<Void> recordConsent(
-            @Valid @RequestBody RecordConsentRequest request) {
-        log.info("Recording consent for: {} = {}", request.getContactType(), request.getContactValue());
-        complianceService.recordConsent(request, getOrgId());
+    @PostMapping("/consent/call")
+    @Operation(summary = "Record call consent for a phone number")
+    public ResponseEntity<Void> recordCallConsent(
+            @RequestParam String phone,
+            @RequestParam boolean consent) {
+        complianceService.recordCallConsent(phone, consent, getOrgId());
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/consent/revoke")
-    @Operation(summary = "Revoke consent for a contact")
-    public ResponseEntity<Void> revokeConsent(
-            @RequestParam String contactType,
-            @RequestParam String contactValue,
-            @RequestParam(required = false) String channel) {
-        complianceService.revokeConsent(contactType, contactValue, channel, getOrgId());
+    @PostMapping("/consent/sms")
+    @Operation(summary = "Record SMS consent for a phone number")
+    public ResponseEntity<Void> recordSmsConsent(
+            @RequestParam String phone,
+            @RequestParam boolean consent) {
+        complianceService.recordSmsConsent(phone, consent, getOrgId());
         return ResponseEntity.ok().build();
     }
 
-    // ==================== Regulatory Compliance ====================
-
-    @PostMapping("/tcpa/{phone}")
-    @Operation(summary = "Mark a phone number as TCPA compliant or non-compliant")
-    public ResponseEntity<Void> markTcpaCompliant(
-            @PathVariable String phone,
-            @RequestParam boolean compliant) {
-        complianceService.markTcpaCompliant(phone, compliant, getOrgId());
+    @PostMapping("/consent/email")
+    @Operation(summary = "Record email consent for an email address")
+    public ResponseEntity<Void> recordEmailConsent(
+            @RequestParam String email,
+            @RequestParam boolean consent) {
+        complianceService.recordEmailConsent(email, consent, getOrgId());
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/gdpr/{email}")
-    @Operation(summary = "Mark an email as GDPR compliant or non-compliant")
-    public ResponseEntity<Void> markGdprCompliant(
-            @PathVariable String email,
-            @RequestParam boolean compliant) {
-        complianceService.markGdprCompliant(email, compliant, getOrgId());
+    @PostMapping("/consent/tcpa")
+    @Operation(summary = "Record TCPA consent for a phone number")
+    public ResponseEntity<Void> recordTcpaConsent(
+            @RequestParam String phone,
+            @RequestParam boolean consent,
+            @RequestParam(required = false) String consentText) {
+        complianceService.recordTcpaConsent(phone, consent, consentText, getOrgId());
         return ResponseEntity.ok().build();
     }
 

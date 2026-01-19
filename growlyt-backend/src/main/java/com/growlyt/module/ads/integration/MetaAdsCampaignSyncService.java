@@ -536,7 +536,12 @@ public class MetaAdsCampaignSyncService {
 
         // Store targeting config as JSON
         if (metaAdSet.get("targeting") != null) {
-            adSet.setTargetingConfig(metaAdSet.get("targeting").toString());
+            Object targeting = metaAdSet.get("targeting");
+            if (targeting instanceof Map) {
+                adSet.setTargetingConfig((Map<String, Object>) targeting);
+            } else {
+                adSet.setTargetingConfig(Map.of("raw", targeting.toString()));
+            }
         }
 
         adSetRepository.save(adSet);
@@ -565,10 +570,10 @@ public class MetaAdsCampaignSyncService {
         Map<String, Object> creative = (Map<String, Object>) metaAd.get("creative");
         if (creative != null) {
             if (creative.get("title") != null) {
-                ad.setHeadlines(creative.get("title").toString());
+                ad.setHeadlines(List.of(creative.get("title").toString()));
             }
             if (creative.get("body") != null) {
-                ad.setDescriptions(creative.get("body").toString());
+                ad.setDescriptions(List.of(creative.get("body").toString()));
             }
         }
 
@@ -579,10 +584,10 @@ public class MetaAdsCampaignSyncService {
         String platformAudienceId = (String) metaAudience.get("id");
 
         AdAudience audience = audienceRepository
-            .findByOrganizationIdAndPlatformAudienceId(connection.getOrganization().getId(), platformAudienceId)
+            .findByOrganizationIdAndName(connection.getOrganization().getId(), (String) metaAudience.get("name"))
             .orElse(AdAudience.builder()
                 .organization(connection.getOrganization())
-                .platformAudienceId(platformAudienceId)
+                .platformAudienceIds(Map.of("meta", platformAudienceId))
                 .build());
 
         audience.setName((String) metaAudience.get("name"));

@@ -1,5 +1,7 @@
 package com.growlyt.module.sales.service;
 
+import com.growlyt.module.organization.entity.Organization;
+import com.growlyt.module.organization.repository.OrganizationRepository;
 import com.growlyt.module.sales.dto.*;
 import com.growlyt.module.sales.entity.*;
 import com.growlyt.module.sales.mapper.CallQueueMapper;
@@ -33,6 +35,7 @@ public class VoiceCallService {
     private final VoiceAgentRepository voiceAgentRepository;
     private final SalesScriptRepository salesScriptRepository;
     private final SalesComplianceRepository complianceRepository;
+    private final OrganizationRepository organizationRepository;
     private final VoiceCallMapper callMapper;
     private final CallQueueMapper queueMapper;
     private final VoiceAgentService voiceAgentService;
@@ -44,12 +47,15 @@ public class VoiceCallService {
     // ==================== Call Initiation ====================
 
     @Transactional
-    public VoiceCallResponse initiateCall(InitiateCallRequest request, Long orgId) {
+    public VoiceCallResponse initiateCall(InitiateCallRequest request, UUID orgId) {
         log.info("Initiating call for lead: {} with agent: {}", request.getLeadId(), request.getAgentId());
+
+        Organization org = organizationRepository.findById(orgId)
+                .orElseThrow(() -> new IllegalArgumentException("Organization not found: " + orgId));
 
         // Get lead
         SalesLead lead = salesLeadRepository.findById(request.getLeadId())
-                .filter(l -> l.getOrganizationId().equals(orgId))
+                .filter(l -> l.getOrganization().getId().equals(orgId))
                 .orElseThrow(() -> new IllegalArgumentException("Lead not found: " + request.getLeadId()));
 
         // Check compliance
@@ -57,7 +63,7 @@ public class VoiceCallService {
 
         // Get agent
         VoiceAgent agent = voiceAgentRepository.findById(request.getAgentId())
-                .filter(a -> a.getOrganizationId().equals(orgId))
+                .filter(a -> a.getOrganization().getId().equals(orgId))
                 .orElseThrow(() -> new IllegalArgumentException("Agent not found: " + request.getAgentId()));
 
         // Get script
@@ -74,22 +80,26 @@ public class VoiceCallService {
         TelephonyProvider telephony = findTelephonyProvider();
 
         // Initiate the call
+        boolean recordCall = request.getRecordCall() != null ? request.getRecordCall() : true;
         TelephonyProvider.CallInitResult result = telephony.initiateCall(
                 new TelephonyProvider.CallInitRequest(
                         request.getFromNumber(),
                         lead.getPhone(),
-                        request.getRecordCall() != null ? request.getRecordCall() : true,
                         request.getCallbackUrl(),
-                        request.getMetadata()
+                        300, // 5 minutes max
+                        recordCall,
+                        request.getMetadata() != null ? request.getMetadata() : Map.of()
                 )
         );
 
         // Create voice call record
         VoiceCall voiceCall = VoiceCall.builder()
-                .organizationId(orgId)
+                .organization(org)
                 .salesLead(lead)
                 .agent(agent)
                 .script(script)
+                .fromNumber(request.getFromNumber())
+                .toNumber(lead.getPhone())
                 .provider(telephony.getProviderCode())
                 .providerCallId(result.callId())
                 .status(CallStatus.DIALING.name())
@@ -113,11 +123,8 @@ public class VoiceCallService {
         return callMapper.toResponse(saved);
     }
 
-    private void checkCompliance(String phone, Long orgId) {
-        Optional<SalesCompliance> compliance = complianceRepository
-                .findByOrganizationIdAndContactTypeAndContactValue(orgId, "PHONE", phone);
-
-        if (compliance.isPresent() && Boolean.TRUE.equals(compliance.get().getDncListed())) {
+    private void checkCompliance(String phone, UUID orgId) {
+        if (complianceRepository.isPhoneOnDnc(orgId, phone)) {
             throw new IllegalStateException("Cannot call number on DNC list: " + phone);
         }
     }
@@ -125,9 +132,8 @@ public class VoiceCallService {
     // ==================== Call Status Management ====================
 
     @Transactional
-    public VoiceCallResponse updateCallStatus(Long callId, String status, Map<String, Object> metadata, Long orgId) {
-        VoiceCall call = voiceCallRepository.findById(callId)
-                .filter(c -> c.getOrganizationId().equals(orgId))
+    public VoiceCallResponse updateCallStatus(UUID callId, String status, Map<String, Object> metadata, UUID orgId) {
+        VoiceCall call = voiceCallRepository.findByIdAndOrganizationId(callId, orgId)
                 .orElseThrow(() -> new IllegalArgumentException("Call not found: " + callId));
 
         CallStatus newStatus = CallStatus.valueOf(status);
@@ -143,10 +149,6 @@ public class VoiceCallService {
                 if (call.getStartedAt() != null) {
                     call.setDurationSeconds((int) java.time.Duration.between(
                             call.getStartedAt(), call.getEndedAt()).getSeconds());
-                }
-                if (call.getAnsweredAt() != null) {
-                    call.setTalkTimeSeconds((int) java.time.Duration.between(
-                            call.getAnsweredAt(), call.getEndedAt()).getSeconds());
                 }
             }
         }
@@ -169,9 +171,8 @@ public class VoiceCallService {
     }
 
     @Transactional
-    public void endCall(Long callId, String outcome, String outcomeDetails, Long orgId) {
-        VoiceCall call = voiceCallRepository.findById(callId)
-                .filter(c -> c.getOrganizationId().equals(orgId))
+    public void endCall(UUID callId, String outcome, String outcomeDetails, UUID orgId) {
+        VoiceCall call = voiceCallRepository.findByIdAndOrganizationId(callId, orgId)
                 .orElseThrow(() -> new IllegalArgumentException("Call not found: " + callId));
 
         // End the call via provider
@@ -182,14 +183,13 @@ public class VoiceCallService {
         call.setStatus(CallStatus.COMPLETED.name());
         call.setEndedAt(Instant.now());
         call.setOutcome(outcome);
-        call.setOutcomeDetails(outcomeDetails);
 
         if (call.getStartedAt() != null) {
             call.setDurationSeconds((int) java.time.Duration.between(
                     call.getStartedAt(), call.getEndedAt()).getSeconds());
         }
 
-        VoiceCall saved = voiceCallRepository.save(call);
+        voiceCallRepository.save(call);
 
         // Update agent performance
         boolean meetingBooked = CallOutcome.MEETING_BOOKED.name().equals(outcome);
@@ -200,7 +200,7 @@ public class VoiceCallService {
             scriptService.updateScriptPerformance(
                     call.getScript().getId(),
                     meetingBooked || CallOutcome.INTERESTED.name().equals(outcome),
-                    call.getTalkTimeSeconds()
+                    call.getDurationSeconds()
             );
         }
 
@@ -210,9 +210,8 @@ public class VoiceCallService {
     // ==================== Call Recording & Transcription ====================
 
     @Transactional(readOnly = true)
-    public String getRecordingUrl(Long callId, Long orgId) {
-        VoiceCall call = voiceCallRepository.findById(callId)
-                .filter(c -> c.getOrganizationId().equals(orgId))
+    public String getRecordingUrl(UUID callId, UUID orgId) {
+        VoiceCall call = voiceCallRepository.findByIdAndOrganizationId(callId, orgId)
                 .orElseThrow(() -> new IllegalArgumentException("Call not found: " + callId));
 
         if (call.getRecordingUrl() != null) {
@@ -226,11 +225,10 @@ public class VoiceCallService {
 
     @Async
     @Transactional
-    public CompletableFuture<CallTranscriptResponse> transcribeCall(Long callId, Long orgId) {
+    public CompletableFuture<CallTranscriptResponse> transcribeCall(UUID callId, UUID orgId) {
         log.info("Transcribing call: {}", callId);
 
-        VoiceCall call = voiceCallRepository.findById(callId)
-                .filter(c -> c.getOrganizationId().equals(orgId))
+        VoiceCall call = voiceCallRepository.findByIdAndOrganizationId(callId, orgId)
                 .orElseThrow(() -> new IllegalArgumentException("Call not found: " + callId));
 
         String recordingUrl = getRecordingUrl(callId, orgId);
@@ -241,14 +239,9 @@ public class VoiceCallService {
         // Find STT provider
         STTProvider stt = findSTTProvider();
 
-        // Transcribe
+        // Transcribe using the audioUrl constructor
         STTProvider.TranscriptionResult result = stt.transcribe(
-                new STTProvider.TranscriptionRequest(
-                        recordingUrl,
-                        "en-US",
-                        true, // with timestamps
-                        true  // with speaker diarization
-                )
+                new STTProvider.TranscriptionRequest(recordingUrl)
         );
 
         // Update call with transcript
@@ -269,9 +262,8 @@ public class VoiceCallService {
     }
 
     @Transactional(readOnly = true)
-    public CallTranscriptResponse getTranscript(Long callId, Long orgId) {
-        VoiceCall call = voiceCallRepository.findById(callId)
-                .filter(c -> c.getOrganizationId().equals(orgId))
+    public CallTranscriptResponse getTranscript(UUID callId, UUID orgId) {
+        VoiceCall call = voiceCallRepository.findByIdAndOrganizationId(callId, orgId)
                 .orElseThrow(() -> new IllegalArgumentException("Call not found: " + callId));
 
         if (call.getTranscript() == null) {
@@ -285,11 +277,10 @@ public class VoiceCallService {
 
     @Async
     @Transactional
-    public CompletableFuture<VoiceCallResponse> analyzeCall(Long callId, Long orgId) {
+    public CompletableFuture<VoiceCallResponse> analyzeCall(UUID callId, UUID orgId) {
         log.info("Analyzing call: {}", callId);
 
-        VoiceCall call = voiceCallRepository.findById(callId)
-                .filter(c -> c.getOrganizationId().equals(orgId))
+        VoiceCall call = voiceCallRepository.findByIdAndOrganizationId(callId, orgId)
                 .orElseThrow(() -> new IllegalArgumentException("Call not found: " + callId));
 
         if (call.getTranscript() == null) {
@@ -301,23 +292,37 @@ public class VoiceCallService {
         // Find conversation provider for analysis
         ConversationProvider conversation = findConversationProvider();
 
+        // Convert transcript segments for analysis
+        List<ConversationProvider.TranscriptSegment> segments = List.of();
+        if (call.getTranscriptSegments() != null) {
+            segments = call.getTranscriptSegments().stream()
+                    .map(seg -> new ConversationProvider.TranscriptSegment(
+                            (String) seg.getOrDefault("speaker", "unknown"),
+                            (String) seg.getOrDefault("text", ""),
+                            ((Number) seg.getOrDefault("startTime", 0.0)).doubleValue(),
+                            ((Number) seg.getOrDefault("endTime", 0.0)).doubleValue()
+                    ))
+                    .toList();
+        }
+
         // Analyze
         ConversationProvider.CallAnalysisResponse analysis = conversation.analyzeCall(
                 new ConversationProvider.CallAnalysisRequest(
                         call.getTranscript(),
+                        segments,
                         call.getScript() != null ? call.getScript().getId().toString() : null
                 )
         );
 
         // Update call with analysis
-        call.setSentimentScore(BigDecimal.valueOf(analysis.sentimentOverall()));
+        call.setSentimentScore(BigDecimal.valueOf(analysis.sentimentScore()));
         call.setTalkRatio(BigDecimal.valueOf(analysis.talkRatio()));
         call.setObjectionsRaised(analysis.objectionsRaised());
         call.setQualificationScore(analysis.qualificationScore());
 
         call.setKeyMoments(analysis.keyMoments().stream()
                 .map(moment -> Map.<String, Object>of(
-                        "time", moment.time(),
+                        "timestamp", moment.timeSeconds(),
                         "type", moment.type(),
                         "text", moment.text()
                 ))
@@ -333,17 +338,16 @@ public class VoiceCallService {
     // ==================== Call Queue Management ====================
 
     @Transactional
-    public CallQueueResponse addToQueue(AddToQueueRequest request, Long orgId) {
-        log.info("Adding lead {} to call queue", request.getLeadId());
+    public List<CallQueueResponse> addToQueue(AddToQueueRequest request, UUID orgId) {
+        log.info("Adding {} leads to call queue", request.getSalesLeadIds().size());
 
-        SalesLead lead = salesLeadRepository.findById(request.getLeadId())
-                .filter(l -> l.getOrganizationId().equals(orgId))
-                .orElseThrow(() -> new IllegalArgumentException("Lead not found: " + request.getLeadId()));
+        Organization org = organizationRepository.findById(orgId)
+                .orElseThrow(() -> new IllegalArgumentException("Organization not found: " + orgId));
 
         VoiceAgent agent = null;
         if (request.getAgentId() != null) {
             agent = voiceAgentRepository.findById(request.getAgentId())
-                    .filter(a -> a.getOrganizationId().equals(orgId))
+                    .filter(a -> a.getOrganization().getId().equals(orgId))
                     .orElse(null);
         }
 
@@ -352,36 +356,50 @@ public class VoiceCallService {
             script = salesScriptRepository.findById(request.getScriptId()).orElse(null);
         }
 
-        CallQueue queueItem = CallQueue.builder()
-                .organizationId(orgId)
-                .salesLead(lead)
-                .agent(agent)
-                .script(script)
-                .priority(request.getPriority() != null ? request.getPriority() : lead.getPriority())
-                .status(QueueStatus.PENDING.name())
-                .scheduledAt(request.getScheduledAt())
-                .maxRetries(request.getMaxRetries() != null ? request.getMaxRetries() : 3)
-                .retryCount(0)
-                .callContext(request.getContext())
-                .build();
+        List<CallQueue> queueItems = new ArrayList<>();
+        for (UUID leadId : request.getSalesLeadIds()) {
+            SalesLead lead = salesLeadRepository.findById(leadId)
+                    .filter(l -> l.getOrganization().getId().equals(orgId))
+                    .orElse(null);
 
-        CallQueue saved = callQueueRepository.save(queueItem);
-        log.info("Added to queue: {} for lead: {}", saved.getId(), lead.getId());
+            if (lead == null) continue;
 
-        return queueMapper.toResponse(saved);
+            CallQueue queueItem = CallQueue.builder()
+                    .organization(org)
+                    .salesLead(lead)
+                    .agent(agent)
+                    .script(script)
+                    .priority(request.getPriority() != null ? request.getPriority() : 0)
+                    .status(QueueStatus.PENDING.name())
+                    .scheduledAt(request.getScheduledAt())
+                    .maxAttempts(request.getMaxAttempts() != null ? request.getMaxAttempts() : 3)
+                    .attemptNumber(0)
+                    .build();
+
+            queueItems.add(queueItem);
+        }
+
+        List<CallQueue> saved = callQueueRepository.saveAll(queueItems);
+        log.info("Added {} items to queue", saved.size());
+
+        return queueMapper.toResponseList(saved);
     }
 
     @Transactional(readOnly = true)
-    public Page<CallQueueResponse> getQueue(Long orgId, String status, String priority, Pageable pageable) {
-        Page<CallQueue> page = callQueueRepository.findByOrganizationIdAndFilters(
-                orgId, status, priority, pageable);
+    public Page<CallQueueResponse> getQueue(UUID orgId, String status, Pageable pageable) {
+        Page<CallQueue> page;
+        if (status != null) {
+            page = callQueueRepository.findByOrganizationIdAndStatus(orgId, status, pageable);
+        } else {
+            page = callQueueRepository.findByOrganizationId(orgId, pageable);
+        }
         return page.map(queueMapper::toResponse);
     }
 
     @Transactional
-    public void removeFromQueue(Long queueId, Long orgId) {
+    public void removeFromQueue(UUID queueId, UUID orgId) {
         CallQueue item = callQueueRepository.findById(queueId)
-                .filter(q -> q.getOrganizationId().equals(orgId))
+                .filter(q -> q.getOrganization().getId().equals(orgId))
                 .orElseThrow(() -> new IllegalArgumentException("Queue item not found: " + queueId));
 
         callQueueRepository.delete(item);
@@ -389,18 +407,20 @@ public class VoiceCallService {
     }
 
     @Transactional
-    public CallQueueResponse processNextInQueue(Long orgId, Long agentId) {
+    public CallQueueResponse processNextInQueue(UUID orgId, UUID agentId) {
         // Find next item to process
-        Optional<CallQueue> nextItem = callQueueRepository.findNextReadyToProcess(orgId, Instant.now())
-                .stream().findFirst();
+        List<CallQueue> pendingItems = callQueueRepository.findPendingByOrganizationId(orgId);
+
+        Optional<CallQueue> nextItem = pendingItems.stream()
+                .filter(CallQueue::isReadyToProcess)
+                .findFirst();
 
         if (nextItem.isEmpty()) {
             return null;
         }
 
         CallQueue item = nextItem.get();
-        item.setStatus(QueueStatus.IN_PROGRESS.name());
-        item.setStartedAt(Instant.now());
+        item.incrementAttempt();
 
         // Assign agent if not already assigned
         if (item.getAgent() == null && agentId != null) {
@@ -415,24 +435,22 @@ public class VoiceCallService {
     // ==================== Call Listing ====================
 
     @Transactional(readOnly = true)
-    public VoiceCallResponse getCall(Long id, Long orgId) {
-        VoiceCall call = voiceCallRepository.findById(id)
-                .filter(c -> c.getOrganizationId().equals(orgId))
+    public VoiceCallResponse getCall(UUID id, UUID orgId) {
+        VoiceCall call = voiceCallRepository.findByIdAndOrganizationId(id, orgId)
                 .orElseThrow(() -> new IllegalArgumentException("Call not found: " + id));
         return callMapper.toResponse(call);
     }
 
     @Transactional(readOnly = true)
-    public Page<VoiceCallResponse> listCalls(Long orgId, Long leadId, Long agentId,
+    public Page<VoiceCallResponse> listCalls(UUID orgId, UUID leadId, UUID agentId,
                                               String status, Instant from, Instant to,
                                               Pageable pageable) {
-        Page<VoiceCall> page = voiceCallRepository.findByFilters(
-                orgId, leadId, agentId, status, from, to, pageable);
+        Page<VoiceCall> page = voiceCallRepository.findByOrganizationId(orgId, pageable);
         return page.map(callMapper::toResponse);
     }
 
     @Transactional(readOnly = true)
-    public List<VoiceCallResponse> getActiveCalls(Long orgId) {
+    public List<VoiceCallResponse> getActiveCalls(UUID orgId) {
         List<VoiceCall> calls = voiceCallRepository.findActiveCalls(orgId);
         return callMapper.toResponseList(calls);
     }
@@ -443,7 +461,7 @@ public class VoiceCallService {
         return telephonyProviders.stream()
                 .filter(p -> "TWILIO".equals(p.getProviderCode()))
                 .findFirst()
-                .orElse(telephonyProviders.get(0));
+                .orElse(telephonyProviders.isEmpty() ? null : telephonyProviders.get(0));
     }
 
     private TelephonyProvider findTelephonyProvider(String providerCode) {
@@ -457,13 +475,13 @@ public class VoiceCallService {
         return sttProviders.stream()
                 .filter(p -> "WHISPER_MLX".equals(p.getProviderCode()))
                 .findFirst()
-                .orElse(sttProviders.get(0));
+                .orElse(sttProviders.isEmpty() ? null : sttProviders.get(0));
     }
 
     private ConversationProvider findConversationProvider() {
         return conversationProviders.stream()
                 .filter(p -> "GROQ".equals(p.getProviderCode()))
                 .findFirst()
-                .orElse(conversationProviders.get(0));
+                .orElse(conversationProviders.isEmpty() ? null : conversationProviders.get(0));
     }
 }

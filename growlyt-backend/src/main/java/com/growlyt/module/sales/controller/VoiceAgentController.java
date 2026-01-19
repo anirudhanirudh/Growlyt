@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * REST Controller for Voice Agent management.
@@ -31,8 +32,9 @@ public class VoiceAgentController {
 
     private final VoiceAgentService agentService;
 
-    private Long getOrgId() {
-        return 1L;
+    private UUID getOrgId() {
+        // TODO: Get from security context
+        return UUID.fromString("00000000-0000-0000-0000-000000000001");
     }
 
     // ==================== CRUD Operations ====================
@@ -49,7 +51,7 @@ public class VoiceAgentController {
     @GetMapping("/{id}")
     @Operation(summary = "Get a voice agent by ID")
     public ResponseEntity<VoiceAgentResponse> getAgent(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         VoiceAgentResponse response = agentService.getAgent(id, getOrgId());
         return ResponseEntity.ok(response);
     }
@@ -66,7 +68,7 @@ public class VoiceAgentController {
     @PutMapping("/{id}")
     @Operation(summary = "Update a voice agent")
     public ResponseEntity<VoiceAgentResponse> updateAgent(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @Valid @RequestBody CreateVoiceAgentRequest request) {
         VoiceAgentResponse response = agentService.updateAgent(id, request, getOrgId());
         return ResponseEntity.ok(response);
@@ -75,7 +77,7 @@ public class VoiceAgentController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete (deactivate) a voice agent")
     public ResponseEntity<Void> deleteAgent(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         agentService.deleteAgent(id, getOrgId());
         return ResponseEntity.noContent().build();
     }
@@ -104,7 +106,7 @@ public class VoiceAgentController {
     @PostMapping("/{id}/clone-voice")
     @Operation(summary = "Clone a voice from a 5-second audio sample")
     public ResponseEntity<VoiceAgentResponse> cloneVoice(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestParam String audioUrl) {
         VoiceAgentResponse response = agentService.cloneVoice(id, audioUrl, getOrgId());
         return ResponseEntity.ok(response);
@@ -115,7 +117,7 @@ public class VoiceAgentController {
     @PutMapping("/{id}/behavior")
     @Operation(summary = "Configure agent behavior settings")
     public ResponseEntity<VoiceAgentResponse> configureAgentBehavior(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestBody Map<String, Object> behaviorSettings) {
         VoiceAgentResponse response = agentService.configureAgentBehavior(id, behaviorSettings, getOrgId());
         return ResponseEntity.ok(response);
@@ -124,8 +126,8 @@ public class VoiceAgentController {
     @PutMapping("/{id}/default-script")
     @Operation(summary = "Set the default script for an agent")
     public ResponseEntity<VoiceAgentResponse> setDefaultScript(
-            @PathVariable Long id,
-            @RequestParam Long scriptId) {
+            @PathVariable UUID id,
+            @RequestParam UUID scriptId) {
         VoiceAgentResponse response = agentService.setDefaultScript(id, scriptId, getOrgId());
         return ResponseEntity.ok(response);
     }

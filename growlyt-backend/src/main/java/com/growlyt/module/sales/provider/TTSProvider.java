@@ -122,4 +122,17 @@ public interface TTSProvider {
             boolean isCloned,
             Map<String, Object> metadata
     ) {}
+
+    record VoiceOption(
+            String voiceId,
+            String name,
+            String gender,
+            String language,
+            String accent,
+            String providerCode,
+            String previewUrl,
+            int qualityScore,
+            boolean supportsStreaming,
+            boolean supportsEmotions
+    ) {}
 }

@@ -18,6 +18,10 @@ public class VoicePreviewRequest {
     @NotBlank(message = "Text is required")
     private String text;
 
+    private String provider;
+    private String voiceId;
+    private Double rate;
+    private Double pitch;
     private String emotion;
     private String outputFormat;
 }

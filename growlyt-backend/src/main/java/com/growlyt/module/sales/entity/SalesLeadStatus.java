@@ -8,6 +8,7 @@ public enum SalesLeadStatus {
     VALIDATING("Validating", "Contact info is being validated"),
     VALIDATED("Validated", "Contact info has been verified"),
     ENRICHED("Enriched", "Lead data has been enriched"),
+    SCORED("Scored", "Lead has been scored and prioritized"),
     QUEUED("Queued", "Lead is in the call queue"),
     CONTACTING("Contacting", "Currently being contacted"),
     CONTACTED("Contacted", "Has been contacted at least once"),

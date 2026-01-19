@@ -73,4 +73,10 @@ public interface SalesLeadRepository extends JpaRepository<SalesLead, UUID> {
     @Query("SELECT COUNT(s) FROM SalesLead s WHERE s.organization.id = :orgId " +
             "AND s.emailValidation = 'VALID' AND s.statusChangedAt >= :since")
     long countValidatedSince(@Param("orgId") UUID organizationId, @Param("since") Instant since);
+
+    @Query("SELECT s FROM SalesLead s WHERE s.organization.id = :orgId AND s.phone = :phone")
+    List<SalesLead> findByOrganizationIdAndPhone(@Param("orgId") UUID organizationId, @Param("phone") String phone);
+
+    @Query("SELECT s FROM SalesLead s WHERE s.organization.id = :orgId AND s.email = :email")
+    List<SalesLead> findByOrganizationIdAndEmail(@Param("orgId") UUID organizationId, @Param("email") String email);
 }

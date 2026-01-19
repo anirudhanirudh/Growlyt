@@ -50,4 +50,10 @@ public interface CallQueueRepository extends JpaRepository<CallQueue, UUID> {
     @Query("SELECT CASE WHEN COUNT(q) > 0 THEN true ELSE false END FROM CallQueue q " +
             "WHERE q.salesLead.id = :leadId AND q.status IN ('PENDING', 'IN_PROGRESS')")
     boolean isLeadInActiveQueue(@Param("leadId") UUID salesLeadId);
+
+    Page<CallQueue> findByOrganizationIdAndStatus(UUID organizationId, String status, Pageable pageable);
+
+    @Query("SELECT q FROM CallQueue q WHERE q.organization.id = :orgId " +
+            "AND q.status = 'PENDING' ORDER BY q.priority DESC, q.createdAt ASC")
+    List<CallQueue> findPendingByOrganizationId(@Param("orgId") UUID organizationId);
 }

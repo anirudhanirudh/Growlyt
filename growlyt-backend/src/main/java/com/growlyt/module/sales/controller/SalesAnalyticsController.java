@@ -9,6 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 /**
  * REST Controller for Sales Analytics.
  * Handles dashboard metrics, funnel analysis, and performance reports.
@@ -22,8 +24,9 @@ public class SalesAnalyticsController {
 
     private final SalesAnalyticsService analyticsService;
 
-    private Long getOrgId() {
-        return 1L;
+    private UUID getOrgId() {
+        // TODO: Get from security context
+        return UUID.fromString("00000000-0000-0000-0000-000000000001");
     }
 
     // ==================== Dashboard ====================

@@ -37,7 +37,7 @@ public class SalesLeadMapper {
                 .outreach(mapOutreach(entity))
                 .assignedAgentId(entity.getAssignedAgentId())
                 .assignedUserId(entity.getAssignedUser() != null ? entity.getAssignedUser().getId() : null)
-                .assignedUserName(entity.getAssignedUser() != null ? entity.getAssignedUser().getName() : null)
+                .assignedUserName(entity.getAssignedUser() != null ? entity.getAssignedUser().getFullName() : null)
                 .source(entity.getSource())
                 .sourceDetails(entity.getSourceDetails())
                 .customFields(entity.getCustomFields())

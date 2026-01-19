@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * REST Controller for Sales Meeting management.
@@ -30,8 +31,9 @@ public class SalesMeetingController {
 
     private final SalesMeetingService meetingService;
 
-    private Long getOrgId() {
-        return 1L;
+    private UUID getOrgId() {
+        // TODO: Get from security context
+        return UUID.fromString("00000000-0000-0000-0000-000000000001");
     }
 
     // ==================== Meeting CRUD ====================
@@ -48,7 +50,7 @@ public class SalesMeetingController {
     @PostMapping("/from-call/{callId}")
     @Operation(summary = "Create a meeting booked during a call")
     public ResponseEntity<SalesMeetingResponse> createMeetingFromCall(
-            @PathVariable Long callId,
+            @PathVariable UUID callId,
             @Valid @RequestBody CreateMeetingRequest request) {
         log.info("Creating meeting from call: {}", callId);
         SalesMeetingResponse response = meetingService.createMeetingFromCall(callId, request, getOrgId());
@@ -58,7 +60,7 @@ public class SalesMeetingController {
     @GetMapping("/{id}")
     @Operation(summary = "Get a meeting by ID")
     public ResponseEntity<SalesMeetingResponse> getMeeting(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         SalesMeetingResponse response = meetingService.getMeeting(id, getOrgId());
         return ResponseEntity.ok(response);
     }
@@ -66,7 +68,7 @@ public class SalesMeetingController {
     @GetMapping
     @Operation(summary = "List meetings with filtering")
     public ResponseEntity<Page<SalesMeetingResponse>> listMeetings(
-            @RequestParam(required = false) Long leadId,
+            @RequestParam(required = false) UUID leadId,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) Instant from,
             @RequestParam(required = false) Instant to,
@@ -79,7 +81,7 @@ public class SalesMeetingController {
     @PutMapping("/{id}")
     @Operation(summary = "Update a meeting")
     public ResponseEntity<SalesMeetingResponse> updateMeeting(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @Valid @RequestBody CreateMeetingRequest request) {
         SalesMeetingResponse response = meetingService.updateMeeting(id, request, getOrgId());
         return ResponseEntity.ok(response);
@@ -90,7 +92,7 @@ public class SalesMeetingController {
     @PostMapping("/{id}/reschedule")
     @Operation(summary = "Reschedule a meeting")
     public ResponseEntity<SalesMeetingResponse> rescheduleMeeting(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @Valid @RequestBody RescheduleMeetingRequest request) {
         SalesMeetingResponse response = meetingService.rescheduleMeeting(id, request, getOrgId());
         return ResponseEntity.ok(response);
@@ -99,7 +101,7 @@ public class SalesMeetingController {
     @PostMapping("/{id}/cancel")
     @Operation(summary = "Cancel a meeting")
     public ResponseEntity<SalesMeetingResponse> cancelMeeting(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @Valid @RequestBody(required = false) CancelMeetingRequest request) {
         SalesMeetingResponse response = meetingService.cancelMeeting(id,
                 request != null ? request : new CancelMeetingRequest(), getOrgId());
@@ -109,7 +111,7 @@ public class SalesMeetingController {
     @PostMapping("/{id}/confirm")
     @Operation(summary = "Confirm a meeting")
     public ResponseEntity<SalesMeetingResponse> confirmMeeting(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         SalesMeetingResponse response = meetingService.confirmMeeting(id, getOrgId());
         return ResponseEntity.ok(response);
     }
@@ -117,7 +119,7 @@ public class SalesMeetingController {
     @PostMapping("/{id}/complete")
     @Operation(summary = "Mark a meeting as completed with outcome")
     public ResponseEntity<SalesMeetingResponse> completeMeeting(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestParam(required = false) String outcome,
             @RequestParam(required = false) String notes,
             @RequestParam(required = false) String nextSteps) {
@@ -128,7 +130,7 @@ public class SalesMeetingController {
     @PostMapping("/{id}/no-show")
     @Operation(summary = "Mark a meeting as no-show")
     public ResponseEntity<SalesMeetingResponse> markNoShow(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         SalesMeetingResponse response = meetingService.markNoShow(id, getOrgId());
         return ResponseEntity.ok(response);
     }

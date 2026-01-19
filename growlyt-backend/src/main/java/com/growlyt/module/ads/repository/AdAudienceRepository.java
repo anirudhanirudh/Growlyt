@@ -36,9 +36,17 @@ public interface AdAudienceRepository extends JpaRepository<AdAudience, UUID> {
 
     long countByOrganizationId(UUID organizationId);
 
-    // Methods for sync services
-    @Query("SELECT a FROM AdAudience a WHERE a.organization.id = :orgId AND a.platformAudienceId = :platformId")
+    // Methods for sync services - searches within the platformAudienceIds JSONB map
+    @Query(value = "SELECT * FROM ad_audiences a WHERE a.organization_id = :orgId " +
+           "AND a.platform_audience_ids @> jsonb_build_object(:platform, :platformId)",
+           nativeQuery = true)
     java.util.Optional<AdAudience> findByOrganizationIdAndPlatformAudienceId(
         @Param("orgId") UUID organizationId,
+        @Param("platform") String platform,
         @Param("platformId") String platformAudienceId);
+
+    @Query("SELECT a FROM AdAudience a WHERE a.organization.id = :orgId AND a.name = :name")
+    java.util.Optional<AdAudience> findByOrganizationIdAndName(
+        @Param("orgId") UUID organizationId,
+        @Param("name") String name);
 }
