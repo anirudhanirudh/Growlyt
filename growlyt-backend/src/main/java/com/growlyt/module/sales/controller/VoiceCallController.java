@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * REST Controller for Voice Call management.
@@ -31,8 +32,9 @@ public class VoiceCallController {
 
     private final VoiceCallService callService;
 
-    private Long getOrgId() {
-        return 1L;
+    private UUID getOrgId() {
+        // TODO: Get from security context
+        return UUID.fromString("00000000-0000-0000-0000-000000000001");
     }
 
     // ==================== Call Initiation ====================
@@ -49,7 +51,7 @@ public class VoiceCallController {
     @GetMapping("/{id}")
     @Operation(summary = "Get a call by ID")
     public ResponseEntity<VoiceCallResponse> getCall(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         VoiceCallResponse response = callService.getCall(id, getOrgId());
         return ResponseEntity.ok(response);
     }
@@ -57,8 +59,8 @@ public class VoiceCallController {
     @GetMapping
     @Operation(summary = "List calls with filtering")
     public ResponseEntity<Page<VoiceCallResponse>> listCalls(
-            @RequestParam(required = false) Long leadId,
-            @RequestParam(required = false) Long agentId,
+            @RequestParam(required = false) UUID leadId,
+            @RequestParam(required = false) UUID agentId,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) Instant from,
             @RequestParam(required = false) Instant to,
@@ -73,7 +75,7 @@ public class VoiceCallController {
     @PutMapping("/{id}/status")
     @Operation(summary = "Update call status (used by telephony webhooks)")
     public ResponseEntity<VoiceCallResponse> updateCallStatus(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestParam String status,
             @RequestBody(required = false) Map<String, Object> metadata) {
         VoiceCallResponse response = callService.updateCallStatus(id, status, metadata, getOrgId());
@@ -83,7 +85,7 @@ public class VoiceCallController {
     @PostMapping("/{id}/end")
     @Operation(summary = "End an active call")
     public ResponseEntity<Void> endCall(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @RequestParam(required = false) String outcome,
             @RequestParam(required = false) String outcomeDetails) {
         callService.endCall(id, outcome, outcomeDetails, getOrgId());
@@ -102,7 +104,7 @@ public class VoiceCallController {
     @GetMapping("/{id}/recording")
     @Operation(summary = "Get the recording URL for a call")
     public ResponseEntity<Map<String, String>> getRecording(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         String url = callService.getRecordingUrl(id, getOrgId());
         return ResponseEntity.ok(Map.of("url", url));
     }
@@ -110,7 +112,7 @@ public class VoiceCallController {
     @PostMapping("/{id}/transcribe")
     @Operation(summary = "Transcribe a call recording (async)")
     public ResponseEntity<Void> transcribeCall(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         callService.transcribeCall(id, getOrgId());
         return ResponseEntity.accepted().build();
     }
@@ -118,7 +120,7 @@ public class VoiceCallController {
     @GetMapping("/{id}/transcript")
     @Operation(summary = "Get the transcript for a call")
     public ResponseEntity<CallTranscriptResponse> getTranscript(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         CallTranscriptResponse response = callService.getTranscript(id, getOrgId());
         return ResponseEntity.ok(response);
     }
@@ -128,7 +130,7 @@ public class VoiceCallController {
     @PostMapping("/{id}/analyze")
     @Operation(summary = "Analyze a call for sentiment, key moments, etc. (async)")
     public ResponseEntity<Void> analyzeCall(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         callService.analyzeCall(id, getOrgId());
         return ResponseEntity.accepted().build();
     }
@@ -136,10 +138,10 @@ public class VoiceCallController {
     // ==================== Call Queue ====================
 
     @PostMapping("/queue")
-    @Operation(summary = "Add a lead to the call queue")
-    public ResponseEntity<CallQueueResponse> addToQueue(
+    @Operation(summary = "Add leads to the call queue")
+    public ResponseEntity<List<CallQueueResponse>> addToQueue(
             @Valid @RequestBody AddToQueueRequest request) {
-        CallQueueResponse response = callService.addToQueue(request, getOrgId());
+        List<CallQueueResponse> response = callService.addToQueue(request, getOrgId());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -147,16 +149,15 @@ public class VoiceCallController {
     @Operation(summary = "Get the call queue")
     public ResponseEntity<Page<CallQueueResponse>> getQueue(
             @RequestParam(required = false) String status,
-            @RequestParam(required = false) String priority,
             @PageableDefault(size = 20) Pageable pageable) {
-        Page<CallQueueResponse> response = callService.getQueue(getOrgId(), status, priority, pageable);
+        Page<CallQueueResponse> response = callService.getQueue(getOrgId(), status, pageable);
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/queue/{queueId}")
     @Operation(summary = "Remove a lead from the call queue")
     public ResponseEntity<Void> removeFromQueue(
-            @PathVariable Long queueId) {
+            @PathVariable UUID queueId) {
         callService.removeFromQueue(queueId, getOrgId());
         return ResponseEntity.noContent().build();
     }
@@ -164,7 +165,7 @@ public class VoiceCallController {
     @PostMapping("/queue/process-next")
     @Operation(summary = "Process the next item in the queue")
     public ResponseEntity<CallQueueResponse> processNextInQueue(
-            @RequestParam(required = false) Long agentId) {
+            @RequestParam(required = false) UUID agentId) {
         CallQueueResponse response = callService.processNextInQueue(getOrgId(), agentId);
         if (response == null) {
             return ResponseEntity.noContent().build();

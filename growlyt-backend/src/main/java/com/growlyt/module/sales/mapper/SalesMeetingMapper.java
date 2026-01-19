@@ -20,43 +20,51 @@ public class SalesMeetingMapper {
         return SalesMeetingResponse.builder()
                 .id(entity.getId())
                 .lead(mapLead(entity))
-                .type(entity.getType())
-                .typeDisplayName(entity.getTypeEnum().getDisplayName())
+                .meetingType(entity.getMeetingType())
+                .meetingTypeDisplayName(entity.getMeetingTypeEnum() != null ?
+                        entity.getMeetingTypeEnum().getDisplayName() : null)
                 .title(entity.getTitle())
                 .description(entity.getDescription())
-                .scheduling(SalesMeetingResponse.SchedulingInfo.builder()
-                        .startTime(entity.getStartTime())
-                        .endTime(entity.getEndTime())
-                        .timezone(entity.getTimezone())
+                .timing(SalesMeetingResponse.TimingInfo.builder()
+                        .scheduledAt(entity.getScheduledAt())
                         .durationMinutes(entity.getDurationMinutes())
+                        .timezone(entity.getTimezone())
                         .build())
                 .location(SalesMeetingResponse.LocationInfo.builder()
                         .type(entity.getLocationType())
-                        .address(entity.getLocationAddress())
+                        .address(entity.getAddress())
                         .meetingUrl(entity.getMeetingUrl())
-                        .conferenceProvider(entity.getConferenceProvider())
-                        .conferenceId(entity.getConferenceId())
+                        .phoneNumber(entity.getPhoneNumber())
                         .build())
                 .status(entity.getStatus())
                 .statusDisplayName(entity.getStatusEnum().getDisplayName())
-                .attendees(entity.getAttendees())
+                .confirmedAt(entity.getConfirmedAt())
+                .cancelledAt(entity.getCancelledAt())
+                .cancellationReason(entity.getCancellationReason())
+                .host(SalesMeetingResponse.HostInfo.builder()
+                        .userId(entity.getHostUser() != null ? entity.getHostUser().getId() : null)
+                        .email(entity.getHostEmail())
+                        .build())
+                .attendee(SalesMeetingResponse.AttendeeInfo.builder()
+                        .email(entity.getAttendeeEmail())
+                        .name(entity.getAttendeeName())
+                        .build())
                 .calendar(SalesMeetingResponse.CalendarInfo.builder()
                         .provider(entity.getCalendarProvider())
                         .eventId(entity.getCalendarEventId())
-                        .calendarId(entity.getCalendarId())
                         .build())
-                .reminders(SalesMeetingResponse.ReminderInfo.builder()
-                        .reminderSent(Boolean.TRUE.equals(entity.getReminderSent()))
-                        .reminderSentAt(entity.getReminderSentAt())
-                        .followUpSent(Boolean.TRUE.equals(entity.getFollowUpSent()))
-                        .followUpSentAt(entity.getFollowUpSentAt())
+                .reminders(SalesMeetingResponse.ReminderStatus.builder()
+                        .sent24h(Boolean.TRUE.equals(entity.getReminderSent24h()))
+                        .sent1h(Boolean.TRUE.equals(entity.getReminderSent1h()))
                         .build())
                 .outcome(SalesMeetingResponse.OutcomeInfo.builder()
+                        .attended(entity.getAttended())
                         .notes(entity.getNotes())
                         .outcome(entity.getOutcome())
                         .nextSteps(entity.getNextSteps())
                         .build())
-                .bookedByCallId(entity.getBookedByCallId())
+                .bookedBy(entity.getBookedBy())
+                .sourceCallId(entity.getSourceCall() != null ? entity.getSourceCall().getId() : null)
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();
@@ -68,49 +76,31 @@ public class SalesMeetingMapper {
 
     public SalesMeeting toEntity(CreateMeetingRequest request) {
         SalesMeeting.SalesMeetingBuilder builder = SalesMeeting.builder()
-                .type(request.getType())
+                .meetingType(request.getMeetingType())
                 .title(request.getTitle())
                 .description(request.getDescription())
-                .startTime(request.getStartTime())
-                .endTime(request.getEndTime())
+                .scheduledAt(request.getScheduledAt())
                 .timezone(request.getTimezone())
-                .durationMinutes(request.getDurationMinutes());
-
-        if (request.getLocation() != null) {
-            builder.locationType(request.getLocation().getType())
-                    .locationAddress(request.getLocation().getAddress())
-                    .meetingUrl(request.getLocation().getMeetingUrl())
-                    .conferenceProvider(request.getLocation().getConferenceProvider());
-        }
-
-        if (request.getAttendees() != null) {
-            builder.attendees(request.getAttendees());
-        }
+                .durationMinutes(request.getDurationMinutes())
+                .locationType(request.getLocationType())
+                .address(request.getAddress())
+                .meetingUrl(request.getMeetingUrl())
+                .phoneNumber(request.getPhoneNumber());
 
         return builder.build();
     }
 
     public void updateEntity(SalesMeeting entity, CreateMeetingRequest request) {
-        if (request.getType() != null) entity.setType(request.getType());
+        if (request.getMeetingType() != null) entity.setMeetingType(request.getMeetingType());
         if (request.getTitle() != null) entity.setTitle(request.getTitle());
         if (request.getDescription() != null) entity.setDescription(request.getDescription());
-        if (request.getStartTime() != null) entity.setStartTime(request.getStartTime());
-        if (request.getEndTime() != null) entity.setEndTime(request.getEndTime());
+        if (request.getScheduledAt() != null) entity.setScheduledAt(request.getScheduledAt());
         if (request.getTimezone() != null) entity.setTimezone(request.getTimezone());
         if (request.getDurationMinutes() != null) entity.setDurationMinutes(request.getDurationMinutes());
-
-        if (request.getLocation() != null) {
-            if (request.getLocation().getType() != null)
-                entity.setLocationType(request.getLocation().getType());
-            if (request.getLocation().getAddress() != null)
-                entity.setLocationAddress(request.getLocation().getAddress());
-            if (request.getLocation().getMeetingUrl() != null)
-                entity.setMeetingUrl(request.getLocation().getMeetingUrl());
-            if (request.getLocation().getConferenceProvider() != null)
-                entity.setConferenceProvider(request.getLocation().getConferenceProvider());
-        }
-
-        if (request.getAttendees() != null) entity.setAttendees(request.getAttendees());
+        if (request.getLocationType() != null) entity.setLocationType(request.getLocationType());
+        if (request.getAddress() != null) entity.setAddress(request.getAddress());
+        if (request.getMeetingUrl() != null) entity.setMeetingUrl(request.getMeetingUrl());
+        if (request.getPhoneNumber() != null) entity.setPhoneNumber(request.getPhoneNumber());
     }
 
     private SalesMeetingResponse.LeadSummary mapLead(SalesMeeting entity) {

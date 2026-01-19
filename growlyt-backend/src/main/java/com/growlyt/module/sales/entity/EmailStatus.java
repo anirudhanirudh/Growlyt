@@ -4,9 +4,11 @@ package com.growlyt.module.sales.entity;
  * Status of an email outreach.
  */
 public enum EmailStatus {
+    DRAFT("Draft", "Email is in draft state"),
     QUEUED("Queued", "Email is scheduled to be sent"),
     SENDING("Sending", "Email is currently being sent"),
     SENT("Sent", "Email has been sent"),
+    FAILED("Failed", "Email failed to send"),
     DELIVERED("Delivered", "Email was delivered to recipient"),
     OPENED("Opened", "Email was opened by recipient"),
     CLICKED("Clicked", "Recipient clicked a link in the email"),

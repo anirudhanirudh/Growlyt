@@ -85,9 +85,9 @@ public class VideoPublishingService {
             throw new ValidationException("Access token is required");
         }
 
-        connection.setAccessTokenEncrypted(request.getAccessToken());
+        connection.setAccessToken(request.getAccessToken());
         if (request.getRefreshToken() != null) {
-            connection.setRefreshTokenEncrypted(request.getRefreshToken());
+            connection.setRefreshToken(request.getRefreshToken());
         }
         if (request.getTokenExpiresAt() != null) {
             connection.setTokenExpiresAt(request.getTokenExpiresAt());
@@ -99,14 +99,16 @@ public class VideoPublishingService {
             connection.setChannelName(request.getChannelName());
         }
         if (request.getChannelUrl() != null) {
-            connection.setChannelUrl(request.getChannelUrl());
+            connection.setChannelThumbnailUrl(request.getChannelUrl());
         }
         if (request.getProfileImageUrl() != null) {
-            connection.setProfileImageUrl(request.getProfileImageUrl());
+            // Store as channel thumbnail if no dedicated field
+            if (connection.getChannelThumbnailUrl() == null) {
+                connection.setChannelThumbnailUrl(request.getProfileImageUrl());
+            }
         }
 
         connection.setIsConnected(true);
-        connection.setConnectedAt(Instant.now());
 
         VideoPlatformConnection saved = connectionRepository.save(connection);
         log.info("Connected platform {} for organization {}", request.getPlatform(), organizationId);
@@ -121,8 +123,8 @@ public class VideoPublishingService {
                 .orElseThrow(() -> new ResourceNotFoundException("Connection not found: " + id));
 
         connection.setIsConnected(false);
-        connection.setAccessTokenEncrypted(null);
-        connection.setRefreshTokenEncrypted(null);
+        connection.setAccessToken(null);
+        connection.setRefreshToken(null);
         connection.setTokenExpiresAt(null);
         connectionRepository.save(connection);
 
@@ -136,11 +138,11 @@ public class VideoPublishingService {
                 .orElseThrow(() -> new ResourceNotFoundException("Connection not found: " + id));
 
         // Simulate connection test
-        boolean success = connection.getIsConnected() && connection.getAccessTokenEncrypted() != null;
+        boolean success = connection.getIsConnected() && connection.getAccessToken() != null;
         String message = success ? "Connection is healthy" : "Connection needs to be re-authenticated";
 
         if (success) {
-            connection.setLastSyncedAt(Instant.now());
+            connection.setLastSyncAt(Instant.now());
             connectionRepository.save(connection);
         }
 
@@ -190,7 +192,7 @@ public class VideoPublishingService {
                 .orElseThrow(() -> new ResourceNotFoundException("Project not found: " + request.getProjectId()));
 
         // Check if project has a video ready
-        if (project.getVideoUrl() == null) {
+        if (project.getOutputUrl() == null) {
             throw new ValidationException("Project does not have a generated video yet");
         }
 
@@ -216,7 +218,7 @@ public class VideoPublishingService {
                 .title(request.getTitle())
                 .description(request.getDescription())
                 .tags(request.getTags())
-                .thumbnailUrl(request.getThumbnailUrl() != null ? request.getThumbnailUrl() : project.getThumbnailUrl())
+                .thumbnailUrl(request.getThumbnailUrl() != null ? request.getThumbnailUrl() : project.getOutputThumbnailUrl())
                 .seoTitle(request.getSeoTitle())
                 .seoDescription(request.getSeoDescription())
                 .category(request.getCategory())

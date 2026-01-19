@@ -20,9 +20,14 @@ import java.util.UUID;
 public class CreateMeetingRequest {
 
     @NotNull(message = "Lead ID is required")
-    private UUID salesLeadId;
+    private UUID leadId;
 
+    private UUID salesLeadId;
     private UUID sourceCallId;
+
+    public UUID getLeadId() {
+        return leadId != null ? leadId : salesLeadId;
+    }
 
     @NotBlank(message = "Title is required")
     private String title;

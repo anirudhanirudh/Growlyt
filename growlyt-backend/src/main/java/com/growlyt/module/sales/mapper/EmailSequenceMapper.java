@@ -5,7 +5,9 @@ import com.growlyt.module.sales.dto.EmailSequenceResponse;
 import com.growlyt.module.sales.entity.EmailSequence;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -19,14 +21,10 @@ public class EmailSequenceMapper {
 
         List<EmailSequenceResponse.SequenceStep> steps = entity.getSteps().stream()
                 .map(step -> EmailSequenceResponse.SequenceStep.builder()
-                        .order(getInt(step, "order", 0))
+                        .stepNumber(getInt(step, "stepNumber", 0))
                         .delayDays(getInt(step, "delayDays", 0))
-                        .delayHours(getInt(step, "delayHours", 0))
                         .subject(getString(step, "subject"))
                         .body(getString(step, "body"))
-                        .type(getString(step, "type"))
-                        .conditions(step.containsKey("conditions") ?
-                                (List<String>) step.get("conditions") : null)
                         .build())
                 .collect(Collectors.toList());
 
@@ -34,32 +32,19 @@ public class EmailSequenceMapper {
                 .id(entity.getId())
                 .name(entity.getName())
                 .description(entity.getDescription())
-                .purpose(entity.getPurpose())
+                .sequenceType(entity.getSequenceType())
                 .steps(steps)
                 .settings(EmailSequenceResponse.SequenceSettings.builder()
-                        .sendingWindow(EmailSequenceResponse.SequenceSettings.SendingWindow.builder()
-                                .startHour(entity.getSendingStartHour())
-                                .endHour(entity.getSendingEndHour())
-                                .timezone(entity.getSendingTimezone())
-                                .excludeWeekends(Boolean.TRUE.equals(entity.getExcludeWeekends()))
-                                .build())
-                        .trackOpens(Boolean.TRUE.equals(entity.getTrackOpens()))
-                        .trackClicks(Boolean.TRUE.equals(entity.getTrackClicks()))
-                        .unsubscribeLink(Boolean.TRUE.equals(entity.getUnsubscribeLink()))
-                        .build())
-                .personalization(EmailSequenceResponse.PersonalizationSettings.builder()
-                        .useAiPersonalization(Boolean.TRUE.equals(entity.getUseAiPersonalization()))
-                        .fallbackValues(entity.getFallbackValues())
+                        .sendWindow(entity.getSendWindow())
+                        .timezone(entity.getTimezone())
+                        .stopOnReply(Boolean.TRUE.equals(entity.getStopOnReply()))
+                        .stopOnMeetingBooked(Boolean.TRUE.equals(entity.getStopOnMeetingBooked()))
                         .build())
                 .performance(EmailSequenceResponse.PerformanceMetrics.builder()
-                        .totalSent(entity.getTotalSent())
-                        .totalOpened(entity.getTotalOpened())
-                        .totalClicked(entity.getTotalClicked())
-                        .totalReplied(entity.getTotalReplied())
-                        .totalUnsubscribed(entity.getTotalUnsubscribed())
-                        .openRate(calculateRate(entity.getTotalOpened(), entity.getTotalSent()))
-                        .clickRate(calculateRate(entity.getTotalClicked(), entity.getTotalSent()))
-                        .replyRate(calculateRate(entity.getTotalReplied(), entity.getTotalSent()))
+                        .enrollmentsCount(entity.getEnrollmentsCount())
+                        .emailsSent(entity.getEmailsSent())
+                        .openRate(entity.getOpenRate())
+                        .replyRate(entity.getReplyRate())
                         .build())
                 .isActive(Boolean.TRUE.equals(entity.getIsActive()))
                 .createdAt(entity.getCreatedAt())
@@ -75,24 +60,14 @@ public class EmailSequenceMapper {
         EmailSequence.EmailSequenceBuilder builder = EmailSequence.builder()
                 .name(request.getName())
                 .description(request.getDescription())
-                .purpose(request.getPurpose())
-                .steps(request.getSteps());
+                .sequenceType(request.getSequenceType())
+                .steps(convertStepsToEntityFormat(request.getSteps()));
 
         if (request.getSettings() != null) {
-            if (request.getSettings().getSendingWindow() != null) {
-                builder.sendingStartHour(request.getSettings().getSendingWindow().getStartHour())
-                        .sendingEndHour(request.getSettings().getSendingWindow().getEndHour())
-                        .sendingTimezone(request.getSettings().getSendingWindow().getTimezone())
-                        .excludeWeekends(request.getSettings().getSendingWindow().getExcludeWeekends());
-            }
-            builder.trackOpens(request.getSettings().getTrackOpens())
-                    .trackClicks(request.getSettings().getTrackClicks())
-                    .unsubscribeLink(request.getSettings().getUnsubscribeLink());
-        }
-
-        if (request.getPersonalization() != null) {
-            builder.useAiPersonalization(request.getPersonalization().getUseAiPersonalization())
-                    .fallbackValues(request.getPersonalization().getFallbackValues());
+            builder.sendWindow(request.getSettings().getSendWindow())
+                    .timezone(request.getSettings().getTimezone())
+                    .stopOnReply(request.getSettings().getStopOnReply())
+                    .stopOnMeetingBooked(request.getSettings().getStopOnMeetingBooked());
         }
 
         return builder.build();
@@ -101,55 +76,43 @@ public class EmailSequenceMapper {
     public void updateEntity(EmailSequence entity, CreateEmailSequenceRequest request) {
         if (request.getName() != null) entity.setName(request.getName());
         if (request.getDescription() != null) entity.setDescription(request.getDescription());
-        if (request.getPurpose() != null) entity.setPurpose(request.getPurpose());
-        if (request.getSteps() != null) entity.setSteps(request.getSteps());
+        if (request.getSequenceType() != null) entity.setSequenceType(request.getSequenceType());
+        if (request.getSteps() != null) entity.setSteps(convertStepsToEntityFormat(request.getSteps()));
 
         if (request.getSettings() != null) {
-            if (request.getSettings().getSendingWindow() != null) {
-                if (request.getSettings().getSendingWindow().getStartHour() != null)
-                    entity.setSendingStartHour(request.getSettings().getSendingWindow().getStartHour());
-                if (request.getSettings().getSendingWindow().getEndHour() != null)
-                    entity.setSendingEndHour(request.getSettings().getSendingWindow().getEndHour());
-                if (request.getSettings().getSendingWindow().getTimezone() != null)
-                    entity.setSendingTimezone(request.getSettings().getSendingWindow().getTimezone());
-                if (request.getSettings().getSendingWindow().getExcludeWeekends() != null)
-                    entity.setExcludeWeekends(request.getSettings().getSendingWindow().getExcludeWeekends());
-            }
-            if (request.getSettings().getTrackOpens() != null)
-                entity.setTrackOpens(request.getSettings().getTrackOpens());
-            if (request.getSettings().getTrackClicks() != null)
-                entity.setTrackClicks(request.getSettings().getTrackClicks());
-            if (request.getSettings().getUnsubscribeLink() != null)
-                entity.setUnsubscribeLink(request.getSettings().getUnsubscribeLink());
-        }
-
-        if (request.getPersonalization() != null) {
-            if (request.getPersonalization().getUseAiPersonalization() != null)
-                entity.setUseAiPersonalization(request.getPersonalization().getUseAiPersonalization());
-            if (request.getPersonalization().getFallbackValues() != null)
-                entity.setFallbackValues(request.getPersonalization().getFallbackValues());
+            if (request.getSettings().getSendWindow() != null)
+                entity.setSendWindow(request.getSettings().getSendWindow());
+            if (request.getSettings().getTimezone() != null)
+                entity.setTimezone(request.getSettings().getTimezone());
+            if (request.getSettings().getStopOnReply() != null)
+                entity.setStopOnReply(request.getSettings().getStopOnReply());
+            if (request.getSettings().getStopOnMeetingBooked() != null)
+                entity.setStopOnMeetingBooked(request.getSettings().getStopOnMeetingBooked());
         }
     }
 
-    private String getString(java.util.Map<String, Object> map, String key) {
+    private List<Map<String, Object>> convertStepsToEntityFormat(List<CreateEmailSequenceRequest.SequenceStep> steps) {
+        if (steps == null) return new ArrayList<>();
+        return steps.stream()
+                .map(step -> Map.<String, Object>of(
+                        "stepNumber", step.getStepNumber() != null ? step.getStepNumber() : 0,
+                        "delayDays", step.getDelayDays() != null ? step.getDelayDays() : 0,
+                        "subject", step.getSubject() != null ? step.getSubject() : "",
+                        "body", step.getBody() != null ? step.getBody() : ""
+                ))
+                .collect(Collectors.toList());
+    }
+
+    private String getString(Map<String, Object> map, String key) {
         if (map == null || !map.containsKey(key)) return null;
         Object value = map.get(key);
         return value != null ? value.toString() : null;
     }
 
-    private int getInt(java.util.Map<String, Object> map, String key, int defaultValue) {
+    private int getInt(Map<String, Object> map, String key, int defaultValue) {
         if (map == null || !map.containsKey(key)) return defaultValue;
         Object value = map.get(key);
         if (value instanceof Number) return ((Number) value).intValue();
         return defaultValue;
-    }
-
-    private java.math.BigDecimal calculateRate(Integer numerator, Integer denominator) {
-        if (denominator == null || denominator == 0 || numerator == null) {
-            return java.math.BigDecimal.ZERO;
-        }
-        return java.math.BigDecimal.valueOf(numerator)
-                .divide(java.math.BigDecimal.valueOf(denominator), 4, java.math.RoundingMode.HALF_UP)
-                .multiply(java.math.BigDecimal.valueOf(100));
     }
 }

@@ -115,4 +115,28 @@ public class SalesAnalyticsResponse {
             private BigDecimal conversionRate;
         }
     }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class SummaryMetrics {
+        private long totalLeads;
+        private long totalCalls;
+        private long totalMeetings;
+        private BigDecimal revenue;
+        private BigDecimal conversionRate;
+        private BigDecimal avgDealSize;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class DataPoint {
+        private LocalDate date;
+        private long value;
+        private BigDecimal rate;
+        private String label;
+    }
 }

@@ -476,12 +476,12 @@ export default function LeadIntelligencePage() {
                     className="pl-9"
                   />
                 </div>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <Select value={statusFilter || 'ALL'} onValueChange={(value) => setStatusFilter(value === 'ALL' ? '' : value)}>
                   <SelectTrigger className="w-[140px]">
                     <SelectValue placeholder="Status" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Status</SelectItem>
+                    <SelectItem value="ALL">All Status</SelectItem>
                     <SelectItem value="NEW">New</SelectItem>
                     <SelectItem value="CONTACTED">Contacted</SelectItem>
                     <SelectItem value="QUALIFIED">Qualified</SelectItem>
@@ -491,12 +491,12 @@ export default function LeadIntelligencePage() {
                     <SelectItem value="LOST">Lost</SelectItem>
                   </SelectContent>
                 </Select>
-                <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                <Select value={priorityFilter || 'ALL'} onValueChange={(value) => setPriorityFilter(value === 'ALL' ? '' : value)}>
                   <SelectTrigger className="w-[120px]">
                     <SelectValue placeholder="Priority" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Priority</SelectItem>
+                    <SelectItem value="ALL">All Priority</SelectItem>
                     <SelectItem value="HOT">Hot</SelectItem>
                     <SelectItem value="WARM">Warm</SelectItem>
                     <SelectItem value="COLD">Cold</SelectItem>

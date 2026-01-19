@@ -10,7 +10,8 @@ public enum AdFormat {
     CAROUSEL("Carousel Ad"),
     SINGLE_IMAGE("Single Image Ad"),
     STORY("Story Ad"),
-    RESPONSIVE("Responsive Ad");
+    RESPONSIVE("Responsive Ad"),
+    NATIVE("Native Ad");
 
     private final String displayName;
 

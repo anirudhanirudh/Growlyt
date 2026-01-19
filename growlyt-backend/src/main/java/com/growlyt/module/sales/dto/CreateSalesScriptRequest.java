@@ -1,7 +1,6 @@
 package com.growlyt.module.sales.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,21 +24,28 @@ public class CreateSalesScriptRequest {
     private String description;
 
     @NotBlank(message = "Script type is required")
-    private String scriptType;
+    private String type;
 
-    @NotEmpty(message = "At least one opening line is required")
-    private List<OpeningLine> openingLines;
+    private String industry;
+    private String targetPersona;
 
-    private List<String> discoveryQuestions;
-    private List<ValueProposition> valuePropositions;
-    private Map<String, List<String>> objectionHandlers;
-    private List<String> closingLines;
-    private String voicemailScript;
-
-    private List<String> personalizationFields;
-    private Map<String, Object> industryVariants;
+    private ScriptContent content;
+    private Map<String, String> variables;
 
     private boolean isDefault;
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ScriptContent {
+        private List<String> openingLines;
+        private List<String> discoveryQuestions;
+        private List<String> valuePropositions;
+        private Map<String, List<String>> objectionHandlers;
+        private List<String> closingLines;
+        private String voicemailScript;
+    }
 
     @Data
     @Builder

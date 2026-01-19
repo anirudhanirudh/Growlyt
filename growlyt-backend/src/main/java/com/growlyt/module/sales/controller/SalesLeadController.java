@@ -3,7 +3,6 @@ package com.growlyt.module.sales.controller;
 import com.growlyt.module.sales.dto.*;
 import com.growlyt.module.sales.service.SalesLeadService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * REST Controller for Sales Lead management.
@@ -30,13 +30,9 @@ public class SalesLeadController {
 
     private final SalesLeadService leadService;
 
-    // Temporary: Get org ID from request (in production, from auth context)
-    private Long getOrgId() {
-        return 1L;
-    }
-
-    private Long getUserId() {
-        return 1L;
+    private UUID getOrgId() {
+        // TODO: Get from security context
+        return UUID.fromString("00000000-0000-0000-0000-000000000001");
     }
 
     // ==================== CRUD Operations ====================
@@ -53,7 +49,7 @@ public class SalesLeadController {
     @GetMapping("/{id}")
     @Operation(summary = "Get a sales lead by ID")
     public ResponseEntity<SalesLeadResponse> getLead(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         SalesLeadResponse response = leadService.getLead(id, getOrgId());
         return ResponseEntity.ok(response);
     }
@@ -63,17 +59,17 @@ public class SalesLeadController {
     public ResponseEntity<Page<SalesLeadResponse>> listLeads(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String priority,
-            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String emailValidation,
             @PageableDefault(size = 20) Pageable pageable) {
         Page<SalesLeadResponse> response = leadService.listLeads(
-                getOrgId(), status, priority, search, pageable);
+                getOrgId(), status, priority, emailValidation, pageable);
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Update a sales lead")
     public ResponseEntity<SalesLeadResponse> updateLead(
-            @PathVariable Long id,
+            @PathVariable UUID id,
             @Valid @RequestBody CreateSalesLeadRequest request) {
         SalesLeadResponse response = leadService.updateLead(id, request, getOrgId());
         return ResponseEntity.ok(response);
@@ -82,7 +78,7 @@ public class SalesLeadController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete a sales lead")
     public ResponseEntity<Void> deleteLead(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         leadService.deleteLead(id, getOrgId());
         return ResponseEntity.noContent().build();
     }
@@ -90,11 +86,19 @@ public class SalesLeadController {
     // ==================== Import Operations ====================
 
     @PostMapping("/import")
-    @Operation(summary = "Import multiple leads from various sources")
+    @Operation(summary = "Import leads from file")
     public ResponseEntity<ImportLeadsResponse> importLeads(
             @Valid @RequestBody ImportLeadsRequest request) {
-        log.info("Importing {} leads from {}", request.getLeads().size(), request.getSource());
-        ImportLeadsResponse response = leadService.importLeads(request, getOrgId(), getUserId());
+        log.info("Starting lead import from: {}", request.getSource());
+        ImportLeadsResponse response = leadService.importLeads(request, getOrgId());
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/import/{importId}")
+    @Operation(summary = "Get import status")
+    public ResponseEntity<ImportLeadsResponse> getImportStatus(
+            @PathVariable UUID importId) {
+        ImportLeadsResponse response = leadService.getImportStatus(importId, getOrgId());
         return ResponseEntity.ok(response);
     }
 
@@ -103,7 +107,7 @@ public class SalesLeadController {
     @PostMapping("/{id}/validate")
     @Operation(summary = "Validate lead contact information (email and phone)")
     public ResponseEntity<ValidateLeadResponse> validateLead(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         ValidateLeadResponse response = leadService.validateLead(id, getOrgId());
         return ResponseEntity.ok(response);
     }
@@ -120,7 +124,7 @@ public class SalesLeadController {
     @PostMapping("/{id}/enrich")
     @Operation(summary = "Enrich lead with additional data (company info, social profiles)")
     public ResponseEntity<EnrichLeadResponse> enrichLead(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         EnrichLeadResponse response = leadService.enrichLead(id, getOrgId());
         return ResponseEntity.ok(response);
     }
@@ -137,7 +141,7 @@ public class SalesLeadController {
     @PostMapping("/{id}/score")
     @Operation(summary = "Score and prioritize a lead")
     public ResponseEntity<SalesLeadResponse> scoreLead(
-            @PathVariable Long id) {
+            @PathVariable UUID id) {
         SalesLeadResponse response = leadService.scoreLead(id, getOrgId());
         return ResponseEntity.ok(response);
     }

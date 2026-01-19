@@ -23,21 +23,14 @@ public class CallQueueMapper {
                 .agent(mapAgent(entity))
                 .script(mapScript(entity))
                 .priority(entity.getPriority())
-                .priorityDisplayName(entity.getPriorityEnum() != null ?
-                        entity.getPriorityEnum().getDisplayName() : null)
+                .scheduledAt(entity.getScheduledAt())
+                .maxAttempts(entity.getMaxAttempts())
+                .attemptNumber(entity.getAttemptNumber())
                 .status(entity.getStatus())
                 .statusDisplayName(entity.getStatusEnum().getDisplayName())
-                .scheduling(CallQueueResponse.SchedulingInfo.builder()
-                        .scheduledAt(entity.getScheduledAt())
-                        .startedAt(entity.getStartedAt())
-                        .completedAt(entity.getCompletedAt())
-                        .retryCount(entity.getRetryCount())
-                        .maxRetries(entity.getMaxRetries())
-                        .nextRetryAt(entity.getNextRetryAt())
-                        .build())
-                .context(entity.getCallContext())
-                .resultCallId(entity.getResultCallId())
-                .failureReason(entity.getFailureReason())
+                .lastAttemptAt(entity.getLastAttemptAt())
+                .nextAttemptAt(entity.getNextAttemptAt())
+                .resultCallId(entity.getResultCall() != null ? entity.getResultCall().getId() : null)
                 .createdAt(entity.getCreatedAt())
                 .build();
     }
@@ -50,8 +43,7 @@ public class CallQueueMapper {
         return CallQueue.builder()
                 .priority(request.getPriority())
                 .scheduledAt(request.getScheduledAt())
-                .maxRetries(request.getMaxRetries() != null ? request.getMaxRetries() : 3)
-                .callContext(request.getContext())
+                .maxAttempts(request.getMaxAttempts() != null ? request.getMaxAttempts() : 3)
                 .build();
     }
 
@@ -63,7 +55,9 @@ public class CallQueueMapper {
                 .name(entity.getSalesLead().getFullName())
                 .company(entity.getSalesLead().getCompany())
                 .phone(entity.getSalesLead().getPhone())
-                .priority(entity.getSalesLead().getPriority())
+                .score(entity.getSalesLead().getTotalScore())
+                .priority(entity.getSalesLead().getPriority() != null ?
+                        entity.getSalesLead().getPriority().toString() : null)
                 .build();
     }
 
@@ -82,6 +76,7 @@ public class CallQueueMapper {
         return CallQueueResponse.ScriptSummary.builder()
                 .id(entity.getScript().getId())
                 .name(entity.getScript().getName())
+                .type(entity.getScript().getScriptType())
                 .build();
     }
 }

@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.List;
 
 /**
  * Response DTO for compliance check.
@@ -17,47 +18,42 @@ import java.time.Instant;
 public class ComplianceCheckResponse {
     private String phone;
     private String email;
-    private DncStatus dncStatus;
-    private TcpaStatus tcpaStatus;
-    private TimeRestrictions restrictions;
+    private PhoneStatus phoneStatus;
+    private EmailStatus emailStatus;
+    private AllowedActions allowed;
 
     @Data
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class DncStatus {
-        private boolean isOnInternalDnc;
-        private boolean isOnNationalDnc;
-        private boolean isOnStateDnc;
-        private boolean canContact;
+    public static class PhoneStatus {
+        private boolean onDnc;
+        private Instant dncAddedAt;
+        private String dncSource;
+        private Boolean callConsent;
+        private Boolean smsConsent;
+        private Boolean tcpaConsent;
     }
 
     @Data
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class TcpaStatus {
-        private boolean hasConsent;
-        private Instant consentDate;
-        private String consentSource;
+    public static class EmailStatus {
+        private boolean onDnc;
+        private Instant dncAddedAt;
+        private String dncSource;
+        private Boolean emailConsent;
     }
 
     @Data
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class TimeRestrictions {
-        private String timezone;
-        private CallableHours callableHours;
-        private boolean currentlyCallable;
-
-        @Data
-        @Builder
-        @NoArgsConstructor
-        @AllArgsConstructor
-        public static class CallableHours {
-            private String start;
-            private String end;
-        }
+    public static class AllowedActions {
+        private boolean canCall;
+        private boolean canEmail;
+        private boolean canSms;
+        private List<String> restrictions;
     }
 }

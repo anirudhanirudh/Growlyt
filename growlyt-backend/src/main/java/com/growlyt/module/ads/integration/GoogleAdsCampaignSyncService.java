@@ -547,10 +547,20 @@ public class GoogleAdsCampaignSyncService {
 
         // Handle headlines and descriptions
         if (googleAd.get("headlines") != null) {
-            ad.setHeadlines(googleAd.get("headlines").toString());
+            Object headlines = googleAd.get("headlines");
+            if (headlines instanceof List) {
+                ad.setHeadlines((List<String>) headlines);
+            } else {
+                ad.setHeadlines(List.of(headlines.toString()));
+            }
         }
         if (googleAd.get("descriptions") != null) {
-            ad.setDescriptions(googleAd.get("descriptions").toString());
+            Object descriptions = googleAd.get("descriptions");
+            if (descriptions instanceof List) {
+                ad.setDescriptions((List<String>) descriptions);
+            } else {
+                ad.setDescriptions(List.of(descriptions.toString()));
+            }
         }
 
         List<String> finalUrls = (List<String>) googleAd.get("finalUrls");

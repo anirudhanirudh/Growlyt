@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -21,10 +22,11 @@ public class EmailOutreachMapper {
                 .id(entity.getId())
                 .leadId(entity.getSalesLead() != null ? entity.getSalesLead().getId() : null)
                 .leadName(entity.getSalesLead() != null ? entity.getSalesLead().getFullName() : null)
-                .sequenceId(entity.getSequenceId())
-                .sequenceStep(entity.getSequenceStep())
+                .sequenceId(entity.getSequence() != null ? entity.getSequence().getId() : null)
+                .sequenceStep(entity.getStepNumber())
                 .subject(entity.getSubject())
-                .body(entity.getBody())
+                .bodyHtml(entity.getBodyHtml())
+                .bodyText(entity.getBodyText())
                 .status(entity.getStatus())
                 .statusDisplayName(entity.getStatusEnum().getDisplayName())
                 .tracking(EmailOutreachResponse.TrackingInfo.builder()
@@ -33,14 +35,12 @@ public class EmailOutreachMapper {
                         .clickedAt(entity.getClickedAt())
                         .clickCount(entity.getClickCount())
                         .repliedAt(entity.getRepliedAt())
-                        .bouncedAt(entity.getBouncedAt())
-                        .bounceType(entity.getBounceType())
-                        .unsubscribedAt(entity.getUnsubscribedAt())
+                        .replySentiment(entity.getReplySentiment())
                         .build())
                 .personalization(entity.getPersonalizationData())
-                .aiGenerated(Boolean.TRUE.equals(entity.getAiGenerated()))
                 .scheduledAt(entity.getScheduledAt())
                 .sentAt(entity.getSentAt())
+                .deliveredAt(entity.getDeliveredAt())
                 .createdAt(entity.getCreatedAt())
                 .build();
     }
@@ -49,12 +49,13 @@ public class EmailOutreachMapper {
         return entities.stream().map(this::toResponse).collect(Collectors.toList());
     }
 
-    public EmailOutreach toEntity(SendEmailRequest request, Long leadId) {
+    public EmailOutreach toEntity(SendEmailRequest request) {
         return EmailOutreach.builder()
                 .subject(request.getSubject())
-                .body(request.getBody())
-                .sequenceId(request.getSequenceId())
-                .sequenceStep(request.getSequenceStep())
+                .bodyHtml(request.getBodyHtml())
+                .bodyText(request.getBodyText())
+                .fromEmail(request.getFromEmail())
+                .fromName(request.getFromName())
                 .personalizationData(request.getPersonalizationData())
                 .scheduledAt(request.getScheduledAt())
                 .build();
@@ -68,20 +69,21 @@ public class EmailOutreachMapper {
     @lombok.NoArgsConstructor
     @lombok.AllArgsConstructor
     public static class EmailOutreachResponse {
-        private Long id;
-        private Long leadId;
+        private UUID id;
+        private UUID leadId;
         private String leadName;
-        private Long sequenceId;
+        private UUID sequenceId;
         private Integer sequenceStep;
         private String subject;
-        private String body;
+        private String bodyHtml;
+        private String bodyText;
         private String status;
         private String statusDisplayName;
         private TrackingInfo tracking;
         private Map<String, Object> personalization;
-        private Boolean aiGenerated;
         private java.time.Instant scheduledAt;
         private java.time.Instant sentAt;
+        private java.time.Instant deliveredAt;
         private java.time.Instant createdAt;
 
         @lombok.Data
@@ -94,9 +96,7 @@ public class EmailOutreachMapper {
             private java.time.Instant clickedAt;
             private Integer clickCount;
             private java.time.Instant repliedAt;
-            private java.time.Instant bouncedAt;
-            private String bounceType;
-            private java.time.Instant unsubscribedAt;
+            private String replySentiment;
         }
     }
 }

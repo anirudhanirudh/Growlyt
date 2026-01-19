@@ -246,7 +246,7 @@ public class LipSyncService {
             issues.add("Recommended formats: JPG, JPEG, PNG");
         }
 
-        PhotoAnalysisResponse.PhotoRequirements requirements = PhotoAnalysisResponse.PhotoRequirements.builder()
+        PhotoAnalysisResponse.PhotoRequirements photoRequirements = PhotoAnalysisResponse.PhotoRequirements.builder()
                 .minWidth(512)
                 .minHeight(512)
                 .maxFileSize("10MB")
@@ -265,7 +265,7 @@ public class LipSyncService {
                 .faceCount(1)
                 .issues(issues)
                 .qualityScore(suitable ? 85 : 0)
-                .requirements(requirements)
+                .photoRequirements(photoRequirements)
                 .recommendations(issues.isEmpty() ?
                         List.of("Photo looks good for lip-sync generation") :
                         issues)
