@@ -57,10 +57,16 @@ class CompetitorServiceTest {
     private CompetitorAlertHistoryRepository alertHistoryRepository;
 
     @Mock
+    private CompetitorCrawlJobRepository crawlJobRepository;
+
+    @Mock
     private OrganizationRepository organizationRepository;
 
     @Mock
     private ClearbitClient clearbitClient;
+
+    @Mock
+    private org.springframework.context.ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private CompetitorService competitorService;

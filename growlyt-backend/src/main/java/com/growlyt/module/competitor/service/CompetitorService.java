@@ -6,12 +6,14 @@ import com.growlyt.module.competitor.client.ClearbitClient;
 import com.growlyt.module.competitor.dto.*;
 import com.growlyt.module.competitor.entity.*;
 import com.growlyt.module.competitor.repository.*;
+import com.growlyt.module.competitor.event.CompetitorCreatedEvent;
 import com.growlyt.module.organization.entity.Organization;
 import com.growlyt.module.organization.entity.SubscriptionTier;
 import com.growlyt.module.organization.repository.OrganizationRepository;
 import com.growlyt.module.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -37,8 +39,10 @@ public class CompetitorService {
     private final ContentGapRepository contentGapRepository;
     private final StrategyRecommendationRepository recommendationRepository;
     private final CompetitorAlertHistoryRepository alertHistoryRepository;
+    private final CompetitorCrawlJobRepository crawlJobRepository;
     private final OrganizationRepository organizationRepository;
     private final ClearbitClient clearbitClient;
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * Get competitor limit based on subscription tier.
@@ -136,11 +140,18 @@ public class CompetitorService {
         competitor = competitorRepository.save(competitor);
         log.info("Created competitor: {} for organization: {}", competitor.getDomain(), organizationId);
 
+        // Publish event to trigger crawl AFTER transaction commits
+        eventPublisher.publishEvent(new CompetitorCreatedEvent(
+                competitor.getId(),
+                organizationId,
+                competitor.getDomain()
+        ));
+
         return CompetitorResponse.fromEntity(competitor);
     }
 
     /**
-     * Get a competitor by ID.
+     * Get a competitor by ID with crawl status.
      */
     @Transactional(readOnly = true)
     public CompetitorResponse getCompetitor(UUID organizationId, UUID competitorId) {
@@ -151,11 +162,15 @@ public class CompetitorService {
         CompetitorMetrics metrics = metricsRepository.findFirstByCompetitorIdOrderBySnapshotDateDesc(competitorId)
                 .orElse(null);
 
-        return CompetitorResponse.fromEntity(competitor, metrics);
+        // Fetch latest crawl job for status
+        CompetitorCrawlJob crawlJob = crawlJobRepository.findFirstByCompetitorIdOrderByCreatedAtDesc(competitorId)
+                .orElse(null);
+
+        return CompetitorResponse.fromEntity(competitor, metrics, crawlJob);
     }
 
     /**
-     * Get all competitors for an organization.
+     * Get all competitors for an organization with crawl status.
      */
     @Transactional(readOnly = true)
     public Page<CompetitorResponse> getCompetitors(UUID organizationId, Pageable pageable) {
@@ -165,12 +180,14 @@ public class CompetitorService {
         return competitors.map(competitor -> {
             CompetitorMetrics metrics = metricsRepository.findFirstByCompetitorIdOrderBySnapshotDateDesc(competitor.getId())
                     .orElse(null);
-            return CompetitorResponse.fromEntity(competitor, metrics);
+            CompetitorCrawlJob crawlJob = crawlJobRepository.findFirstByCompetitorIdOrderByCreatedAtDesc(competitor.getId())
+                    .orElse(null);
+            return CompetitorResponse.fromEntity(competitor, metrics, crawlJob);
         });
     }
 
     /**
-     * Get active competitors for an organization.
+     * Get active competitors for an organization with crawl status.
      */
     @Transactional(readOnly = true)
     public List<CompetitorResponse> getActiveCompetitors(UUID organizationId) {
@@ -180,7 +197,9 @@ public class CompetitorService {
                 .map(competitor -> {
                     CompetitorMetrics metrics = metricsRepository.findFirstByCompetitorIdOrderBySnapshotDateDesc(competitor.getId())
                             .orElse(null);
-                    return CompetitorResponse.fromEntity(competitor, metrics);
+                    CompetitorCrawlJob crawlJob = crawlJobRepository.findFirstByCompetitorIdOrderByCreatedAtDesc(competitor.getId())
+                            .orElse(null);
+                    return CompetitorResponse.fromEntity(competitor, metrics, crawlJob);
                 })
                 .collect(Collectors.toList());
     }
@@ -334,7 +353,7 @@ public class CompetitorService {
     }
 
     /**
-     * List competitors with filtering.
+     * List competitors with filtering including crawl status.
      */
     @Transactional(readOnly = true)
     public Page<CompetitorResponse> listCompetitors(
@@ -354,7 +373,9 @@ public class CompetitorService {
         return competitors.map(competitor -> {
             CompetitorMetrics metrics = metricsRepository.findFirstByCompetitorIdOrderBySnapshotDateDesc(competitor.getId())
                     .orElse(null);
-            return CompetitorResponse.fromEntity(competitor, metrics);
+            CompetitorCrawlJob crawlJob = crawlJobRepository.findFirstByCompetitorIdOrderByCreatedAtDesc(competitor.getId())
+                    .orElse(null);
+            return CompetitorResponse.fromEntity(competitor, metrics, crawlJob);
         });
     }
 

@@ -272,10 +272,7 @@ public class MarketPositionService {
             CompetitorMetrics metrics = metricsRepository.findFirstByCompetitorIdOrderBySnapshotDateDesc(competitor.getId())
                     .orElse(null);
 
-            if (metrics == null) {
-                continue;
-            }
-
+            // Create comparison with available data (use defaults for missing metrics)
             CompetitorComparisonSnapshot snapshot = CompetitorComparisonSnapshot.builder()
                     .organization(org)
                     .competitor(competitor)
@@ -286,19 +283,74 @@ public class MarketPositionService {
                     .ourDomainAuthority(ourAuthority)
                     .ourContentCount(ourContentCount)
                     .ourBacklinks(ourBacklinks)
-                    .theirTraffic(metrics.getEstimatedMonthlyTraffic())
-                    .theirKeywords(metrics.getTotalKeywords())
-                    .theirTop10Keywords(metrics.getTop10Keywords())
-                    .theirDomainAuthority(metrics.getDomainAuthority())
-                    .theirContentCount(metrics.getContentCount())
-                    .theirBacklinks(metrics.getTotalBacklinks())
+                    .theirTraffic(metrics != null ? metrics.getEstimatedMonthlyTraffic() : 0L)
+                    .theirKeywords(metrics != null ? metrics.getTotalKeywords() : 0)
+                    .theirTop10Keywords(metrics != null ? metrics.getTop10Keywords() : 0)
+                    .theirDomainAuthority(metrics != null ? metrics.getDomainAuthority() : 0)
+                    .theirContentCount(metrics != null ? metrics.getContentCount() : 0)
+                    .theirBacklinks(metrics != null ? metrics.getTotalBacklinks() : 0L)
                     .build();
 
             snapshot.calculateDifferences();
             comparisonRepository.save(snapshot);
+            log.debug("Created comparison snapshot for competitor: {}", competitor.getDomain());
         }
 
         log.info("Calculated competitor comparisons for organization: {}", organizationId);
+    }
+
+    /**
+     * Calculate comparison for a single competitor (can be called immediately after crawl).
+     */
+    @Transactional
+    public CompetitorComparisonSnapshot calculateSingleCompetitorComparison(UUID competitorId) {
+        Competitor competitor = competitorRepository.findById(competitorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Competitor", competitorId));
+
+        Organization org = competitor.getOrganization();
+        LocalDate today = LocalDate.now();
+
+        // Check if already calculated today
+        Optional<CompetitorComparisonSnapshot> existing = comparisonRepository
+                .findByOrganizationIdAndCompetitorIdAndSnapshotDate(org.getId(), competitorId, today);
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+
+        // Our metrics (placeholder)
+        long ourTraffic = 50000;
+        int ourKeywords = 500;
+        int ourTop10Keywords = 50;
+        int ourAuthority = 45;
+        int ourContentCount = 100;
+        long ourBacklinks = 10000;
+
+        CompetitorMetrics metrics = metricsRepository.findFirstByCompetitorIdOrderBySnapshotDateDesc(competitorId)
+                .orElse(null);
+
+        CompetitorComparisonSnapshot snapshot = CompetitorComparisonSnapshot.builder()
+                .organization(org)
+                .competitor(competitor)
+                .snapshotDate(today)
+                .ourTraffic(ourTraffic)
+                .ourKeywords(ourKeywords)
+                .ourTop10Keywords(ourTop10Keywords)
+                .ourDomainAuthority(ourAuthority)
+                .ourContentCount(ourContentCount)
+                .ourBacklinks(ourBacklinks)
+                .theirTraffic(metrics != null ? metrics.getEstimatedMonthlyTraffic() : 0L)
+                .theirKeywords(metrics != null ? metrics.getTotalKeywords() : 0)
+                .theirTop10Keywords(metrics != null ? metrics.getTop10Keywords() : 0)
+                .theirDomainAuthority(metrics != null ? metrics.getDomainAuthority() : 0)
+                .theirContentCount(metrics != null ? metrics.getContentCount() : 0)
+                .theirBacklinks(metrics != null ? metrics.getTotalBacklinks() : 0L)
+                .build();
+
+        snapshot.calculateDifferences();
+        snapshot = comparisonRepository.save(snapshot);
+
+        log.info("Created single comparison snapshot for competitor: {}", competitor.getDomain());
+        return snapshot;
     }
 
     // Helper class for sorting

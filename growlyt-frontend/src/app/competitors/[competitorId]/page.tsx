@@ -103,11 +103,15 @@ export default function CompetitorProfilePage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [keywordSearch, setKeywordSearch] = useState('');
   const [contentTypeFilter, setContentTypeFilter] = useState<CompetitorContentType | 'all'>('all');
+  const [contentPage, setContentPage] = useState(0);
+  const [contentPageSize] = useState(50); // Show more items per page
 
   const { data: competitor, isLoading: competitorLoading } = useCompetitor(competitorId);
   const { data: metrics, isLoading: metricsLoading } = useCompetitorMetrics(competitorId);
   const { data: content, isLoading: contentLoading } = useCompetitorContent(competitorId, {
     contentType: contentTypeFilter === 'all' ? undefined : contentTypeFilter,
+    page: contentPage,
+    size: contentPageSize,
   });
   const { data: keywords, isLoading: keywordsLoading } = useCompetitorKeywords(competitorId, {
     search: keywordSearch || undefined,
@@ -572,7 +576,10 @@ export default function CompetitorProfilePage() {
                 </div>
                 <Select
                   value={contentTypeFilter}
-                  onValueChange={(v) => setContentTypeFilter(v as CompetitorContentType | 'all')}
+                  onValueChange={(v) => {
+                    setContentTypeFilter(v as CompetitorContentType | 'all');
+                    setContentPage(0); // Reset to first page when filter changes
+                  }}
                 >
                   <SelectTrigger className="w-[150px]">
                     <Filter className="h-4 w-4 mr-2" />
@@ -675,6 +682,33 @@ export default function CompetitorProfilePage() {
                   </TableBody>
                 </Table>
               </div>
+              {/* Pagination Controls */}
+              {content && content.totalElements > 0 && (
+                <div className="flex items-center justify-between mt-4">
+                  <p className="text-sm text-muted-foreground">
+                    Showing {content.content?.length ?? 0} of {content.totalElements} items
+                    {content.totalPages > 1 && ` (Page ${contentPage + 1} of ${content.totalPages})`}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setContentPage(p => Math.max(0, p - 1))}
+                      disabled={contentPage === 0 || contentLoading}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setContentPage(p => p + 1)}
+                      disabled={content.last || contentLoading}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

@@ -17,6 +17,23 @@ export type RecommendationStatus = 'PENDING' | 'ACCEPTED' | 'DISMISSED' | 'IN_PR
 export type ImpactLevel = 'LOW' | 'MEDIUM' | 'HIGH';
 export type OvertakePlanStatus = 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'COMPLETED' | 'ABANDONED';
 export type CompetitorContentType = 'BLOG' | 'LANDING_PAGE' | 'PRODUCT' | 'CATEGORY' | 'DOCUMENTATION' | 'RESOURCE' | 'OTHER';
+export type CrawlJobStatus = 'PENDING' | 'DISCOVERING' | 'CRAWLING' | 'ANALYZING' | 'COMPLETED' | 'FAILED' | 'CANCELLED' | 'NEVER_CRAWLED';
+
+// ============================================
+// Crawl Status Types
+// ============================================
+
+export interface CrawlStatusInfo {
+  status: CrawlJobStatus;
+  statusMessage: string;
+  urlsDiscovered?: number;
+  urlsCrawled?: number;
+  progressPercent?: number;
+  isInProgress: boolean;
+  startedAt?: string;
+  completedAt?: string;
+  errorMessage?: string;
+}
 
 // ============================================
 // Core Competitor Types
@@ -36,7 +53,11 @@ export interface Competitor {
   nextAnalysisAt?: string;
   createdAt: string;
   updatedAt: string;
+  // NOTE: Backend returns 'metrics', keep 'metricsSummary' for backward compat with other components
   metricsSummary?: CompetitorMetricsSummary;
+  // Backend returns 'metrics' field - this is the actual field name
+  metrics?: CompetitorMetricsSummary;
+  crawlStatus?: CrawlStatusInfo;
 }
 
 export interface CompetitorMetricsSummary {

@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -28,6 +29,7 @@ import java.util.UUID;
 /**
  * REST controller for competitor intelligence operations.
  */
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/organizations/{organizationId}/competitors")
 @RequiredArgsConstructor
@@ -497,6 +499,18 @@ public class CompetitorController {
 
         CompetitorComparisonResponse comparison = marketPositionService.getCompetitorComparison(
                 organizationId, competitorId);
+
+        // If no comparison exists, create one on-the-fly
+        if (comparison == null) {
+            try {
+                var snapshot = marketPositionService.calculateSingleCompetitorComparison(competitorId);
+                comparison = marketPositionService.getCompetitorComparison(organizationId, competitorId);
+            } catch (Exception e) {
+                // Log but don't fail - return empty comparison data
+                log.warn("Failed to create comparison for competitor {}: {}", competitorId, e.getMessage());
+            }
+        }
+
         if (comparison == null) {
             return ResponseEntity.notFound().build();
         }
