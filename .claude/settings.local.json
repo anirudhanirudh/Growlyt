@@ -34,7 +34,8 @@
       "Bash(xargs ls:*)",
       "Bash(git -C /Users/anirudhnandakumar/0Ayphen/Growlyt log --oneline -20)",
       "Bash(npx tsc:*)",
-      "Bash(npm run lint:*)"
+      "Bash(npm run lint:*)",
+      "Bash(grep:*)"
     ]
   }
 }

@@ -23,6 +23,10 @@ import {
   Zap,
   AlertCircle,
   Rocket,
+  Loader2,
+  CheckCircle2,
+  XCircle,
+  Clock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -49,16 +53,13 @@ import { Progress } from '@/components/ui/progress';
 import {
   useArchiveCompetitor,
   useAnalyzeAllCompetitors,
+  useCompetitors,
+  useCompetitorDashboard,
+  useCompetitorLimits,
+  useTopContentOpportunities,
+  useHighImpactRecommendations,
+  useUnreadAlertCount,
 } from '@/hooks/useCompetitor';
-import {
-  useCompetitorsWithSeedData,
-  useCompetitorDashboardWithSeedData,
-  useCompetitorLimitsWithSeedData,
-  useTopContentOpportunitiesWithSeedData,
-  useHighImpactRecommendationsWithSeedData,
-  useUnreadAlertCountWithSeedData,
-} from '@/hooks/useCompetitorWithSeedData';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useCompetitorStore } from '@/stores/competitorStore';
 import { AddCompetitorModal } from '@/components/competitor/AddCompetitorModal';
 import { ContentGapsTable } from '@/components/competitor/ContentGapsTable';
@@ -88,27 +89,17 @@ export default function CompetitorsPage() {
     setActiveTab,
   } = useCompetitorStore();
 
-  // Queries with seed data fallback
-  const { data: competitorsResult, isLoading: competitorsLoading } = useCompetitorsWithSeedData({
+  // Queries
+  const { data: competitors, isLoading: competitorsLoading } = useCompetitors({
     status: statusFilter === 'all' ? undefined : statusFilter,
     search: searchQuery || undefined,
   });
-  const { data: dashboardResult, isLoading: dashboardLoading } = useCompetitorDashboardWithSeedData();
-  const { data: limitsResult } = useCompetitorLimitsWithSeedData();
-  const { data: topOpportunitiesResult } = useTopContentOpportunitiesWithSeedData(5);
-  const { data: recommendationsResult } = useHighImpactRecommendationsWithSeedData(5);
-  const { data: unreadCountResult } = useUnreadAlertCountWithSeedData();
-
-  // Extract data from results
-  const competitors = competitorsResult?.data;
-  const dashboard = dashboardResult?.data;
-  const limits = limitsResult?.data;
-  const topOpportunities = topOpportunitiesResult?.data;
-  const recommendations = recommendationsResult?.data;
-  const unreadCount = unreadCountResult?.data;
-
-  // Check if using seed data
-  const isFromSeedData = competitorsResult?.isFromSeedData || dashboardResult?.isFromSeedData;
+  const { data: dashboard, isLoading: dashboardLoading } = useCompetitorDashboard();
+  const { data: limits } = useCompetitorLimits();
+  const { data: topOpportunities } = useTopContentOpportunities(5);
+  const { data: recommendations } = useHighImpactRecommendations(5);
+  const { data: unreadCountData } = useUnreadAlertCount();
+  const unreadCount = unreadCountData?.count;
 
   // Mutations
   const archiveCompetitor = useArchiveCompetitor();
@@ -128,16 +119,6 @@ export default function CompetitorsPage() {
 
   return (
     <div className="flex-1 space-y-6 p-6">
-      {/* Seed Data Indicator */}
-      {isFromSeedData && (
-        <Alert variant="default" className="border-amber-500/50 bg-amber-50 dark:bg-amber-950/20">
-          <AlertCircle className="h-4 w-4 text-amber-600" />
-          <AlertDescription className="text-amber-700 dark:text-amber-400">
-            Showing sample data for visualization. Connect to backend for real competitor data.
-          </AlertDescription>
-        </Alert>
-      )}
-
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -495,7 +476,64 @@ interface CompetitorCardProps {
 }
 
 function CompetitorCard({ competitor, onView, onArchive }: CompetitorCardProps) {
-  const metrics = competitor.metricsSummary;
+  // Backend returns 'metrics', but we also support 'metricsSummary' for backward compat
+  const metrics = competitor.metrics || competitor.metricsSummary;
+  const crawlStatus = competitor.crawlStatus;
+
+  const getCrawlStatusDisplay = () => {
+    if (!crawlStatus) return null;
+
+    const { status, statusMessage, progressPercent, urlsCrawled, urlsDiscovered } = crawlStatus;
+
+    if (status === 'COMPLETED') {
+      return (
+        <div className="flex items-center gap-2 p-2 rounded-lg bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800">
+          <CheckCircle2 className="h-4 w-4 text-green-600" />
+          <span className="text-xs text-green-700 dark:text-green-400">Data collection complete</span>
+        </div>
+      );
+    }
+
+    if (status === 'FAILED') {
+      return (
+        <div className="flex items-center gap-2 p-2 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800">
+          <XCircle className="h-4 w-4 text-red-600" />
+          <span className="text-xs text-red-700 dark:text-red-400">{statusMessage || 'Data collection failed'}</span>
+        </div>
+      );
+    }
+
+    if (status === 'PENDING' || status === 'DISCOVERING' || status === 'CRAWLING' || status === 'ANALYZING') {
+      return (
+        <div className="space-y-2 p-2 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800">
+          <div className="flex items-center gap-2">
+            <Loader2 className="h-4 w-4 text-blue-600 animate-spin" />
+            <span className="text-xs text-blue-700 dark:text-blue-400">{statusMessage || 'Collecting data...'}</span>
+          </div>
+          {(progressPercent !== undefined && progressPercent > 0) && (
+            <div className="space-y-1">
+              <Progress value={progressPercent} className="h-1.5" />
+              <div className="flex justify-between text-[10px] text-muted-foreground">
+                <span>{urlsCrawled ?? 0} of {urlsDiscovered ?? '?'} pages</span>
+                <span>{progressPercent}%</span>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    if (status === 'NEVER_CRAWLED') {
+      return (
+        <div className="flex items-center gap-2 p-2 rounded-lg bg-gray-50 dark:bg-gray-950/30 border border-gray-200 dark:border-gray-800">
+          <Clock className="h-4 w-4 text-gray-500" />
+          <span className="text-xs text-gray-600 dark:text-gray-400">Waiting to start data collection</span>
+        </div>
+      );
+    }
+
+    return null;
+  };
 
   return (
     <Card className="group relative overflow-hidden hover:border-primary/50 transition-all">
@@ -556,6 +594,9 @@ function CompetitorCard({ competitor, onView, onArchive }: CompetitorCardProps) 
           )}
         </div>
 
+        {/* Crawl Status */}
+        {getCrawlStatusDisplay()}
+
         {/* Metrics */}
         {metrics ? (
           <div className="grid grid-cols-2 gap-3 pt-2">
@@ -588,6 +629,10 @@ function CompetitorCard({ competitor, onView, onArchive }: CompetitorCardProps) 
               <p className="text-xs text-muted-foreground">Backlinks</p>
               <span className="font-semibold">{formatNumber(metrics.totalBacklinks ?? 0)}</span>
             </div>
+          </div>
+        ) : crawlStatus?.isInProgress ? (
+          <div className="text-center py-2 text-muted-foreground text-sm">
+            <span className="text-xs">Metrics will appear after data collection completes</span>
           </div>
         ) : (
           <div className="text-center py-4 text-muted-foreground text-sm">

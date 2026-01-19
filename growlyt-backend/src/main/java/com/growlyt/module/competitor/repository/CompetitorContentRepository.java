@@ -102,4 +102,15 @@ public interface CompetitorContentRepository extends JpaRepository<CompetitorCon
      */
     @Query("SELECT c.contentType, COUNT(c) FROM CompetitorContent c WHERE c.competitor.id = :competitorId GROUP BY c.contentType")
     List<Object[]> getContentTypeDistribution(@Param("competitorId") UUID competitorId);
+
+    /**
+     * Find content by competitor ordered by created date descending.
+     */
+    @Query("SELECT c FROM CompetitorContent c WHERE c.competitor.id = :competitorId ORDER BY c.createdAt DESC")
+    Page<CompetitorContent> findByCompetitorIdOrderByCreatedAtDesc(@Param("competitorId") UUID competitorId, Pageable pageable);
+
+    /**
+     * Find all content for a competitor.
+     */
+    List<CompetitorContent> findByCompetitorId(UUID competitorId);
 }

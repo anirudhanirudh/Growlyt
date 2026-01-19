@@ -295,5 +295,27 @@ growlyt.external:
 growlyt.crawler:
   user-agent: "GrowlytBot/1.0 (+https://growlyt.site/bot)"
   default-delay-ms: ${GROWLYT_CRAWLER_DELAY_MS:1000}
-  max-pages-per-crawl: ${GROWLYT_CRAWLER_MAX_PAGES:100}
+  max-pages-per-crawl: ${GROWLYT_CRAWLER_MAX_PAGES:500}
   respect-robots-txt: ${GROWLYT_CRAWLER_RESPECT_ROBOTS:true}
+  connection-timeout-ms: ${GROWLYT_CRAWLER_TIMEOUT:30000}
+  max-concurrent-domains: ${GROWLYT_CRAWLER_MAX_CONCURRENT:3}
+  max-retries: ${GROWLYT_CRAWLER_MAX_RETRIES:3}
+  retry-delay-ms: ${GROWLYT_CRAWLER_RETRY_DELAY:5000}
+
+# SEO Intelligence Analysis Configuration
+growlyt.seo-analysis:
+  # Topic clustering settings
+  clustering:
+    min-clusters: ${GROWLYT_CLUSTER_MIN:3}
+    max-clusters: ${GROWLYT_CLUSTER_MAX:15}
+    min-content-for-clustering: ${GROWLYT_CLUSTER_MIN_CONTENT:10}
+  # Gap detection thresholds
+  gaps:
+    min-priority-score: ${GROWLYT_GAP_MIN_PRIORITY:30}
+    quick-win-max-effort: ${GROWLYT_GAP_QUICK_WIN_EFFORT:40}
+    quick-win-min-priority: ${GROWLYT_GAP_QUICK_WIN_PRIORITY:70}
+  # Roadmap generation settings
+  roadmap:
+    max-quick-wins: ${GROWLYT_ROADMAP_MAX_QUICK_WINS:10}
+    max-mid-term: ${GROWLYT_ROADMAP_MAX_MID_TERM:15}
+    max-long-term: ${GROWLYT_ROADMAP_MAX_LONG_TERM:10}

@@ -112,6 +112,15 @@ export function useCompetitors(params?: {
     queryKey: competitorQueryKeys.competitors.list(orgId, params),
     queryFn: () => competitorApi.list(orgId, params),
     enabled: !!orgId,
+    // Auto-refresh every 10 seconds - we need this for crawl status updates
+    // A more targeted approach would check if any competitor has isInProgress,
+    // but that creates a circular dependency. 10s is reasonable for the list view.
+    refetchInterval: (data) => {
+      const hasInProgressCrawl = data?.content?.some(
+        (c) => c.crawlStatus?.isInProgress
+      );
+      return hasInProgressCrawl ? 10000 : false;
+    },
   });
 }
 
