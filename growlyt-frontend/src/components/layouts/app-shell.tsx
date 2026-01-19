@@ -33,6 +33,9 @@ import {
   Bot,
   Plug2,
   Wrench,
+  Video,
+  Megaphone,
+  Headphones,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
@@ -106,6 +109,9 @@ const navigation: NavGroup[] = [
       { title: 'Dashboard', href: '/dashboard', icon: Home },
       { title: 'Sites', href: '/sites', icon: Globe },
       { title: 'Content', href: '/content', icon: FileText },
+      { title: 'Video Studio', href: '/video', icon: Video },
+      { title: 'AI Sales', href: '/sales', icon: Headphones },
+      { title: 'Paid Ads', href: '/ads', icon: Megaphone },
       { title: 'SEO', href: '/seo', icon: Search },
       { title: 'CRO Engine', href: '/cro', icon: Zap },
       { title: 'Local SEO', href: '/local-seo', icon: MapPin },
