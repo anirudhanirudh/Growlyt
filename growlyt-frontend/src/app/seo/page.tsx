@@ -25,7 +25,8 @@ import { PageLayout } from '@/components/layouts/page-layout';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SiteSelector, HostingTypeBadge, InlineSiteSelector } from '@/components/sites';
 import { useSelectedSite, useSiteContext } from '@/lib/hooks/useSelectedSite';
-import { useUnifiedSites, useLatestExternalSeoAudit, useExternalSeoHealthHistory } from '@/lib/hooks/useUnifiedSites';
+import { useUnifiedSites, useLatestExternalSeoAudit, useExternalSeoHealthHistory, useStartExternalSeoAudit, useCancelExternalSeoAudit } from '@/lib/hooks/useUnifiedSites';
+import { toast } from 'sonner';
 import { useAllWebsites } from '@/hooks/website';
 import type { UnifiedSite } from '@/types/unified-sites';
 import { cn } from '@/lib/utils';
@@ -323,10 +324,67 @@ function SiteSeoView({ site }: { site: UnifiedSite }) {
  */
 function ExternalSiteSeoView({ site }: { site: UnifiedSite }) {
   const router = useRouter();
-  const { data: latestAudit, isLoading: isLoadingAudit } = useLatestExternalSeoAudit(
+  const { data: latestAudit, isLoading: isLoadingAudit, refetch } = useLatestExternalSeoAudit(
     site.id
   );
   const { data: healthHistory } = useExternalSeoHealthHistory(site.id, { days: 30 });
+  const startAuditMutation = useStartExternalSeoAudit(site.id);
+  const cancelAuditMutation = useCancelExternalSeoAudit(site.id);
+
+  const isAuditInProgress = latestAudit?.status === 'IN_PROGRESS' || latestAudit?.status === 'PENDING';
+  const isAuditCompleted = latestAudit?.status === 'COMPLETED';
+
+  // Auto-refresh when audit is in progress
+  React.useEffect(() => {
+    if (isAuditInProgress) {
+      const interval = setInterval(() => {
+        refetch();
+      }, 5000); // Refresh every 5 seconds
+      return () => clearInterval(interval);
+    }
+  }, [isAuditInProgress, refetch]);
+
+  const handleRunAudit = () => {
+    startAuditMutation.mutate(
+      { auditType: 'FULL' },
+      {
+        onSuccess: () => {
+          toast.success('SEO audit started', {
+            description: 'The audit is running in the background. Results will appear shortly.',
+          });
+          refetch();
+        },
+        onError: (error: Error & { code?: string }) => {
+          if (error.code === 'AUDIT_IN_PROGRESS' || error.message?.includes('already in progress')) {
+            toast.info('Audit already running', {
+              description: 'An SEO audit is already in progress for this site. Please wait for it to complete.',
+            });
+          } else {
+            toast.error('Failed to start audit', {
+              description: error.message || 'Please try again later.',
+            });
+          }
+        },
+      }
+    );
+  };
+
+  const handleCancelAudit = () => {
+    if (!latestAudit?.id) return;
+    cancelAuditMutation.mutate(latestAudit.id, {
+      onSuccess: () => {
+        toast.success('Audit cancelled', {
+          description: 'The audit has been cancelled. You can start a new one.',
+        });
+        refetch();
+      },
+      onError: (error: Error) => {
+        toast.error('Failed to cancel audit', {
+          description: error.message || 'Please try again later.',
+        });
+      },
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -357,73 +415,111 @@ function ExternalSiteSeoView({ site }: { site: UnifiedSite }) {
               </div>
             </div>
             <Button
-              onClick={() => router.push(`/sites/${site.id}/seo/audit`)}
+              onClick={handleRunAudit}
+              disabled={startAuditMutation.isPending || isAuditInProgress}
               className="gap-2"
             >
-              <RefreshCw className="h-4 w-4" />
-              Run Audit
+              <RefreshCw className={`h-4 w-4 ${(startAuditMutation.isPending || isAuditInProgress) ? 'animate-spin' : ''}`} />
+              {startAuditMutation.isPending ? 'Starting...' : isAuditInProgress ? 'Audit Running...' : 'Run Audit'}
             </Button>
           </div>
         </CardContent>
       </Card>
 
+      {/* Audit In Progress Banner */}
+      {isAuditInProgress && (
+        <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/30">
+          <CardContent className="py-4">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center">
+                <RefreshCw className="h-5 w-5 text-blue-600 animate-spin" />
+              </div>
+              <div className="flex-1">
+                <p className="font-medium text-blue-900 dark:text-blue-100">SEO Audit in Progress</p>
+                <p className="text-sm text-blue-700 dark:text-blue-300">
+                  {latestAudit?.progress?.pagesCrawled !== undefined && latestAudit?.progress?.pagesDiscovered !== undefined
+                    ? `Crawled ${latestAudit.progress.pagesCrawled} of ${latestAudit.progress.pagesDiscovered} pages`
+                    : 'Analyzing your website...'}
+                </p>
+              </div>
+              {latestAudit?.progress?.pagesDiscovered !== undefined && latestAudit?.progress?.pagesDiscovered > 0 && (
+                <div className="text-right mr-4">
+                  <p className="text-2xl font-bold text-blue-600">
+                    {Math.round((latestAudit.progress.pagesCrawled / latestAudit.progress.pagesDiscovered) * 100)}%
+                  </p>
+                </div>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleCancelAudit}
+                disabled={cancelAuditMutation.isPending}
+                className="text-blue-700 border-blue-300 hover:bg-blue-100"
+              >
+                {cancelAuditMutation.isPending ? 'Cancelling...' : 'Cancel'}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Score Cards */}
       <div className="grid gap-4 md:grid-cols-4">
         <ScoreCard
           title="Overall Score"
-          score={latestAudit?.overallScore}
-          isLoading={isLoadingAudit}
+          score={isAuditCompleted ? latestAudit?.scores?.overall : undefined}
+          isLoading={isLoadingAudit || isAuditInProgress}
           icon={TrendingUp}
         />
         <ScoreCard
           title="Technical"
-          score={latestAudit?.technicalScore}
-          isLoading={isLoadingAudit}
+          score={isAuditCompleted ? latestAudit?.scores?.technical : undefined}
+          isLoading={isLoadingAudit || isAuditInProgress}
           icon={Globe}
         />
         <ScoreCard
           title="Content"
-          score={latestAudit?.contentScore}
-          isLoading={isLoadingAudit}
+          score={isAuditCompleted ? latestAudit?.scores?.content : undefined}
+          isLoading={isLoadingAudit || isAuditInProgress}
           icon={Search}
         />
         <ScoreCard
           title="Performance"
-          score={latestAudit?.performanceScore}
-          isLoading={isLoadingAudit}
+          score={isAuditCompleted ? latestAudit?.scores?.performance : undefined}
+          isLoading={isLoadingAudit || isAuditInProgress}
           icon={Clock}
         />
       </div>
 
       {/* Issues Summary */}
-      {latestAudit && (
+      {isAuditCompleted && latestAudit && (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Issues Found</CardTitle>
             <CardDescription>
-              {latestAudit.totalIssues} total issues detected in your latest audit
+              {latestAudit.stats?.totalIssues || 0} total issues detected in your latest audit
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-4 gap-4">
               <IssueCount
                 severity="Critical"
-                count={latestAudit.criticalIssues}
+                count={latestAudit.stats?.criticalIssues || 0}
                 color="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
               />
               <IssueCount
                 severity="High"
-                count={latestAudit.highIssues}
+                count={latestAudit.stats?.highIssues || 0}
                 color="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400"
               />
               <IssueCount
                 severity="Medium"
-                count={latestAudit.mediumIssues}
+                count={latestAudit.stats?.mediumIssues || 0}
                 color="bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
               />
               <IssueCount
                 severity="Low"
-                count={latestAudit.lowIssues}
+                count={latestAudit.stats?.lowIssues || 0}
                 color="bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
               />
             </div>

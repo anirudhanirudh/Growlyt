@@ -83,6 +83,8 @@ export const UNIFIED_SITES_ENDPOINTS = {
       `/organizations/${orgId}/external-sites/${siteId}/seo/audits/latest`,
     START_AUDIT: (orgId: string, siteId: string) =>
       `/organizations/${orgId}/external-sites/${siteId}/seo/audits/start`,
+    CANCEL_AUDIT: (orgId: string, siteId: string, auditId: string) =>
+      `/organizations/${orgId}/external-sites/${siteId}/seo/audits/${auditId}/cancel`,
     ISSUES: (orgId: string, siteId: string) =>
       `/organizations/${orgId}/external-sites/${siteId}/seo/issues`,
     ISSUE_BY_ID: (orgId: string, siteId: string, issueId: string) =>
@@ -333,10 +335,26 @@ export const externalSeoApi = {
     orgId: string,
     siteId: string,
     options?: { auditType?: 'FULL' | 'QUICK'; maxPages?: number }
-  ) =>
-    api.post<ExternalSeoAudit>(
+  ) => {
+    const payload: Record<string, unknown> = {
+      externalSiteId: siteId,
+      auditType: options?.auditType || 'FULL',
+    };
+    if (options?.maxPages) {
+      payload.options = { maxPages: options.maxPages };
+    }
+    return api.post<ExternalSeoAudit>(
       UNIFIED_SITES_ENDPOINTS.EXTERNAL_SEO.START_AUDIT(orgId, siteId),
-      options
+      payload
+    );
+  },
+
+  /**
+   * Cancel an in-progress audit
+   */
+  cancelAudit: (orgId: string, siteId: string, auditId: string) =>
+    api.post<ExternalSeoAudit>(
+      UNIFIED_SITES_ENDPOINTS.EXTERNAL_SEO.CANCEL_AUDIT(orgId, siteId, auditId)
     ),
 
   /**

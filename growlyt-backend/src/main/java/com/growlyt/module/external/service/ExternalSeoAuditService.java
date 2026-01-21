@@ -19,6 +19,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -80,15 +82,23 @@ public class ExternalSeoAuditService {
             userRepository.findById(userId).ifPresent(audit::setTriggeredBy);
         }
 
-        audit = auditRepository.save(audit);
+        audit = auditRepository.saveAndFlush(audit);
 
         auditService.log("SEO_AUDIT_STARTED", "external_seo_audits", audit.getId(),
                 Map.of("siteId", site.getId().toString(), "auditType", audit.getAuditType()));
 
         log.info("Created SEO audit {} for site {}", audit.getId(), site.getId());
 
-        // Start the crawl asynchronously
-        crawlerService.executeCrawlAsync(audit, options);
+        // Start the crawl asynchronously AFTER transaction commits
+        final UUID auditId = audit.getId();
+        final ExternalSeoAuditDto.AuditOptions finalOptions = options;
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        crawlerService.executeCrawlAsync(auditId, finalOptions);
+                    }
+                });
 
         return mapToResponse(audit);
     }
@@ -109,6 +119,28 @@ public class ExternalSeoAuditService {
         }
 
         return response;
+    }
+
+    /**
+     * Cancel an in-progress or stuck audit.
+     */
+    @Transactional
+    public ExternalSeoAuditDto.Response cancelAudit(UUID organizationId, UUID auditId) {
+        ExternalSeoAudit audit = auditRepository.findByIdAndOrganizationId(auditId, organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Audit not found"));
+
+        if (audit.isCompleted()) {
+            throw new BusinessException("AUDIT_ALREADY_COMPLETED", "Audit is already completed");
+        }
+
+        audit.setStatus("CANCELLED");
+        audit.setErrorMessage("Audit was cancelled by user");
+        audit.setCompletedAt(Instant.now());
+        audit = auditRepository.save(audit);
+
+        log.info("Cancelled audit {} for site {}", auditId, audit.getExternalSiteId());
+
+        return mapToResponse(audit);
     }
 
     /**

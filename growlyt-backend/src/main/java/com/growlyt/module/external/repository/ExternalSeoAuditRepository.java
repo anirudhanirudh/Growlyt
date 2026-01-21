@@ -26,6 +26,12 @@ public interface ExternalSeoAuditRepository extends JpaRepository<ExternalSeoAud
     Optional<ExternalSeoAudit> findByIdAndOrganizationId(@Param("id") UUID id, @Param("orgId") UUID organizationId);
 
     /**
+     * Find audit by ID with eagerly loaded external site and organization (for async operations).
+     */
+    @Query("SELECT a FROM ExternalSeoAudit a JOIN FETCH a.externalSite JOIN FETCH a.organization WHERE a.id = :id")
+    Optional<ExternalSeoAudit> findByIdWithExternalSite(@Param("id") UUID id);
+
+    /**
      * Find audits for an organization.
      */
     @Query("SELECT a FROM ExternalSeoAudit a WHERE a.organization.id = :orgId")
@@ -149,7 +155,7 @@ public interface ExternalSeoAuditRepository extends JpaRepository<ExternalSeoAud
      * Find latest audit for a site (any status).
      */
     @Query("SELECT a FROM ExternalSeoAudit a WHERE a.externalSite.id = :siteId " +
-            "ORDER BY a.createdAt DESC")
+            "ORDER BY a.createdAt DESC LIMIT 1")
     Optional<ExternalSeoAudit> findLatestBySiteId(@Param("siteId") UUID siteId);
 
     /**
