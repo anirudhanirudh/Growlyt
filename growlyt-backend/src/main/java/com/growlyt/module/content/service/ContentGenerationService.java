@@ -99,8 +99,15 @@ public class ContentGenerationService {
 
         task = taskRepository.save(task);
 
-        // Start async generation via self-proxy for @Async to work
-        self.processGenerationAsync(task.getId());
+        // Start async generation AFTER transaction commits (to avoid race condition)
+        final UUID taskId = task.getId();
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                log.info("Transaction committed, starting async generation for taskId: {}", taskId);
+                self.processGenerationAsync(taskId);
+            }
+        });
 
         return GenerationStatusResponse.builder()
                 .taskId(task.getId())
@@ -469,21 +476,30 @@ public class ContentGenerationService {
     }
 
     @Async
+    @Transactional
     public void processGenerationAsync(UUID taskId) {
+        log.info("=== ASYNC GENERATION STARTED for taskId: {} ===", taskId);
         ContentGenerationTask task = taskRepository.findById(taskId).orElse(null);
-        if (task == null) return;
+        if (task == null) {
+            log.error("Task not found for ID: {}", taskId);
+            return;
+        }
+        log.info("Task loaded successfully, status: {}", task.getStatus());
 
         try {
             task.start();
             taskRepository.save(task);
+            log.info("Task started, status: {}", task.getStatus());
 
             ContentBrief brief = task.getBrief();
+            log.info("Brief loaded: {}", brief != null ? brief.getTitle() : "null");
 
             // Update progress - analyzing brief
             task.updateProgress(20, "Analyzing content brief");
             taskRepository.save(task);
+            log.info("Progress updated to 20%");
 
-            // TODO: Integrate with AI service (Claude/OpenAI) for actual content generation
+            // TODO: Integrate with AI service for actual content generation
             // For now, generate structured content based on brief or keyword
 
             task.updateProgress(40, "Generating content structure");

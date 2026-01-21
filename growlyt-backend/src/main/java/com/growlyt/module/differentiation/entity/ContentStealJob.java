@@ -32,7 +32,9 @@ public class ContentStealJob {
     }
 
     public enum ImprovementStrategy {
-        COMPREHENSIVE, UPDATED, DIFFERENT_ANGLE
+        COMPREHENSIVE, QUICK_WIN, SEO_FOCUS, DEPTH_FOCUS, UPDATED, DIFFERENT_ANGLE,
+        // Legacy lowercase values for backward compatibility
+        different_angle
     }
 
     @Id

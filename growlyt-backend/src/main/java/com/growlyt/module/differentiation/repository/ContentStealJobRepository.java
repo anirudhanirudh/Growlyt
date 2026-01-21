@@ -27,6 +27,10 @@ public interface ContentStealJobRepository extends JpaRepository<ContentStealJob
 
     boolean existsByOrganization_IdAndSourceUrl(UUID organizationId, String sourceUrl);
 
+    @Query("SELECT csj FROM ContentStealJob csj WHERE csj.organization.id = :organizationId " +
+           "AND csj.sourceUrl = :sourceUrl ORDER BY csj.createdAt DESC")
+    List<ContentStealJob> findByOrganizationIdAndSourceUrl(UUID organizationId, String sourceUrl);
+
     long countByOrganization_Id(UUID organizationId);
 
     @Query("SELECT csj FROM ContentStealJob csj WHERE csj.competitor.id = :competitorId " +

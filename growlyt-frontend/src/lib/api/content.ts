@@ -90,6 +90,7 @@ export interface CreateBriefRequest {
 
 export interface UpdateBriefRequest {
   title?: string;
+  contentType?: ContentType;
   targetWordCount?: number;
   targetAudience?: string;
   outline?: {
@@ -240,6 +241,7 @@ const CONTENT_ENDPOINTS = {
   // Briefs
   BRIEFS: (orgId: string) => `/organizations/${orgId}/briefs`,
   BRIEF: (orgId: string, id: string) => `/organizations/${orgId}/briefs/${id}`,
+  BRIEF_APPROVE: (orgId: string, id: string) => `/organizations/${orgId}/briefs/${id}/approve`,
   BRIEFS_GENERATE: (orgId: string) => `/organizations/${orgId}/briefs/generate`,
 
   // Articles
@@ -262,14 +264,21 @@ const CONTENT_ENDPOINTS = {
 
   // Calendar
   CALENDAR: (orgId: string) => `/organizations/${orgId}/calendar`,
-  CALENDAR_ENTRY: (orgId: string, id: string) => `/organizations/${orgId}/calendar/${id}`,
-  CALENDAR_OPTIMIZE: (orgId: string) => `/organizations/${orgId}/calendar/optimize`,
+  CALENDAR_ENTRIES: (orgId: string) => `/organizations/${orgId}/calendar/entries`,
+  CALENDAR_ENTRY: (orgId: string, id: string) => `/organizations/${orgId}/calendar/entries/${id}`,
+  CALENDAR_ENTRY_RESCHEDULE: (orgId: string, id: string) => `/organizations/${orgId}/calendar/entries/${id}/reschedule`,
+  CALENDAR_STATS: (orgId: string) => `/organizations/${orgId}/calendar/stats`,
+  CALENDAR_UPCOMING: (orgId: string) => `/organizations/${orgId}/calendar/upcoming`,
+  CALENDAR_OVERDUE: (orgId: string) => `/organizations/${orgId}/calendar/overdue`,
 
   // Refresh
-  REFRESH: (orgId: string) => `/organizations/${orgId}/refresh`,
-  REFRESH_TASK: (orgId: string, id: string) => `/organizations/${orgId}/refresh/${id}`,
-  REFRESH_APPLY: (orgId: string, id: string) => `/organizations/${orgId}/refresh/${id}/apply`,
-  REFRESH_SKIP: (orgId: string, id: string) => `/organizations/${orgId}/refresh/${id}/skip`,
+  REFRESH_QUEUE: (orgId: string) => `/organizations/${orgId}/refresh/queue`,
+  REFRESH_TASK: (orgId: string, id: string) => `/organizations/${orgId}/refresh/tasks/${id}`,
+  REFRESH_APPLY: (orgId: string, id: string) => `/organizations/${orgId}/refresh/tasks/${id}/apply`,
+  REFRESH_DISMISS: (orgId: string, id: string) => `/organizations/${orgId}/refresh/tasks/${id}/dismiss`,
+  REFRESH_CREATE: (orgId: string, articleId: string) => `/organizations/${orgId}/refresh/articles/${articleId}`,
+  REFRESH_PRIORITY: (orgId: string) => `/organizations/${orgId}/refresh/priority`,
+  REFRESH_STATS: (orgId: string) => `/organizations/${orgId}/refresh/stats`,
   REFRESH_SCAN: (orgId: string) => `/organizations/${orgId}/refresh/scan`,
 };
 
@@ -371,6 +380,9 @@ export const briefApi = {
 
   generate: (organizationId: string, data: GenerateBriefRequest) =>
     api.post<ContentBrief>(CONTENT_ENDPOINTS.BRIEFS_GENERATE(organizationId), data),
+
+  approve: (organizationId: string, briefId: string) =>
+    api.post<ContentBrief>(CONTENT_ENDPOINTS.BRIEF_APPROVE(organizationId, briefId)),
 };
 
 // ============================================
@@ -461,7 +473,7 @@ export const calendarApi = {
     api.get<ContentCalendarEntry[]>(CONTENT_ENDPOINTS.CALENDAR(organizationId), { params }),
 
   createEntry: (organizationId: string, data: CreateCalendarEntryRequest) =>
-    api.post<ContentCalendarEntry>(CONTENT_ENDPOINTS.CALENDAR(organizationId), data),
+    api.post<ContentCalendarEntry>(CONTENT_ENDPOINTS.CALENDAR_ENTRIES(organizationId), data),
 
   updateEntry: (organizationId: string, entryId: string, data: UpdateCalendarEntryRequest) =>
     api.put<ContentCalendarEntry>(CONTENT_ENDPOINTS.CALENDAR_ENTRY(organizationId, entryId), data),
@@ -469,8 +481,21 @@ export const calendarApi = {
   deleteEntry: (organizationId: string, entryId: string) =>
     api.delete<void>(CONTENT_ENDPOINTS.CALENDAR_ENTRY(organizationId, entryId)),
 
-  optimize: (organizationId: string, data: OptimizeCalendarRequest) =>
-    api.post<ContentCalendarEntry[]>(CONTENT_ENDPOINTS.CALENDAR_OPTIMIZE(organizationId), data),
+  reschedule: (organizationId: string, entryId: string, date: string, time?: string) =>
+    api.patch<ContentCalendarEntry>(CONTENT_ENDPOINTS.CALENDAR_ENTRY_RESCHEDULE(organizationId, entryId), null, {
+      params: { date, time },
+    }),
+
+  getStats: (organizationId: string) =>
+    api.get<Record<string, unknown>>(CONTENT_ENDPOINTS.CALENDAR_STATS(organizationId)),
+
+  getUpcoming: (organizationId: string, limit?: number) =>
+    api.get<ContentCalendarEntry[]>(CONTENT_ENDPOINTS.CALENDAR_UPCOMING(organizationId), {
+      params: { limit },
+    }),
+
+  getOverdue: (organizationId: string) =>
+    api.get<ContentCalendarEntry[]>(CONTENT_ENDPOINTS.CALENDAR_OVERDUE(organizationId)),
 };
 
 // ============================================
@@ -481,19 +506,32 @@ export const refreshApi = {
   list: (
     organizationId: string,
     params?: { page?: number; size?: number; status?: string }
-  ) => api.get<PagedResponse<RefreshTask>>(CONTENT_ENDPOINTS.REFRESH(organizationId), { params }),
+  ) => api.get<PagedResponse<RefreshTask>>(CONTENT_ENDPOINTS.REFRESH_QUEUE(organizationId), { params }),
 
   get: (organizationId: string, taskId: string) =>
     api.get<RefreshTask>(CONTENT_ENDPOINTS.REFRESH_TASK(organizationId, taskId)),
 
   apply: (organizationId: string, taskId: string, data?: ApplyRefreshRequest) =>
-    api.post<GenerationTask>(CONTENT_ENDPOINTS.REFRESH_APPLY(organizationId, taskId), data),
+    api.post<RefreshTask>(CONTENT_ENDPOINTS.REFRESH_APPLY(organizationId, taskId), data),
 
-  skip: (organizationId: string, taskId: string, reason?: string) =>
-    api.post<RefreshTask>(CONTENT_ENDPOINTS.REFRESH_SKIP(organizationId, taskId), { reason }),
+  dismiss: (organizationId: string, taskId: string) =>
+    api.post<void>(CONTENT_ENDPOINTS.REFRESH_DISMISS(organizationId, taskId)),
+
+  create: (organizationId: string, articleId: string, triggerType?: string, details?: Record<string, unknown>) =>
+    api.post<RefreshTask>(CONTENT_ENDPOINTS.REFRESH_CREATE(organizationId, articleId), details, {
+      params: { triggerType: triggerType || 'MANUAL' },
+    }),
+
+  getPriority: (organizationId: string, limit?: number) =>
+    api.get<RefreshTask[]>(CONTENT_ENDPOINTS.REFRESH_PRIORITY(organizationId), {
+      params: { limit },
+    }),
+
+  getStats: (organizationId: string) =>
+    api.get<Record<string, unknown>>(CONTENT_ENDPOINTS.REFRESH_STATS(organizationId)),
 
   scan: (organizationId: string) =>
-    api.post<{ tasksCreated: number }>(CONTENT_ENDPOINTS.REFRESH_SCAN(organizationId)),
+    api.post<void>(CONTENT_ENDPOINTS.REFRESH_SCAN(organizationId)),
 };
 
 // ============================================

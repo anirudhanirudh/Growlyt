@@ -21,7 +21,7 @@ public class ContentStealExecuteRequest {
     @NotNull(message = "Job ID is required")
     private UUID jobId;
 
-    @NotNull(message = "Website ID is required")
+    // Optional - website to publish the generated content to
     private UUID websiteId;
 
     private String improvementStrategy;

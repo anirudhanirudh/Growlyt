@@ -39,9 +39,19 @@ public class ContentStealService {
     public ContentStealAnalysisResponse analyzeContent(UUID organizationId, ContentStealAnalyzeRequest request, UUID userId) {
         verifyOrganizationAccess(organizationId, userId);
 
-        // Check for duplicate
-        if (contentStealJobRepository.existsByOrganization_IdAndSourceUrl(organizationId, request.getSourceUrl())) {
-            throw new BusinessException("DUPLICATE_URL", "This URL has already been analyzed");
+        // Check for existing job with same URL
+        List<ContentStealJob> existingJobs = contentStealJobRepository.findByOrganizationIdAndSourceUrl(
+                organizationId, request.getSourceUrl());
+
+        if (!existingJobs.isEmpty()) {
+            ContentStealJob existingJob = existingJobs.get(0);
+            // If job is still pending or analyzing, return existing analysis
+            if (existingJob.getStatus() == ContentStealJob.Status.PENDING ||
+                existingJob.getStatus() == ContentStealJob.Status.ANALYZING) {
+                log.info("Returning existing analysis for URL: {}", request.getSourceUrl());
+                return buildAnalysisResponse(existingJob);
+            }
+            // If job completed or failed, allow re-analysis by continuing
         }
 
         Organization organization = organizationRepository.findById(organizationId)
@@ -197,6 +207,38 @@ public class ContentStealService {
                 ))
                 .suggestedWordCount(2200)
                 .suggestedAdditionalSections(List.of("FAQ", "Expert Insights", "Updated Statistics"))
+                .build();
+    }
+
+    /**
+     * Build analysis response from existing job.
+     */
+    private ContentStealAnalysisResponse buildAnalysisResponse(ContentStealJob job) {
+        return ContentStealAnalysisResponse.builder()
+                .jobId(job.getId())
+                .sourceUrl(job.getSourceUrl())
+                .sourceTitle(job.getSourceTitle() != null ? job.getSourceTitle() : "Article from " + job.getSourceUrl())
+                .wordCount(job.getSourceWordCount() != null ? job.getSourceWordCount() : 0)
+                .headingsCount(job.getSourceHeadingsCount() != null ? job.getSourceHeadingsCount() : 0)
+                .headings(List.of("Introduction", "Main Content", "Conclusion"))
+                .publishDate(job.getSourcePublishDate())
+                .estimatedSeoScore(job.getTheirSeoScore())
+                .estimatedPosition(job.getSourcePosition())
+                .estimatedTraffic(job.getSourceEstimatedTraffic())
+                .mainTopics(List.of())
+                .missingTopics(List.of())
+                .keywordsTargeted(job.getSourceKeyword() != null ? List.of(job.getSourceKeyword()) : List.of())
+                .keywordsOpportunities(List.of())
+                .suggestions(List.of(
+                        ContentStealAnalysisResponse.ImprovementSuggestion.builder()
+                                .type("EXISTING_ANALYSIS")
+                                .title("Previous Analysis Found")
+                                .description("This URL was previously analyzed. You can proceed with content generation.")
+                                .impactScore(0)
+                                .build()
+                ))
+                .suggestedWordCount(job.getTargetWordCount() != null ? job.getTargetWordCount() : 2000)
+                .suggestedAdditionalSections(job.getAdditionalSections() != null ? job.getAdditionalSections() : List.of())
                 .build();
     }
 

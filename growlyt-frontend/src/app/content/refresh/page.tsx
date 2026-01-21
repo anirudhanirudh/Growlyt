@@ -48,7 +48,7 @@ import {
 import {
   useRefreshTasks,
   useApplyRefresh,
-  useSkipRefresh,
+  useDismissRefresh,
   useScanForRefresh,
 } from '@/hooks/useContent';
 import { formatRelativeTime, formatNumber } from '@/lib/utils';
@@ -77,7 +77,7 @@ export default function ContentRefreshPage() {
 
   const { data: tasksData, isLoading } = useRefreshTasks();
   const applyRefresh = useApplyRefresh();
-  const skipRefresh = useSkipRefresh();
+  const dismissRefresh = useDismissRefresh();
   const scanForRefresh = useScanForRefresh();
 
   const tasks = tasksData?.content || [];
@@ -103,8 +103,8 @@ export default function ContentRefreshPage() {
     setSelectedTask(null);
   };
 
-  const handleSkip = async (task: RefreshTask, reason?: string) => {
-    await skipRefresh.mutateAsync({ taskId: task.id, reason });
+  const handleDismiss = async (task: RefreshTask) => {
+    await dismissRefresh.mutateAsync(task.id);
   };
 
   const handleScan = async () => {
@@ -328,9 +328,9 @@ export default function ContentRefreshPage() {
                                   Edit Manually
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
-                                <DropdownMenuItem onClick={() => handleSkip(task, 'Not needed')}>
+                                <DropdownMenuItem onClick={() => handleDismiss(task)}>
                                   <X className="mr-2 h-4 w-4" />
-                                  Skip
+                                  Dismiss
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>

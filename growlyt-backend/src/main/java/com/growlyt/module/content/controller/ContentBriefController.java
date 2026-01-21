@@ -67,7 +67,7 @@ public class ContentBriefController {
     @Operation(summary = "Update a content brief")
     public ResponseEntity<ContentBriefResponse> updateBrief(
             @PathVariable UUID briefId,
-            @Valid @RequestBody CreateBriefRequest request) {
+            @Valid @RequestBody UpdateBriefRequest request) {
         return ResponseEntity.ok(briefService.updateBrief(briefId, request));
     }
 

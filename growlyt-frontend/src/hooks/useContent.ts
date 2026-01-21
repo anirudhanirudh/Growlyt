@@ -424,6 +424,27 @@ export function useUpdateBrief() {
   });
 }
 
+export function useApproveBrief() {
+  const queryClient = useQueryClient();
+  const organization = useAuthStore((s) => s.organization);
+  const updateBriefInStore = useContentStore((s) => s.updateBrief);
+
+  return useMutation({
+    mutationFn: async (briefId: string) => {
+      if (!organization?.id) throw new Error('No organization');
+      return briefApi.approve(organization.id, briefId);
+    },
+    onSuccess: (brief) => {
+      updateBriefInStore(brief);
+      queryClient.invalidateQueries({ queryKey: contentQueryKeys.briefs.all(organization?.id || '') });
+      toast.success('Brief approved successfully');
+    },
+    onError: () => {
+      toast.error('Failed to approve brief');
+    },
+  });
+}
+
 export function useDeleteBrief() {
   const queryClient = useQueryClient();
   const organization = useAuthStore((s) => s.organization);
@@ -889,23 +910,24 @@ export function useApplyRefresh() {
   });
 }
 
-export function useSkipRefresh() {
+export function useDismissRefresh() {
   const queryClient = useQueryClient();
   const organization = useAuthStore((s) => s.organization);
   const removeRefreshTask = useContentStore((s) => s.removeRefreshTask);
 
   return useMutation({
-    mutationFn: async ({ taskId, reason }: { taskId: string; reason?: string }) => {
+    mutationFn: async (taskId: string) => {
       if (!organization?.id) throw new Error('No organization');
-      return refreshApi.skip(organization.id, taskId, reason);
+      await refreshApi.dismiss(organization.id, taskId);
+      return taskId;
     },
-    onSuccess: (task) => {
-      removeRefreshTask(task.id);
+    onSuccess: (taskId) => {
+      removeRefreshTask(taskId);
       queryClient.invalidateQueries({ queryKey: contentQueryKeys.refresh.all(organization?.id || '') });
-      toast.success('Task skipped');
+      toast.success('Task dismissed');
     },
     onError: () => {
-      toast.error('Failed to skip task');
+      toast.error('Failed to dismiss task');
     },
   });
 }
@@ -917,11 +939,11 @@ export function useScanForRefresh() {
   return useMutation({
     mutationFn: async () => {
       if (!organization?.id) throw new Error('No organization');
-      return refreshApi.scan(organization.id);
+      await refreshApi.scan(organization.id);
     },
-    onSuccess: (result) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: contentQueryKeys.refresh.all(organization?.id || '') });
-      toast.success(`Found ${result.tasksCreated} articles needing refresh`);
+      toast.success('Scan started for refreshable content');
     },
     onError: () => {
       toast.error('Failed to scan for refreshable content');

@@ -89,7 +89,7 @@ public class ContentBriefService {
     }
 
     @Transactional
-    public ContentBriefResponse updateBrief(UUID briefId, CreateBriefRequest request) {
+    public ContentBriefResponse updateBrief(UUID briefId, UpdateBriefRequest request) {
         ContentBrief brief = briefRepository.findById(briefId)
                 .orElseThrow(() -> new EntityNotFoundException("Brief not found: " + briefId));
 
@@ -113,6 +113,9 @@ public class ContentBriefService {
         }
         if (request.getQuestionsToAnswer() != null) {
             brief.setQuestionsToAnswer(request.getQuestionsToAnswer());
+        }
+        if (request.getStatus() != null) {
+            brief.setStatus(request.getStatus());
         }
 
         // Update target keyword if provided
