@@ -228,41 +228,82 @@ export interface CmsVerificationResponse {
 }
 
 /**
- * External SEO Audit
+ * External SEO Audit Scores
  */
-export interface ExternalSeoAudit {
-  id: string;
-  organizationId: string;
-  externalSiteId: string;
-  auditType: 'FULL' | 'QUICK' | 'SCHEDULED' | 'TARGETED';
-  maxPages: number;
-  respectRobotsTxt: boolean;
-  crawlDelayMs: number;
-  overallScore?: number;
-  technicalScore?: number;
-  contentScore?: number;
-  performanceScore?: number;
-  mobileScore?: number;
-  securityScore?: number;
-  accessibilityScore?: number;
-  pagesDiscovered: number;
-  pagesCrawled: number;
-  pagesWithIssues: number;
-  totalIssues: number;
-  criticalIssues: number;
-  highIssues: number;
-  mediumIssues: number;
-  lowIssues: number;
+export interface ExternalSeoAuditScores {
+  overall?: number;
+  technical?: number;
+  content?: number;
+  performance?: number;
+  mobile?: number;
+  security?: number;
+  accessibility?: number;
+}
+
+/**
+ * External SEO Audit Stats
+ */
+export interface ExternalSeoAuditStats {
+  pagesDiscovered?: number;
+  pagesCrawled?: number;
+  pagesWithIssues?: number;
+  totalIssues?: number;
+  criticalIssues?: number;
+  highIssues?: number;
+  mediumIssues?: number;
+  lowIssues?: number;
+}
+
+/**
+ * External SEO Audit Progress
+ */
+export interface ExternalSeoAuditProgress {
+  pagesDiscovered?: number;
+  pagesCrawled?: number;
+  currentUrl?: string;
+  percentage?: number;
+}
+
+/**
+ * External SEO Audit Site Info
+ */
+export interface ExternalSeoAuditSiteInfo {
   sitemapFound?: boolean;
   robotsTxtFound?: boolean;
   sslValid?: boolean;
-  status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED' | 'PAUSED';
+}
+
+/**
+ * External SEO Audit Response (from API)
+ */
+export interface ExternalSeoAudit {
+  id: string;
+  externalSiteId: string;
+  siteName?: string;
+  siteUrl?: string;
+  auditType: 'FULL' | 'QUICK' | 'SCHEDULED' | 'TARGETED';
+  status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED' | 'PAUSED' | 'CANCELLED';
+  progress?: ExternalSeoAuditProgress;
+  scores?: ExternalSeoAuditScores;
+  stats?: ExternalSeoAuditStats;
+  siteInfo?: ExternalSeoAuditSiteInfo;
+  topIssues?: ExternalSeoAuditTopIssue[];
+  processingTimeMs?: number;
+  estimatedTimeRemaining?: number;
+  errorMessage?: string;
   startedAt?: string;
   completedAt?: string;
-  errorMessage?: string;
-  processingTimeMs?: number;
   createdAt: string;
-  triggeredBy?: string;
+}
+
+/**
+ * External SEO Audit Top Issue
+ */
+export interface ExternalSeoAuditTopIssue {
+  type: string;
+  severity: string;
+  count: number;
+  recommendation?: string;
 }
 
 /**

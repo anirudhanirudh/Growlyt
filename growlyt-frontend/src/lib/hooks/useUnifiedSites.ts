@@ -425,6 +425,24 @@ export function useStartExternalSeoAudit(siteId: string) {
 }
 
 /**
+ * Hook to cancel an in-progress SEO audit
+ */
+export function useCancelExternalSeoAudit(siteId: string) {
+  const queryClient = useQueryClient();
+  const { user, organization } = useAuthStore();
+  const orgId = user?.organizationId || organization?.id;
+
+  return useMutation({
+    mutationFn: (auditId: string) =>
+      externalSeoApi.cancelAudit(orgId!, siteId, auditId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: externalSeoKeys.audits(siteId) });
+      queryClient.invalidateQueries({ queryKey: externalSeoKeys.latestAudit(siteId) });
+    },
+  });
+}
+
+/**
  * Hook to get SEO issues
  */
 export function useExternalSeoIssues(

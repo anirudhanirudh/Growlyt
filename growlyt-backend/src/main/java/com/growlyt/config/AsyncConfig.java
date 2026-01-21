@@ -6,6 +6,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.AsyncConfigurer;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.lang.reflect.Method;
 import java.util.concurrent.Executor;
@@ -82,6 +84,14 @@ public class AsyncConfig implements AsyncConfigurer {
         executor.setAwaitTerminationSeconds(600); // 10 min for long crawl jobs
         executor.initialize();
         return executor;
+    }
+
+    /**
+     * TransactionTemplate for programmatic transaction management in async contexts.
+     */
+    @Bean
+    public TransactionTemplate transactionTemplate(PlatformTransactionManager transactionManager) {
+        return new TransactionTemplate(transactionManager);
     }
 
     @Override

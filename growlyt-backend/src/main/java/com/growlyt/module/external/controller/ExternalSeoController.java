@@ -68,6 +68,21 @@ public class ExternalSeoController {
         return ResponseEntity.ok(auditService.getAudit(organizationId, auditId));
     }
 
+    @PostMapping("/audits/{auditId}/cancel")
+    @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'SEO_WRITE')")
+    @Operation(summary = "Cancel audit", description = "Cancel a stuck or in-progress audit")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Audit cancelled"),
+            @ApiResponse(responseCode = "404", description = "Audit not found"),
+            @ApiResponse(responseCode = "400", description = "Audit cannot be cancelled")
+    })
+    public ResponseEntity<ExternalSeoAuditDto.Response> cancelAudit(
+            @PathVariable UUID organizationId,
+            @PathVariable UUID siteId,
+            @PathVariable UUID auditId) {
+        return ResponseEntity.ok(auditService.cancelAudit(organizationId, auditId));
+    }
+
     @GetMapping("/audits")
     @PreAuthorize("@authz.hasOrgAccess(#organizationId, 'SEO_READ')")
     @Operation(summary = "List audits", description = "List SEO audits for the site")

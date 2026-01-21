@@ -13,6 +13,7 @@ import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestTemplate;
 
 import java.net.MalformedURLException;
@@ -39,6 +40,7 @@ public class ExternalSeoCrawlerService {
     private final ExternalPageRepository pageRepository;
     private final ExternalSeoIssueRepository issueRepository;
     private final RestTemplate restTemplate;
+    private final TransactionTemplate transactionTemplate;
 
     private static final String USER_AGENT = "GrowlytBot/1.0 (+https://growlyt.site/bot)";
     private static final int CONNECTION_TIMEOUT = 30000;
@@ -47,35 +49,40 @@ public class ExternalSeoCrawlerService {
 
     /**
      * Execute crawl asynchronously.
+     * Uses separate transactions for each operation to avoid long-running transactions.
      */
     @Async("crawlerExecutor")
-    public void executeCrawlAsync(ExternalSeoAudit audit, ExternalSeoAuditDto.AuditOptions options) {
+    public void executeCrawlAsync(UUID auditId, ExternalSeoAuditDto.AuditOptions options) {
         try {
-            executeCrawl(audit, options);
+            executeCrawl(auditId, options);
         } catch (Exception e) {
-            log.error("Crawl failed for audit {}: {}", audit.getId(), e.getMessage(), e);
-            failAudit(audit.getId(), e.getMessage());
+            log.error("Crawl failed for audit {}: {}", auditId, e.getMessage(), e);
+            transactionTemplate.executeWithoutResult(status -> failAudit(auditId, e.getMessage()));
         }
     }
 
     /**
-     * Execute the crawl.
+     * Execute the crawl using smaller transactions per operation.
      */
-    @Transactional
-    public void executeCrawl(ExternalSeoAudit audit, ExternalSeoAuditDto.AuditOptions options) {
-        String baseUrl = audit.getExternalSite().getSiteUrl();
-        log.info("Starting crawl for {} (audit {})", baseUrl, audit.getId());
-
-        // Start the audit
-        audit.start();
-        audit = auditRepository.save(audit);
-
-        // Track crawled URLs
+    public void executeCrawl(UUID auditId, ExternalSeoAuditDto.AuditOptions options) {
+        // Track crawled URLs (outside transaction)
         Set<String> crawledUrls = ConcurrentHashMap.newKeySet();
         Set<String> urlsToCrawl = ConcurrentHashMap.newKeySet();
         Map<String, Integer> issueCounts = new HashMap<>();
 
-        try {
+        // Step 1: Initialize audit (transaction)
+        CrawlContext ctx = transactionTemplate.execute(status -> {
+            ExternalSeoAudit audit = auditRepository.findByIdWithExternalSite(auditId)
+                    .orElseThrow(() -> new RuntimeException("Audit not found: " + auditId));
+
+            String baseUrl = audit.getExternalSite().getSiteUrl();
+            UUID siteId = audit.getExternalSite().getId();
+            UUID orgId = audit.getOrganization().getId();
+            log.info("Starting crawl for {} (audit {})", baseUrl, audit.getId());
+
+            // Start the audit
+            audit.start();
+
             // Check robots.txt
             RobotsInfo robotsInfo = parseRobotsTxt(baseUrl);
             audit.setRobotsTxtFound(robotsInfo.found);
@@ -92,12 +99,22 @@ public class ExternalSeoCrawlerService {
             urlsToCrawl.addAll(sitemapUrls);
 
             audit.incrementPagesDiscovered(urlsToCrawl.size());
-            audit = auditRepository.save(audit);
+            auditRepository.save(audit);
 
-            // Crawl pages
-            int maxPages = options.getMaxPages() != null ? options.getMaxPages() : 100;
-            int crawlDelay = options.getCrawlDelayMs() != null ? options.getCrawlDelayMs() : 1000;
+            return new CrawlContext(baseUrl, siteId, orgId, robotsInfo);
+        });
 
+        if (ctx == null) {
+            log.error("Failed to initialize crawl context for audit {}", auditId);
+            return;
+        }
+
+        // Crawl options
+        int maxPages = options.getMaxPages() != null ? options.getMaxPages() : 100;
+        int crawlDelay = options.getCrawlDelayMs() != null ? options.getCrawlDelayMs() : 1000;
+
+        try {
+            // Step 2: Crawl pages (separate transaction per page)
             while (!urlsToCrawl.isEmpty() && crawledUrls.size() < maxPages) {
                 String url = urlsToCrawl.iterator().next();
                 urlsToCrawl.remove(url);
@@ -107,60 +124,86 @@ public class ExternalSeoCrawlerService {
                 }
 
                 // Check robots.txt rules
-                if (Boolean.TRUE.equals(options.getRespectRobotsTxt()) && !robotsInfo.isAllowed(url)) {
+                if (Boolean.TRUE.equals(options.getRespectRobotsTxt()) && !ctx.robotsInfo.isAllowed(url)) {
                     log.debug("Skipping {} due to robots.txt", url);
                     continue;
                 }
 
-                // Crawl the page
-                CrawlResult result = crawlPage(url, baseUrl);
+                // Crawl the page (HTTP request outside transaction)
+                CrawlResult result = crawlPage(url, ctx.baseUrl);
                 crawledUrls.add(url);
 
                 if (result.success) {
-                    // Save page
-                    ExternalPage page = createOrUpdatePage(audit, url, result);
+                    // Save page and detect issues (in transaction)
+                    Set<String> newLinks = transactionTemplate.execute(status -> {
+                        ExternalSeoAudit audit = auditRepository.findByIdWithExternalSite(auditId)
+                                .orElseThrow(() -> new RuntimeException("Audit not found: " + auditId));
 
-                    // Detect issues
-                    List<ExternalSeoIssue> pageIssues = detectIssues(audit, page, result);
-                    for (ExternalSeoIssue issue : pageIssues) {
-                        issueRepository.save(issue);
-                        issueCounts.merge(issue.getSeverity(), 1, Integer::sum);
-                    }
+                        // Save page
+                        ExternalPage page = createOrUpdatePage(audit, url, result);
 
-                    // Add discovered links to crawl queue
-                    for (String link : result.internalLinks) {
-                        String normalizedLink = normalizeUrl(link);
-                        if (!crawledUrls.contains(normalizedLink) && !urlsToCrawl.contains(normalizedLink)) {
-                            urlsToCrawl.add(normalizedLink);
+                        // Detect issues
+                        List<ExternalSeoIssue> pageIssues = detectIssues(audit, page, result);
+                        for (ExternalSeoIssue issue : pageIssues) {
+                            issueRepository.save(issue);
+                            issueCounts.merge(issue.getSeverity(), 1, Integer::sum);
+                        }
+
+                        // Update audit progress
+                        audit.incrementPagesCrawled();
+                        audit.incrementPagesDiscovered(result.internalLinks.size());
+                        auditRepository.save(audit);
+
+                        return new HashSet<>(result.internalLinks);
+                    });
+
+                    // Add discovered links to crawl queue (outside transaction)
+                    if (newLinks != null) {
+                        for (String link : newLinks) {
+                            String normalizedLink = normalizeUrl(link);
+                            if (!crawledUrls.contains(normalizedLink) && !urlsToCrawl.contains(normalizedLink)) {
+                                urlsToCrawl.add(normalizedLink);
+                            }
                         }
                     }
-
-                    audit.incrementPagesDiscovered(result.internalLinks.size());
+                } else {
+                    // Update progress even for failed pages
+                    transactionTemplate.executeWithoutResult(status -> {
+                        ExternalSeoAudit audit = auditRepository.findById(auditId).orElse(null);
+                        if (audit != null) {
+                            audit.incrementPagesCrawled();
+                            auditRepository.save(audit);
+                        }
+                    });
                 }
 
-                audit.incrementPagesCrawled();
-                audit = auditRepository.save(audit);
-
-                // Rate limit
+                // Rate limit (outside transaction)
                 Thread.sleep(crawlDelay);
             }
 
-            // Calculate scores
-            calculateScores(audit, crawledUrls.size(), issueCounts);
+            // Step 3: Complete audit (transaction)
+            transactionTemplate.executeWithoutResult(status -> {
+                ExternalSeoAudit audit = auditRepository.findByIdWithExternalSite(auditId)
+                        .orElseThrow(() -> new RuntimeException("Audit not found: " + auditId));
 
-            // Complete the audit
-            audit.complete();
-            audit = auditRepository.save(audit);
+                calculateScores(audit, crawledUrls.size(), issueCounts);
+                audit.complete();
+                auditRepository.save(audit);
 
-            log.info("Completed crawl for {} - {} pages crawled, {} issues found",
-                    baseUrl, crawledUrls.size(), audit.getTotalIssues());
+                log.info("Completed crawl for {} - {} pages crawled, {} issues found",
+                        ctx.baseUrl, crawledUrls.size(), audit.getTotalIssues());
+            });
 
         } catch (Exception e) {
             log.error("Crawl failed: {}", e.getMessage(), e);
-            audit.fail(e.getMessage());
-            auditRepository.save(audit);
+            transactionTemplate.executeWithoutResult(status -> failAudit(auditId, e.getMessage()));
         }
     }
+
+    /**
+     * Context object to pass data between transactions.
+     */
+    private record CrawlContext(String baseUrl, UUID siteId, UUID orgId, RobotsInfo robotsInfo) {}
 
     private void failAudit(UUID auditId, String error) {
         auditRepository.findById(auditId).ifPresent(audit -> {
