@@ -267,7 +267,10 @@ export default function DistributionDashboardPage() {
                 ) : (
                   <div className="grid gap-3 md:grid-cols-2">
                     {['linkedin', 'twitter', 'facebook', 'instagram'].map((platform) => {
-                      const platformData = accountsSummary?.byPlatform?.find(
+                      const byPlatformArray = Array.isArray(accountsSummary?.byPlatform)
+                        ? accountsSummary.byPlatform
+                        : [];
+                      const platformData = byPlatformArray.find(
                         (p) => p.platform === platform
                       );
                       const Icon = platformIcons[platform] || Share2;

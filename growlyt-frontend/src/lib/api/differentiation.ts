@@ -282,12 +282,15 @@ export interface ContentStealAnalyzeRequest {
 
 export interface ContentStealExecuteRequest {
   jobId: string;
+  websiteId?: string;  // Optional - website to publish the generated content to
   improvementStrategy?: string;
   targetWordCount?: number;
   additionalSections?: string[];
   includeStatistics?: boolean;
   includeExamples?: boolean;
   updateYearReferences?: boolean;
+  generateArticle?: boolean;
+  generateBriefOnly?: boolean;
 }
 
 export interface ContentStealJob {

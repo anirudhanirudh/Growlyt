@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,8 +27,13 @@ import { formatNumber } from '@/lib/utils';
 import type { ContentBrief, BriefStatus } from '@/types/content';
 
 export default function ContentStrategyPage() {
+  const [mounted, setMounted] = useState(false);
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [activeTab, setActiveTab] = useState<BriefStatus | 'all'>('all');
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const { data: briefsData, isLoading } = useBriefs();
   const deleteBrief = useDeleteBrief();
@@ -62,6 +67,11 @@ export default function ContentStrategyPage() {
   const handleDeleteBrief = async (brief: ContentBrief) => {
     await deleteBrief.mutateAsync(brief.id);
   };
+
+  // Prevent hydration mismatch by returning null on server
+  if (!mounted) {
+    return null;
+  }
 
   return (
     <PageLayout
