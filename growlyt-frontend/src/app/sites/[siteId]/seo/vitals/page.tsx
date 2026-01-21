@@ -56,7 +56,7 @@ export default function ExternalSiteVitalsPage() {
 
   // Extract vitals from audit data (these would come from PageSpeed API in a real implementation)
   const vitals: VitalMetric[] = React.useMemo(() => {
-    const performanceScore = latestAudit?.performanceScore || 0;
+    const performanceScore = latestAudit?.scores?.performance || 0;
 
     // Simulated vitals based on performance score (in a real app, these would come from the API)
     return [
